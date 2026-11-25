@@ -92,11 +92,12 @@ and at most 72 UTF-8 bytes (matching the backend's additional BCrypt limit).
 The backend validates the email format. Passwords are not
 trimmed or normalized. Registration returns a user record, not a token, and sends
 the visitor to login with a confirmation. After login, the frontend verifies the
-Bearer token with `GET /api/users/me` and opens `/profile` with the ID, email and
-creation date from the backend. A `401` during verification clears the session.
-The header shows the profile link, logout and the disabled notification icon
-after verification. Logout clears the token and profile locally and returns to
-the landing page. Passwords are cleared when the server accepts the form.
+Bearer token with `GET /api/users/me`. Users without a first and last name are
+sent to `/profile` to complete their details before continuing to a lobby
+invitation. The profile shows the login email and allows edits to the name and
+optional student number. A `401` during verification clears the session.
+Confirmed logout clears the token and returns to the landing page. Passwords
+are cleared when the server accepts the form.
 
 **MVP session strategy (web #17).** The frontend saves the access token in
 `sessionStorage` to keep the user signed in across reloads in the same tab.
@@ -159,8 +160,8 @@ screen readers. ErrorState uses safe copy rather than raw exception messages.
 
 ### Java practice in the development catalog
 
-After signing in through the local backend, open **Edytor Java** from the profile
-or **Zadania → Suma elementów** from the catalog. The editor at `/dev/workspace`
+After signing in through the local backend, open `/dev/tasks` and select
+**Suma elementów**, or go directly to `/dev/workspace`. The editor
 uses Monaco and has two editable Java files and one read-only file. Switch
 files to check that edits stay in the current browser tab. Select **Run** to
 execute the public Java tests. The starter gives 1/2; a correct implementation
@@ -260,9 +261,14 @@ there is no separate repository-specific `CONTRIBUTING.md`.
    `http://localhost:8080` by default. Set `API_PROXY_TARGET` if needed.
 2. Open <http://localhost:5173> and sign in as the host. Choose **Utwórz lobby**.
    Give the lobby a name and keep the pre-filled Java task to try the sample.
+   It uses method-based Java tests with one public and one hidden case.
 3. Open the invitation link in a separate browser profile or an incognito
    window. Sign in with a second account, then choose **Dołącz**.
-4. As host choose **Rozpocznij sesję**. As participant, open the task and click
+4. To try the ranking, enable it on the backend and Runner as described in
+   the backend and Runner documentation. While the lobby is waiting, open
+   **Ranking czasu** and upload or paste a `Solution.java` that returns
+   `Helpers.count(text)` from `countVowels`. Choose **Sprawdź i zapisz wzorzec**.
+   As host choose **Rozpocznij sesję**. As participant, open the task and click
    **Run**. The starter gives a Wrong Answer. In `src/Solution.java`, replace
    `return 0;` with `return Helpers.count(text);` and run again. The public
    test should pass. Invalid Java should show a compilation error.
@@ -271,11 +277,12 @@ there is no separate repository-specific `CONTRIBUTING.md`.
    On a desktop viewport, drag a panel divider or focus it and press an arrow
    key to resize the panel.
 6. As host verify that the participant's task becomes **Otwarto**. As
-   participant choose **Oddaj rozwiązanie**, cancel once, then confirm. Verify
-   that **Wysłane** replaces the workspace link and the task cannot be reopened.
-7. As host choose **Zakończ sesję**. Reopen the session from **Moje lobby**,
-   open the code under **Oddane rozwiązania** and choose **Sprawdź testy jawne**.
-   Verify that the public test result and measured CPU time remain after reload.
+   participant choose **Oddaj rozwiązanie** and confirm. The lobby shows the
+   submitted task and its grading status. Public and hidden case counts appear
+   when grading finishes.
+7. As host choose **Zakończ sesję**. Reopen the session from **Moje lobby** and
+   choose **Wynik i kod** under **Oddane rozwiązania**. If the ranking was
+   prepared, wait for **Ranking czasu** to show the measured results.
 
 The form creates one custom Java task and then a lobby. If lobby creation fails
 after saving the task, retry from the same form to reuse the saved task. Run
