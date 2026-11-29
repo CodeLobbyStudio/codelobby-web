@@ -1,0 +1,7 @@
+<idea-plugin>
+  <id>codelobby.intellij.oracle</id>
+  <name>IntelliJ Oracle</name>
+  <vendor>CodeLobby</vendor>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.java</depends>
+</idea-plugin>
