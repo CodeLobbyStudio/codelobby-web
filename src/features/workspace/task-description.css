@@ -1,0 +1,597 @@
+/*
+ * Opis zadania tak, jak czyta go uczestnik (w edytorze i w podglądzie w
+ * kreatorze), w stylu kart kreatora: te same ramki z wierszami,
+ * rozmiary i grubości pisma (nagłówki jak paski kart, tekst jak w polach,
+ * kod pismem edytora) i odstępy.
+ */
+.task-description {
+  container: task-description / inline-size;
+  display: grid;
+  /* Jak odstęp między kartami w kreatorze. */
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--secondary-ink);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.task-description p,
+.task-description pre {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.2rem;
+}
+
+/*
+ * Tekst jak wpisany w polach kreatora, minimalnie ciemniejszy od tytułu i
+ * nagłówków, żeby te się od niego odróżniały. Kod zostaje jasny.
+ */
+.task-description {
+  --task-description-text: color-mix(
+    in srgb,
+    var(--ink) 25%,
+    var(--secondary-ink)
+  );
+}
+
+.task-description p {
+  color: var(--task-description-text);
+  font-weight: 430;
+}
+
+/* Nagłówek sekcji w rozmiarze nazwy karty w kreatorze, grubością jak tytuł. */
+.task-description .task-description-section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-size: 0.835rem;
+  font-weight: 720;
+  line-height: 1.2rem;
+  filter: none;
+}
+
+/*
+ * Kod pismem edytora (JetBrains Mono), jak wartości z kodu w kreatorze:
+ * odrobinę mniejszy niż tekst obok, w zwykłej grubości.
+ */
+.task-description code,
+.task-description pre {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/*
+ * Kod w tekście: bez ramki, na delikatnym tle, z małym oddechem po bokach.
+ * Łamany na dwie linie ma tło i zaokrąglenie na każdej z nich.
+ */
+.task-description code {
+  padding: 0.12em 0.32em;
+  border-radius: 0.2rem;
+  background: #ffffff14;
+  font-size: 0.875em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.task-description pre {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  background: var(--editor-surface);
+  font-size: 0.75rem;
+}
+
+/*
+ * Ramka sekcji, jak karta w kreatorze: parametry i przykłady razem w jednej,
+ * zwracana wartość i ograniczenia w swojej.
+ */
+.task-description .task-description-items,
+.task-description .task-description-method,
+.task-description .task-description-frame,
+.task-description-section > .task-description-fields,
+.task-description .task-description-constraints {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  /* Tło jak karty w kreatorze. */
+  background: var(--editor-surface);
+  list-style: none;
+}
+
+.task-description-item {
+  display: grid;
+  min-width: 0;
+}
+
+.task-description-item + .task-description-item {
+  border-top: 1px solid var(--hairline);
+}
+
+/* Numer pozycji: niski, lekko szarszy wiersz z numerem w cichym kółku. */
+.task-description .task-description-number {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.15rem 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  background: #ffffff05;
+  color: var(--secondary-ink);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.task-description-number-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: #ffffff08;
+}
+
+/* Wiersze: wyciszona etykieta po lewej, wartość po prawej (jak w kreatorze). */
+.task-description-fields {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.task-description-field {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+}
+
+.task-description-field + .task-description-field {
+  border-top: 1px solid var(--hairline);
+}
+
+.task-description-field dt {
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+  line-height: 1.2rem;
+}
+
+.task-description-field dd {
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+}
+
+.task-description .task-description-field dd > :is(p, pre) {
+  line-height: inherit;
+}
+
+/* Wartość-kod bez własnej ramki: to wiersz jest ramką. */
+.task-description .task-description-field dd > pre {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* Ograniczenia: jedno w wierszu, jak w kreatorze. */
+.task-description .task-description-constraints {
+  white-space: pre-wrap;
+}
+
+.task-description-constraints > li {
+  padding: 0.5rem 0.75rem;
+  color: var(--task-description-text);
+  font-weight: 430;
+  line-height: 1.2rem;
+}
+
+.task-description-constraints > li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+/* Uwagi (starsze zadania) pod ramką parametrów. */
+.task-description-parameters-block {
+  display: grid;
+  gap: 0.6rem;
+}
+
+/* Na wąskim panelu etykieta nad wartością. */
+@container task-description (max-width: 17rem) {
+  .task-description-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .task-description-field dt {
+    padding-bottom: 0;
+  }
+
+  .task-description-field dd {
+    padding-left: 0.75rem;
+  }
+}
+
+/* Sygnatura metody: jedna linia kodu w ramce, wysoka jak wiersz w kreatorze. */
+.task-description .task-description-signature {
+  padding: 0.5rem 0.75rem;
+  line-height: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* W ramce sygnatura nie jest kodem w tekście: bez własnego tła. */
+.task-description .task-description-signature > .method-signature {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+}
+
+/*
+ * Metoda w jednej karcie, jak karta „Metoda” w kreatorze: wiersz z sygnaturą,
+ * pasek „Parametry” z ponumerowanymi parametrami i pasek „Zwraca”.
+ */
+.task-description-group {
+  display: grid;
+  min-width: 0;
+}
+
+.task-description .task-description-group-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.2rem;
+  margin: 0;
+  padding: 0.15rem 0.75rem;
+  border-block: 1px solid var(--hairline);
+  /* Jak paski w karcie „Metoda” w kreatorze: w prawo słabnie, ale nie znika. */
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, #e3e5e8 6%, transparent) 20%,
+    color-mix(in srgb, #e3e5e8 5.85%, transparent) 30%,
+    color-mix(in srgb, #e3e5e8 5.45%, transparent) 40%,
+    color-mix(in srgb, #e3e5e8 4.89%, transparent) 50%,
+    color-mix(in srgb, #e3e5e8 4.25%, transparent) 60%,
+    color-mix(in srgb, #e3e5e8 3.61%, transparent) 70%,
+    color-mix(in srgb, #e3e5e8 3.05%, transparent) 80%,
+    color-mix(in srgb, #e3e5e8 2.65%, transparent) 90%,
+    color-mix(in srgb, #e3e5e8 2.5%, transparent) 100%
+  );
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 590;
+  line-height: 1.2;
+}
+
+/* W karcie metody parametry nie mają własnej ramki: ramką jest karta. */
+.task-description .task-description-method .task-description-items {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.task-description .task-description-group-note {
+  padding: 0.5rem 0.75rem;
+  color: var(--task-description-text);
+}
+
+:is(.task-description-items, .item-table) + .task-description-group-note {
+  border-top: 1px solid var(--hairline);
+}
+
+.task-description-empty {
+  color: var(--muted);
+}
+
+/* W tabeli opis parametru to zwykły tekst, bez własnych odstępów. */
+.task-description .item-table p {
+  line-height: inherit;
+}
+
+/*
+ * Wspólne kolumny karty metody: etykiety wierszy i numery parametrów w jednej
+ * kolumnie, wartości i nazwy parametrów od tej samej linii (jak w kreatorze).
+ * W wąskim panelu ta kolumna jest węższa, żeby opis miał miejsce.
+ */
+.task-description-method,
+.task-description-examples {
+  --method-label-column: 6.5rem;
+  --item-number-column: var(--method-label-column);
+}
+
+.task-description-method .task-description-field {
+  grid-template-columns: var(--method-label-column) minmax(0, 1fr);
+}
+
+@container task-description (max-width: 28rem) {
+  .task-description-method,
+  .task-description-examples {
+    --method-label-column: 5.25rem;
+  }
+}
+
+@container task-description (max-width: 17rem) {
+  .task-description-method .task-description-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Gdy kolumn jest za dużo na szerokość panelu, tabela przewija się w bok. */
+.task-description .item-table {
+  overflow-x: auto;
+}
+
+/*
+ * Treść jako dokument (edytor i podgląd przy tworzeniu zadania): najpierw co zrobić i zasady w
+ * punktach, potem części z małymi nagłówkami (po nich oko skanuje), kod w blokach na delikatnym
+ * tle, przykłady z osobnym wierszem na każdy parametr i wynikiem pod cienką linią. Bez tabel i bez
+ * ramek w ramkach. Wiersz tekstu ma najwyżej około 75 znaków, także w szerokim panelu.
+ */
+.task-doc {
+  /* Barwy edytora, tylko ciemniejsze: na jasnym tle mają kontrast ponad 5:1. */
+  --task-doc-keyword: #a34a17;
+  --task-doc-method: #1a65b8;
+  --task-doc-number: #0a727c;
+  --task-doc-string: #33743d;
+  --task-doc-quiet: #5f5f68;
+
+  container: task-doc / inline-size;
+  display: grid;
+  gap: 1.375rem;
+  min-width: 0;
+  color: var(--task-doc-text, var(--secondary-ink));
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.task-doc-section {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.task-doc-section > h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+}
+
+.task-doc :is(p, .task-doc-list, .task-doc-terms) {
+  max-width: 34rem;
+  margin: 0;
+}
+
+/* Nowy wiersz autora zostaje nowym wierszem, a wcięcia i odstępy (kod, tabelka) wcięciami. */
+.task-doc :is(p, dd) {
+  tab-size: 4;
+  white-space: pre-wrap;
+}
+
+/* Bez jednego słowa samotnie w ostatnim wierszu. */
+.task-doc :is(p, dd, li) {
+  text-wrap-style: pretty;
+}
+
+/* Pierwszy akapit mówi, co zrobić. */
+.task-doc-overview {
+  gap: 0.625rem;
+}
+
+.task-doc-overview > p:first-child {
+  color: #27272a;
+}
+
+/* Kod w zdaniu: samo pismo edytora, bez tła, żeby nie rwało czytania. */
+.task-doc code {
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.task-doc-list {
+  display: grid;
+  gap: 0.375rem;
+  padding-inline-start: 1.125rem;
+}
+
+.task-doc-list li::marker {
+  color: var(--muted);
+}
+
+/* Bloki kodu: sygnatura metody i przykład. */
+.task-doc :is(.task-doc-code, .task-doc-example) {
+  margin: 0;
+  /* W szerokim panelu nie szerzej niż tekst, chyba że przykład tego potrzebuje. */
+  max-width: max(36rem, var(--task-doc-widest));
+  box-sizing: border-box;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+}
+
+.task-doc pre {
+  margin: 0;
+  tab-size: 4;
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.task-doc-code .method-signature {
+  font-size: inherit;
+}
+
+/* Parametr z typem i lista w liście przechodzą do nowego wiersza w całości. */
+.task-doc :is(.method-signature-whole, .task-doc-whole) {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.task-doc :is(.method-signature-keyword, .java-value-keyword) {
+  color: var(--task-doc-keyword);
+}
+
+.task-doc .java-value-escape {
+  color: var(--task-doc-keyword);
+}
+
+.task-doc .method-signature-name {
+  color: var(--task-doc-method);
+}
+
+.task-doc .java-value-number {
+  color: var(--task-doc-number);
+}
+
+.task-doc .java-value-string {
+  color: var(--task-doc-string);
+}
+
+/* Parametry i wynik: nazwa po lewej, obok niej, co znaczy. */
+.task-doc-terms {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 0.4375rem 1rem;
+}
+
+.task-doc-section > .task-doc-terms {
+  margin-block-start: 0.25rem;
+}
+
+.task-doc-terms > div {
+  display: contents;
+}
+
+.task-doc-terms dt {
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3125rem;
+}
+
+.task-doc-terms dt code {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.task-doc-terms dd {
+  margin: 0;
+}
+
+.task-doc-example > div + div {
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid #e4e4e7;
+}
+
+.task-doc-example dt {
+  margin-block-end: 0.25rem;
+  color: var(--task-doc-quiet);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.25rem;
+}
+
+.task-doc-example dd {
+  margin: 0;
+}
+
+/*
+ * Wiersz przykładu: nazwa dopełniona do najdłuższej, więc znaki „=” i wartości stoją jedne pod
+ * drugimi, a dłuższa wartość łamie się pod swoim początkiem. Gdy w bloku nie ma na to miejsca
+ * (--task-doc-need, w znakach), dopełnienie znika, a wartość, która nie mieści się obok nazwy,
+ * przechodzi w całości pod nią.
+ */
+.task-doc-line {
+  --task-doc-room: calc(
+    (100cqi - 1.5rem + 1px - var(--task-doc-need) * 1ch) * 9999
+  );
+  --task-doc-hang: clamp(
+    2ch,
+    var(--task-doc-room),
+    var(--task-doc-names) * 1ch
+  );
+  padding-inline-start: var(--task-doc-hang);
+  text-indent: calc(-1 * var(--task-doc-hang));
+}
+
+.task-doc-name {
+  padding-inline-end: clamp(
+    0px,
+    var(--task-doc-room),
+    var(--task-doc-pad) * 1ch
+  );
+}
+
+.task-doc :is(.task-doc-name, .task-doc-equals) {
+  color: #52525b;
+}
+
+.task-doc-line > .task-doc-value {
+  display: inline-block;
+  /* O włos węższa niż wiersz, żeby zaokrąglenie nie zepchnęło jej pod nazwę. */
+  max-width: calc(100% - 1px);
+  text-indent: 0;
+  vertical-align: top;
+}
+
+/* Tablice czytane razem przechodzą pod nazwy też razem, choćby któraś zmieściła się obok. */
+.task-doc-line > .task-doc-value[data-together] {
+  min-width: clamp(0px, -1 * var(--task-doc-room), 100% - 1px);
+}
+
+.task-doc-empty {
+  color: var(--muted);
+}
+
+/* Wąski panel (przy długich nazwach także zwykły): opis parametru pod jego nazwą. */
+@container task-doc (max-width: 18rem) {
+  .task-doc-terms {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .task-doc-terms > div {
+    display: grid;
+    gap: 0.125rem;
+  }
+}
+
+@container task-doc (max-width: 32rem) {
+  .task-doc-terms[data-long] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .task-doc-terms[data-long] > div {
+    display: grid;
+    gap: 0.125rem;
+  }
+}

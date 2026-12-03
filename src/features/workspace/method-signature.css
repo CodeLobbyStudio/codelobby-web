@@ -1,0 +1,42 @@
+/*
+ * Sygnatura metody pismem i w kolorach edytora: typy proste i void jak słowa
+ * kluczowe, nazwa metody jak deklaracja, reszta (nawiasy też, także [] przy
+ * typie) zwykłym kolorem.
+ */
+.method-signature {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.method-signature-keyword {
+  color: #cf8e6d;
+}
+
+.method-signature-name {
+  color: #56a8f5;
+}
+
+.method-signature-punctuation {
+  color: inherit;
+}
+
+/*
+ * Wartości w przykładach (wejście, wynik) w kolorach edytora IntelliJ Dark:
+ * liczby, napisy i znaki, sekwencje ucieczki i słowa kluczowe (true, false,
+ * null, new, typy proste). Nawiasy, przecinki i minus zostają zwykłym kolorem.
+ */
+.java-value-number {
+  color: #2aacb8;
+}
+
+.java-value-string {
+  color: #6aab73;
+}
+
+.java-value-escape,
+.java-value-keyword {
+  color: #cf8e6d;
+}

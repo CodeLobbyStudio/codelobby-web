@@ -1,0 +1,117 @@
+/*
+ * Ponumerowane pozycje (parametry, przykłady) jako tabela, wspólna dla
+ * kreatora i uczestnika. Kolumny z kodem mają szerokość najdłuższej wartości,
+ * kolumna z opisem zajmuje resztę; wiersze dzielą kolumny (subgrid), więc
+ * wszystko się równa. Kolumna z numerem może mieć szerokość kolumny etykiet
+ * karty (--item-number-column), żeby wartości zaczynały się od jednej linii.
+ */
+.item-table {
+  display: grid;
+  min-width: 0;
+}
+
+.item-table-head,
+.item-table-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  min-width: 0;
+}
+
+.item-table-head > [role='columnheader'] {
+  padding: 0.45rem 0.75rem 0.45rem 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+  line-height: 1.2rem;
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* Nagłówek-nazwa parametru pismem edytora, jak w kodzie. */
+.item-table-head > .item-table-head-code {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.71875rem;
+  font-weight: 400;
+}
+
+.item-table-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.item-table-row > [role='cell'] {
+  min-width: 0;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* Numer: „#” w szerokości kółka, wyśrodkowany, stoi równo nad cyframi. */
+.item-table-head > .item-table-number {
+  padding-inline: 0.75rem 0;
+}
+
+.item-table-hash {
+  display: inline-block;
+  width: 1.125rem;
+  text-align: center;
+}
+
+.item-table-row > .item-table-number {
+  display: flex;
+  align-items: center;
+  min-height: 2.2rem;
+  padding-block: 0;
+  padding-inline: 0.75rem 0;
+}
+
+.item-table-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: #ffffff08;
+  color: var(--secondary-ink);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Wartości z kodu pismem edytora, jak w reszcie karty. */
+.item-table-row > .item-table-code {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* Komórka z polem do wpisania: pole wypełnia ją całą. */
+.item-table-row > .item-table-field {
+  padding: 0;
+}
+
+.item-table-row > .item-table-action {
+  display: flex;
+  align-items: center;
+  min-height: 2.2rem;
+  padding-block: 0;
+  padding-inline: 0 0.35rem;
+}
+
+/* W wąskim panelu opisu (podgląd, lobby) węższe kolumny. */
+@container task-description (max-width: 28rem) {
+  .item-table {
+    --item-code-min: 4.5rem;
+    --item-wide-min: 6rem;
+  }
+}
