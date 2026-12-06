@@ -1,30 +1,191 @@
+/*
+ * Inter w dwóch plikach. Pierwszy ma tylko to, czym pisane są strony (łacińskie litery z polskimi,
+ * cyfry, znaki, strzałki, litery składane z akcentów): 141 KB zamiast 344 KB, a wygląda co do
+ * piksela tak samo. Cały plik przeglądarka pobiera dopiero, gdy na stronie jest inny znak, np. imię
+ * pisane cyrylicą.
+ * Cały plik ma własną nazwę rodziny i stoi w font-family zaraz za pierwszym. Pod wspólną nazwą
+ * przeglądarka przy każdej nowej wielkości i grubości pisma szykowała za niego, niewczytanego,
+ * zastępczą czcionkę systemową, której nikt nie widzi: jedna trzecia czasu pierwszego układu strony.
+ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-4.1b.woff2') format('woff2');
+  unicode-range:
+    U+0020-007E, U+00A0-017F, U+01CD-01DC, U+01DE-01E3, U+01E6-01ED, U+01F0,
+    U+01F4-01F5, U+01F8-01FF, U+0218-021B, U+021E-021F, U+0226-0233,
+    U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030A, U+030C, U+0323,
+    U+0326-0328, U+037E, U+0385, U+0387, U+1D62, U+1E02-1E05, U+1E08-1E0D,
+    U+1E10-1E11, U+1E14-1E17, U+1E1C-1E29, U+1E2E-1E33, U+1E36-1E39,
+    U+1E3E-1E47, U+1E4C-1E5D, U+1E60-1E6D, U+1E78-1E93, U+1E97-1E99, U+1E9B,
+    U+1EA0-1ED9, U+1EE4-1EE7, U+1EF2-1EF9, U+1FED-1FEF, U+1FFD, U+2000-200B,
+    U+2010-2015, U+2018-201E, U+2020-2022, U+2026, U+202F-2030, U+2032-2033,
+    U+2039-203A, U+2044, U+205F, U+2070-2071, U+2074-2079, U+2080-2089, U+20AC,
+    U+2116, U+2122, U+212A-212B, U+2190-2199, U+21B5, U+21E5, U+2212, U+2248,
+    U+2260, U+2264-2265, U+2318, U+232B, U+23CE, U+2713, U+FEFF;
+}
+
+@font-face {
+  font-family: 'Inter Variable All';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-variable-4.1.woff2') format('woff2');
+  unicode-range:
+    U+0000-001F, U+007F-009F, U+0180-01CC, U+01DD, U+01E4-01E5, U+01EE-01EF,
+    U+01F1-01F3, U+01F6-01F7, U+0200-0217, U+021C-021D, U+0220-0225,
+    U+0234-02C5, U+02C8-02D7, U+02DE-02FF, U+0305, U+030B, U+030D-0322,
+    U+0324-0325, U+0329-037D, U+037F-0384, U+0386, U+0388-1D61, U+1D63-1E01,
+    U+1E06-1E07, U+1E0E-1E0F, U+1E12-1E13, U+1E18-1E1B, U+1E2A-1E2D,
+    U+1E34-1E35, U+1E3A-1E3D, U+1E48-1E4B, U+1E5E-1E5F, U+1E6E-1E77,
+    U+1E94-1E96, U+1E9A, U+1E9C-1E9F, U+1EDA-1EE3, U+1EE8-1EF1, U+1EFA-1FEC,
+    U+1FF0-1FFC, U+1FFE-1FFF, U+200C-200F, U+2016-2017, U+201F, U+2023-2025,
+    U+2027-202E, U+2031, U+2034-2038, U+203B-2043, U+2045-205E, U+2060-206F,
+    U+2072-2073, U+207A-207F, U+208A-20AB, U+20AD-2115, U+2117-2121,
+    U+2123-2129, U+212C-218F, U+219A-21B4, U+21B6-21E4, U+21E6-2211,
+    U+2213-2247, U+2249-225F, U+2261-2263, U+2266-2317, U+2319-232A,
+    U+232C-23CD, U+23CF-2712, U+2714-FEFE, U+FF00-10FFFF;
+}
+
+/*
+ * Safari na iPhonie trzymanym bokiem sam powiększa szerokie akapity, a pól i podpisów nie: rozmiary
+ * pisma się rozjeżdżają, a szare znaczniki kodu w „Opis” schodzą ze słów. Tylko tam: gdzie indziej
+ * stały procent odbierałby wielkość pisma ustawioną w przeglądarce.
+ */
+@supports (-webkit-touch-callout: none) {
+  :root {
+    -webkit-text-size-adjust: 100%;
+  }
+}
+/*
+ * Krój nagłówków i nazwy w logo (--display): tekst, przyciski i cała aplikacja zostają w Interze.
+ * Żeby wrócić do jednego kroju, wystarczy usunąć pierwszą nazwę z --display.
+ */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC,
+    U+2122, U+2212;
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2')
+    format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017E, U+0218-021B;
+}
+
 :root {
-  font-family: 'Inter Variable', Arial, sans-serif;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
-  --content-width: 75rem;
-  color: #f5f6f7;
-  background: #070f14;
+  --display:
+    'Schibsted Grotesk', 'Inter Variable', 'Inter Variable All', system-ui,
+    sans-serif;
+  font-family: 'Inter Variable', 'Inter Variable All', system-ui, sans-serif;
+  font-feature-settings: 'cv01', 'ss03';
+  font-optical-sizing: auto;
+  --gutter: clamp(1rem, 3.5vw, 2.5rem);
+  /*
+   * Odstęp od boków jest częścią okna, a nie tym, co akurat zostanie: na laptopie tak samo jak na dużym
+   * ekranie po ok. 14% z każdej strony. Od 1690 px kolumna już nie rośnie; poniżej 1350 px nie robi się
+   * węższa niż 60rem, a na małych ekranach o odstępie decyduje --gutter.
+   */
+  --content-width: clamp(60rem, 71vw, 75rem);
+  /*
+   * Zwykła szerokość panelu z opisem zadania. Podgląd w kreatorze i opis w lobby
+   * (WorkspacePanels) ustawiają u siebie szerokość dobraną do zadania
+   * (descriptionPanelWidth), tę samą w obu, więc tekst łamie się tak samo.
+   */
+  --task-description-panel: 29rem;
+  color: var(--ink);
+  background: var(--page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  line-height: 1.6;
-  --ink: #f5f6f7;
-  --muted: #b9c1c9;
-  --accent: #ffa343;
-  --border: #1c2831;
-  --surface: #0c171e;
-  --page: #070f14;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  line-height: 1.5;
+  /* Minimalnie przygaszone (wcześniej #f7f8f8 i #d0d6e0), żeby tekst nie raził w oczy. */
+  --ink: #e9ebee;
+  --secondary-ink: #c6cbd4;
+  --muted: #8a8f98;
+  --accent: #aca8f6;
+  --accent-soft: #25243b;
+  --border: #23252a;
+  --border-strong: #34343a;
+  --hairline: #ffffff14;
+  --hover-surface: #ffffff0d;
+  --surface: #0f1011;
+  --editor-surface: #141516;
+  --raised: #191a1b;
+  --page: #08090a;
+  --button-face: #e5e5e6;
+  --success: #97ddbd;
+  /* Pola formularzy (logowanie, rejestracja, hasło): w spoczynku, po najechaniu, z fokusem, z błędem. */
+  --field-border: #636363;
+  --field-border-hover: #767676;
+  --field-border-focus: #9a9a9a;
+  --field-ring: rgb(255 255 255 / 0.06);
+  --field-error: #dc6464;
+  --field-error-text: #f08080;
+  /* Krótka zmiana koloru (obramowania, tła, tekstu) po najechaniu czy fokusie. */
+  --ease-quick: 150ms ease-out;
   --section-space: clamp(3rem, 5vw, 4.5rem);
+}
+/*
+ * has-home, has-covered-page, has-account-shell, has-auth-shell i podobne: klasy na <html> mówiące,
+ * co jest teraz na stronie (RootMark.tsx), zamiast pytania o to przez :has() po każdej zmianie w drzewie.
+ * Rozmycie: wszędzie poza stroną główną (gdy nie przykrywa jej „Wylogować się?”) i poza kontem.
+ */
+:root:not(.has-home:not(.has-covered-page), .has-account-shell),
+.site-shell--account > main {
+  filter: blur(0.28px);
+}
+/*
+ * Nie w Firefoksie: bez karty graficznej (szkolny komputer, maszyna wirtualna) rysował długą listę „Moich zadań” z
+ * tym rozmyciem ponad sekundę na klatkę, więc strona wyglądała na zawieszoną. Bez niego ma pełną płynność. Chrome
+ * bez karty radzi sobie i z rozmyciem.
+ */
+@supports (-moz-appearance: none) {
+  :root:not(.has-home:not(.has-covered-page), .has-account-shell),
+  .site-shell--account > main {
+    filter: none;
+  }
 }
 * {
   box-sizing: border-box;
 }
 html {
   scrollbar-gutter: stable;
+  scrollbar-color: #4a4b50 var(--page);
   scroll-behavior: smooth;
+  scroll-padding-top: calc(
+    30px + var(--sticky-header-height, 0px) - var(--header-tucks, 0px)
+  );
+}
+/* Bez paska u góry (edytor, logowanie): wysokość paska jest nadal zapisana, ale nic pod nim nie leży. */
+html:is(.has-workspace-ide, .has-workspace-page-alert),
+html.has-auth-shell:not(.has-covered-page) {
   scroll-padding-top: 30px;
 }
-html:has(.preview-dialog[open]) {
-  overflow: hidden;
+/*
+ * On the sign-in screens a scrollbar that appears (errors making a short screen scroll) never
+ * pushes the form sideways: its room is kept there as everywhere, and the page has the same room on its
+ * other side (SiteShell: useScrollbarRoom), so the middle of the form is the middle of the window. Given up on
+ * these screens, that room changed the width of the page left behind them, and all of it was worked out anew.
+ */
+@supports not (scrollbar-gutter: stable) {
+  html.has-auth-shell {
+    margin-inline-start: calc(100vw - 100%);
+  }
 }
 body {
   margin: 0;
@@ -39,7 +200,7 @@ a {
   text-underline-offset: 0.25em;
 }
 a:hover {
-  color: #ffc17d;
+  color: var(--ink);
 }
 button {
   cursor: pointer;
@@ -52,8 +213,8 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
-  outline: 3px solid #ffb35e;
-  outline-offset: 5px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 main:focus,
 .features:focus,
@@ -74,6 +235,22 @@ h3,
 h4 {
   line-height: 1.15;
 }
+:where(
+  h1,
+  h2,
+  h3,
+  h4,
+  .site-header,
+  .codelobby-button,
+  .account-sidebar,
+  .auth-back-link,
+  .auth-switch,
+  .form-field label,
+  .workspace-tabs,
+  .workspace-path
+) {
+  filter: grayscale(1);
+}
 p {
   overflow-wrap: anywhere;
 }
@@ -92,18 +269,327 @@ p {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(ellipse at 60% 18%, #10202a55, transparent 45%), #070f14;
+  background: var(--page);
   overflow-x: clip;
+}
+/*
+ * A page kept where it was scrolled though what is picked in its switch is shorter (usePanelSwitch):
+ * the frame is that much taller than the window, the room lying between the page and the footer.
+ * The room is the frame's alone (@property below: not inherited): it goes as the page is scrolled
+ * up, and inherited it had the style of the whole page worked out anew at each step.
+ */
+.site-shell:not(.site-shell--auth) {
+  min-height: calc(100dvh + var(--held-scroll, 0px));
 }
 .site-shell > main {
   flex: 1;
 }
+/*
+ * The page. While "Wylogować się?" covers it (SiteShell) it keeps its place, its state and its animations
+ * (they do not start over when it comes back), but it is unseen, out of reach and takes no room. Its box is
+ * always the same one, and what is in it is put aside as it is (content-visibility): hidden with
+ * `visibility`, every element of the page was worked out anew both ways, some 0.1 s on a slow computer.
+ */
+.site-page[data-covered] {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: clip;
+  content-visibility: hidden;
+}
+@supports not (content-visibility: hidden) {
+  .site-page[data-covered] {
+    visibility: hidden;
+  }
+}
 .site-header {
-  padding: 1.25rem 0 0;
+  /* Linki drugorzędne w odcieniu tekstów pomocniczych ekranów logowania: czytelniejsze, wciąż ciche. */
+  --muted: #a3a7b0;
+  padding: 0;
   position: relative;
   z-index: 2;
 }
+.site-header--sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  /* Pełne tło: duże białe napisy przejeżdżające pod spodem prześwitywały jako szare smugi. */
+  background: var(--page);
+}
+/* Dopiero po przewinięciu: kreska, za którą chowa się treść (na samej górze nie ma czego oddzielać). */
+@supports (animation-timeline: scroll()) {
+  .site-header--sticky::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 1px;
+    background: rgb(255 255 255 / 0.09);
+    opacity: 0;
+    pointer-events: none;
+    animation: header-line linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 24px;
+  }
+  @keyframes header-line {
+    to {
+      opacity: 1;
+    }
+  }
+}
+/*
+ * Strona główna (data-over: na czym leży pasek; headerGround.ts). Na samej górze leży na mgle i nie ma
+ * tła, nad jasną częścią jest biały, a nad ciemną czarny, jak na innych stronach. Żadnych innych
+ * kolorów nie ma. Biel (header-ground) przychodzi łagodnie razem z przewijaniem, a czerń jest warstwą na
+ * niej. Hasło strony gaśnie, zanim pod nią wjedzie (home.css: home-goes-under).
+ */
+.header-ground {
+  display: none;
+}
+.site-header[data-over] {
+  background: none;
+}
+.site-header[data-over]::after {
+  content: none;
+}
+.site-header[data-over] .header-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  background: #fff;
+  box-shadow: 0 1px rgb(0 0 0 / 0.07);
+  pointer-events: none;
+}
+/*
+ * Na samej górze bieli nie ma od pierwszej klatki. Dopiero ustawiana na zero ze skryptu, gasła
+ * przejściem i przez ponad pół sekundy biały pasek świecił na czarnym jeszcze ekranie.
+ */
+.site-header[data-over='mist'] .header-ground {
+  opacity: 0;
+}
+.site-header[data-over] .header-ground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--page);
+  box-shadow: 0 1px rgb(255 255 255 / 0.09);
+  opacity: var(--night, 0);
+}
+/* Jasne napisy nigdy nie leżą na bieli: gdyby nikt nie powiedział, jak ciemny jest pasek, jest czarny. */
+.site-header[data-over='dark'] .header-ground::before {
+  opacity: var(--night, 1);
+}
+/*
+ * Biel przychodzi z lekkim opóźnieniem; strona szarpnięta kółkiem potrafi w tym czasie podsunąć pod
+ * pasek już okno z filmem. Ta druga biel, prowadzona samym przewijaniem, jest tam zawsze na czas, a
+ * wcześniej jej nie widać.
+ */
+@supports (animation-timeline: scroll()) {
+  .site-header[data-over]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #fff;
+    /* Zanim przeglądarka zacznie prowadzić animację przewijaniem. */
+    opacity: 0;
+    pointer-events: none;
+    animation: header-ground-holds linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 200px;
+  }
+}
+@keyframes header-ground-holds {
+  0%,
+  60% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/*
+ * Te same kolory kapsuły i otwartej pozycji co na innych stronach, tylko jako przezroczysta biel:
+ * dochodząc do nich, kapsuła nie robi się po drodze ciemną plamą na jeszcze jasnym pasku.
+ */
+.site-header[data-over='dark'] nav {
+  background: rgb(255 255 255 / 0.065);
+}
+.site-header[data-over='dark'] nav::before {
+  background: rgb(255 255 255 / 0.125);
+}
+/* Cienia i tak nie widać na czerni, a na jeszcze jasnym pasku pojawiałby się nagle. */
+.site-header[data-over='dark'] .header-pill-action {
+  box-shadow: none;
+}
+.site-header:is([data-over='mist'], [data-over='light']) {
+  --muted: #3f3f4a;
+  --bar-ink: #0b0b12;
+  --bar-paper: #fff;
+}
+.site-header:is([data-over='mist'], [data-over='light']) {
+  .brand,
+  nav a:is(:hover, [aria-current]),
+  .header-text-action:hover {
+    color: var(--bar-ink);
+  }
+  .brand-mark {
+    background: var(--bar-ink);
+    color: var(--bar-paper);
+  }
+  nav {
+    background: transparent;
+  }
+  nav::before {
+    background: rgb(11 11 18 / 0.07);
+  }
+  .header-pill-action {
+    border-color: var(--bar-ink);
+    background: var(--bar-ink);
+    color: var(--bar-paper);
+    box-shadow: none;
+  }
+  .header-pill-action:hover:not(:disabled) {
+    border-color: #2b2b36;
+    background: #2b2b36;
+    color: var(--bar-paper);
+  }
+  :focus-visible {
+    outline-color: var(--bar-ink);
+  }
+}
+@supports not (anchor-name: --a) {
+  .site-header:is([data-over='mist'], [data-over='light']) nav a[aria-current] {
+    background: rgb(11 11 18 / 0.07);
+  }
+}
+/*
+ * Gładzik i mysz: strona przeciągnięta ponad swoją górę nie odjeżdża od krawędzi, bo nad jasną mgłą
+ * pokazywałby się pas czerni (Mac, Windows 11). Na telefonie zostaje jak zawsze: tam tak się odświeża.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .has-home {
+    overscroll-behavior-y: none;
+  }
+}
+
+/*
+ * Świt (Night.tsx): pasek wyłania się z ciemności razem ze światłem, od razu w swoich dziennych
+ * kolorach. Prowadzi go ta sama karta graficzna i od tej samej chwili co zasłonę nocy, więc nie
+ * spóźni się, choćby strona była czymś zajęta. Kto od razu przewinie, ma pasek od razu.
+ */
+.has-home-night .site-header[data-over='mist'] .header-inner {
+  animation: header-dawn 260ms ease-out 260ms backwards;
+}
+@keyframes header-dawn {
+  from {
+    opacity: 0;
+  }
+}
+/*
+ * Między bielą a czernią pasek ciemnieje i jaśnieje razem z przewijaniem (--night, headerGround.ts), z
+ * tym samym miękkim opóźnieniem, z jakim przychodzi biel; zatrzymany w połowie dochodzi do bliższego
+ * z dwóch wyglądów, więc nigdy nie zostaje szary. Napisy zmieniają się krótko i w jednej chwili
+ * (data-turns='night', SiteShell.tsx): w połowie drogi, gdy ciemne i jasne są na tym tle tak samo
+ * czytelne. Idąc razem z tłem, długo zlewałyby się z szarością; z tego samego powodu ciche linki
+ * mają po drodze (data-between) mocniejszy kolor.
+ */
+.site-header:is([data-over='mist'], [data-over='light'])[data-between] {
+  --muted: #1c1c24;
+}
+.site-header[data-over='dark'][data-between] {
+  --muted: #e4e4e8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header[data-over] .header-ground {
+    transition: opacity 240ms ease-out;
+  }
+  .site-header[data-over] .header-ground::before {
+    transition: opacity 420ms ease-out;
+  }
+  html:not(.page-transition) .site-header[data-turns='night'] {
+    --turn: 420ms ease-out;
+    --words: 140ms cubic-bezier(0.42, 0, 0.58, 1) 110ms;
+    /* Strona przeskoczyła od razu na samą górę: tło schodzi z mgły tak samo łagodnie. */
+    &[data-over='mist'] .header-ground {
+      opacity: 0 !important;
+      transition: opacity var(--turn);
+    }
+    nav {
+      transition: background-color var(--turn);
+    }
+    /* Podkład otwartej pozycji dalej przejeżdża pod następną (niżej), a do tego zmienia kolor. */
+    nav::before {
+      transition:
+        inset 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms ease,
+        background-color var(--turn);
+    }
+    :is(.brand, .brand-mark, nav a, .header-text-action, .header-pill-action) {
+      transition:
+        color var(--words),
+        background-color var(--words),
+        border-color var(--words);
+    }
+  }
+  /* Zmiana strony bez obrazu poprzedniej: wszystko razem, a nie każde w swoim tempie. */
+  html:not(.page-transition) .site-header[data-turns='page'] {
+    --turn: 220ms cubic-bezier(0.3, 0, 0.3, 1);
+    :is(
+      .brand,
+      .brand-mark,
+      nav,
+      nav a,
+      .header-text-action,
+      .header-pill-action
+    ) {
+      transition:
+        color var(--turn),
+        background-color var(--turn),
+        border-color var(--turn);
+    }
+    nav::before {
+      transition:
+        inset 340ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms ease,
+        background-color var(--turn);
+    }
+  }
+}
+/* W bardzo niskim oknie (duże powiększenie, telefon poziomo) pasek odjeżdża ze stroną: zabierał pół okna. */
+@media (max-height: 30rem) {
+  .site-header--sticky {
+    position: relative;
+  }
+}
+/*
+ * Telefon i tablet pionowo: pasek ma dwa rzędy, blisko 100 px. Pierwszy (logo i konto) odjeżdża razem ze stroną, a
+ * u góry zostaje rząd z nawigacją. Robi to samo przyklejenie, bez skryptu i bez animacji, więc nic nie skacze.
+ */
+@media (max-width: 56rem) and (min-height: 30.001rem) and (pointer: coarse) {
+  html {
+    --header-tucks: 2.625rem;
+
+    @media (max-width: 44rem) {
+      --header-tucks: 2.75rem;
+    }
+  }
+
+  .site-header--sticky {
+    inset-block-start: calc(-1 * var(--header-tucks));
+  }
+
+  /* Tablet z klawiaturą: rząd wraca, gdy fokus w niego wejdzie. */
+  .site-header--sticky:has(:is(.brand, .header-actions *):focus-visible) {
+    inset-block-start: 0;
+  }
+}
+
+/*
+ * 64 px (the workspace toolbar is as tall: the frame stands still between them). The box is as wide
+ * as the account pages (content + 2 rem), its padding puts the logo and the last button on the
+ * content's edges: the same lines as the headings and the content of the page below.
+ */
 .header-inner {
   width: min(
     calc(100% - 2 * var(--gutter) + 2rem),
@@ -111,74 +597,157 @@ p {
   );
   margin: auto;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 24px;
+  /* Linki dokładnie na środku, jak długie by nie były logo i konto po bokach. */
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  gap: 0.875rem 1rem;
   align-items: center;
-  min-height: 66px;
-  padding: 10px 16px;
-  background: linear-gradient(110deg, #0e1b22, #0b151c);
-  border: 1px solid #152129;
-  border-radius: 10px;
-  box-shadow: 0 10px 35px #0002;
+  min-height: 4rem;
+  padding: 0.45rem 1rem;
 }
 .brand {
   display: inline-flex;
+  justify-self: start;
   align-items: center;
-  gap: 9px;
-  color: var(--ink);
+  gap: 0.625rem;
+  color: #fff;
   text-decoration: none;
-  font-size: 1.3125rem;
-  font-weight: 600;
-  letter-spacing: -0.6px;
+  font-family: var(--display);
+  font-feature-settings: normal;
+  font-size: 1.1875rem;
+  font-weight: 640;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 .brand:hover {
   color: white;
 }
-.brand .icon {
-  width: 34px;
-  height: 34px;
-  color: #ff9d23;
-  stroke-width: 2.6;
+/* Znak: biały kafelek, jak kafelki kodu lobby. Pod kursorem nawiasy się rozsuwają. */
+.brand-mark {
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0.25rem;
+  border-radius: 0.5625rem;
+  background: #fff;
+  color: #111113;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.3;
 }
-.brand-symbol {
-  filter: drop-shadow(0 0 5px #ff7a00) drop-shadow(5px 2px 4px #ff2947);
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark path {
+    transform-origin: 12px 12px;
+    transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .brand:hover .brand-mark path:first-child {
+    transform: translateX(-1.6px);
+  }
+  .brand:hover .brand-mark path:nth-child(2) {
+    transform: rotate(14deg);
+  }
+  .brand:hover .brand-mark path:last-child {
+    transform: translateX(1.6px);
+  }
 }
-.brand-accent {
-  color: #ffae30;
-}
+/* Ciemna pigułka jak przełączniki w profilu i lobby (showcase.css). */
 .site-header nav {
-  flex-wrap: wrap;
-  justify-content: center;
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 20px;
-  flex: 1;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: 100vmax;
+  background: #18181b;
 }
-.site-header nav a {
+.site-header nav a,
+.header-text-action {
   display: inline-flex;
-  gap: 7px;
   align-items: center;
-  min-height: 44px;
-  font-size: 0.875rem;
-  color: #e1e5e8;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border-radius: 100vmax;
+  font-size: 0.8125rem;
+  font-weight: 510;
+  color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
+  transition: color var(--ease-quick);
 }
-.site-header nav a:hover {
-  color: var(--accent);
+.site-header nav a:is(:hover, [aria-current]),
+.header-text-action:hover {
+  color: #fff;
 }
-.site-header nav .icon {
-  width: 18px;
-  height: 18px;
-  color: #aab8c2;
+.site-header nav a[aria-current] {
+  background: #35353b;
+}
+/*
+ * Tło otwartej pozycji jest jedno i przejeżdża pod następną, zamiast gasnąć tu i zapalać się tam.
+ * Gdzie przeglądarka nie zna kotwic, zostaje tło samej pozycji (wyżej).
+ */
+@supports (anchor-name: --a) {
+  .site-header nav a[aria-current] {
+    background: none;
+    anchor-name: --header-lit;
+  }
+  .site-header nav::before {
+    content: '';
+    position: absolute;
+    position-anchor: --header-lit;
+    inset-block: anchor(top) anchor(bottom);
+    inset-inline: anchor(left) anchor(right);
+    z-index: -1;
+    border-radius: 100vmax;
+    background: #35353b;
+    transition:
+      inset 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease;
+  }
+  .site-header nav:not(:has([aria-current]))::before {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header nav::before {
+      transition: none;
+    }
+  }
+}
+.header-text-action {
+  border: 0;
+  background-color: transparent;
+}
+/* Napis przycisku w nagłówku jako osobne pudełko: przy przejściu przycisk jedzie, a napis się podmienia. */
+.header-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+/* Fokus z klawiatury jak na ekranach logowania: neutralny pierścień wokół kapsuły. */
+.site-header :focus-visible {
+  outline-color: var(--field-border-focus);
+}
+.site-header .header-pill-action {
+  transition:
+    background-color var(--ease-quick),
+    border-color var(--ease-quick),
+    color var(--ease-quick),
+    transform 100ms ease-out;
+}
+.site-header .header-pill-action:active:not(:disabled) {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header .header-pill-action:active:not(:disabled) {
+    transform: none;
+  }
 }
 .header-actions {
-  flex-wrap: wrap;
-  justify-content: center;
   display: flex;
-  gap: 12px;
+  justify-self: end;
   align-items: center;
+  gap: 0.25rem;
 }
 .notification-button {
   background: none;
@@ -196,72 +765,79 @@ p {
   width: 11px;
   color: #91a4b2;
 }
-.login-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border: 1px solid #23313b;
-  border-radius: 6px;
-  padding: 8px 14px;
-  color: #f5f7f9;
-  font-size: 0.875rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
 .codelobby-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  min-height: 50px;
+  gap: 0.375rem;
+  min-height: 2.5rem;
   border: 1px solid transparent;
-  border-radius: 7px;
-  padding: 12px 24px;
-  font-size: 0.875rem;
-  font-weight: 650;
-  line-height: 1.3;
+  border-radius: 100vmax;
+  padding: 0.4rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 510;
+  line-height: 1.2;
   text-decoration: none;
   text-align: center;
-  box-shadow: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    transform 90ms ease;
+}
+.codelobby-button .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.codelobby-button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 .button--primary {
-  background: #ffa343;
-  color: #17120b;
-  border-color: #ffb665;
-  box-shadow:
-    inset 0 1px 0 #fff5,
-    0 6px 20px #f77a0710;
+  background: var(--button-face);
+  color: var(--page);
+  border-color: var(--button-face);
+  box-shadow: 0 2px 6px #0005;
 }
 .button--primary:hover:not(:disabled) {
-  background: #ffb665;
-  color: #17120b;
+  background: #fff;
+  border-color: #fff;
+  color: var(--page);
 }
 .button--secondary {
-  background: #09111799;
-  border: 1px solid #23313b;
-  color: #f4f5f6;
-  box-shadow: inset 0 1px 0 #ffffff03;
+  background: #ffffff0d;
+  border-color: #ffffff09;
+  color: var(--ink);
+  backdrop-filter: blur(4px);
+  box-shadow:
+    inset 0 1px 0 #ffffff08,
+    0 2px 5px #0004;
 }
 .button--secondary:hover:not(:disabled) {
-  background: #14212a;
-  color: #fff;
+  background: #ffffff16;
+  border-color: #ffffff14;
+  color: var(--ink);
 }
 .codelobby-button:disabled {
-  background: #29333a;
-  border-color: #52606a;
-  color: #bdc5cc;
+  background: var(--raised);
+  border-color: var(--border);
+  color: var(--muted);
 }
-.header-actions .signup-link {
-  padding: 10px 16px;
-  font-size: 0.875rem;
-  min-height: 44px;
-  white-space: nowrap;
+/* W części konta wyłączony przycisk główny zostaje sobą, tylko przygaszony. */
+.account-content .button--primary:disabled {
+  border-color: var(--button-face);
+  background: var(--button-face);
+  color: var(--page);
+  box-shadow: none;
+  opacity: 0.38;
+  cursor: default;
 }
-.header-actions .account-action {
-  min-inline-size: 8rem;
-  flex-shrink: 0;
-  padding-inline: 1rem;
+.account-content .button--primary[aria-busy='true'] {
+  opacity: 0.7;
+}
+.site-header .header-pill-action {
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+  min-height: 2rem;
   white-space: nowrap;
 }
 .eyebrow {
@@ -278,11 +854,8 @@ p {
   position: relative;
   padding-top: clamp(3rem, 6vw, 5rem);
 }
-.site-shell:has(.landing-page) {
-  background:
-    radial-gradient(ellipse at 95% 16%, #ff7c1515, transparent 29%),
-    radial-gradient(ellipse at 12% 38%, #d96a0d0d, transparent 30%),
-    radial-gradient(ellipse at 76% 86%, #4c172329, transparent 30%), #070f14;
+.has-home .site-shell {
+  background: var(--page);
 }
 .hero {
   display: grid;
@@ -949,7 +1522,7 @@ p {
   padding: 42px 0 36px;
   position: relative;
 }
-.site-shell:has(.landing-page) .site-footer {
+.has-home .site-shell .site-footer {
   background: transparent;
   border-top-color: transparent;
 }
@@ -1027,12 +1600,93 @@ p {
   max-width: 36rem;
   padding-block: clamp(3rem, 6vw, 5rem);
 }
-.session-recovery {
+.site-shell--auth > main {
+  min-height: 100dvh;
   display: grid;
-  gap: 1rem;
+  /*
+   * The white panel hangs from a fixed height, so its top and the title never move between these
+   * screens; only its lower edge does. The first one (Google, GitHub, the e-mail) is in the
+   * middle; on a short window it hangs higher, but always under the way home.
+   */
+  align-items: start;
+  --panel-rise: 16rem;
+  --panel-tall: 39rem;
+  padding-block-start: max(
+    4.75rem,
+    min(50dvh - var(--panel-rise), 100dvh - var(--panel-tall))
+  );
+  /*
+   * Soft light behind the panel, the same on every one of these screens (it never moves when they
+   * change). It falls off like a Gaussian, mixed in OKLab, with no edge: no visible ring or spot.
+   * Its size follows the screen: wider on 21:9 and 32:9, never smaller than on a laptop. It is a
+   * small ready picture drawn large: as a gradient of so many steps it held the graphics card for
+   * 0.1 s on a first visit, just as the panel moves in. AuthBackdrop then covers it with the same
+   * light dithered (without that it shows 6 flat bands).
+   */
+  --auth-glow-rx: clamp(32rem, 15vw + 15.625rem, 62.5rem);
+  --auth-glow-ry: clamp(25rem, 25vh + 8.125rem, 32.5rem);
+  --auth-light-tall: calc(var(--auth-glow-ry) * 3.2);
+  position: relative;
+  isolation: isolate;
+  /* Its middle: halfway across, 36% down the screen. */
+  background: url('./auth-light.png') 50%
+    calc(36dvh - var(--auth-light-tall) / 2) / calc(var(--auth-glow-rx) * 3.2)
+    var(--auth-light-tall) no-repeat;
 }
-.session-recovery > h1 {
-  margin-bottom: 0.5rem;
+/* The light, dithered (AuthBackdrop): one still picture, the size of the screen. */
+.auth-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: min(100%, 100dvh);
+  /* One canvas pixel per CSS pixel, enlarged without smoothing (the dither stays crisp). */
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.site-shell--auth .auth-layout {
+  width: min(26rem, calc(100% - 2 * var(--gutter)));
+  padding-block: 0 clamp(1.75rem, 5vh, 3rem);
+}
+/* The way home, quiet, in the very corner of the window (clickable up to both of its edges). */
+.auth-home {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: env(safe-area-inset-left, 0px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 510;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--ease-quick);
+}
+.auth-home:hover {
+  color: #fff;
+}
+.auth-home:focus-visible {
+  border-radius: 0.625rem;
+  outline-color: var(--field-border-focus);
+  /* Inside: at the window's edge a ring around it would be cut off. */
+  outline-offset: -0.3125rem;
+}
+.auth-home svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-home svg {
+    transition: transform 240ms var(--showcase-ease, ease-out);
+  }
+  .auth-home:hover svg {
+    transform: translateX(-0.1875rem);
+  }
 }
 .auth-layout--with-art {
   display: grid;
@@ -1076,47 +1730,836 @@ p {
   font-weight: 550;
 }
 .auth-panel {
-  border: 1px solid #22313c;
-  background: linear-gradient(120deg, #0e1b24, #0b151d);
-  border-radius: 13px;
-  padding: 38px;
-  box-shadow: 0 20px 50px #0003;
+  text-align: center;
 }
-.auth-panel h1 {
-  font-size: 2.5rem;
-  line-height: 1.1;
-  margin-bottom: 15px;
-  letter-spacing: -1px;
+.auth-heading {
+  margin-block-end: 1.5rem;
 }
-.auth-panel > p:not(.eyebrow) {
-  color: var(--muted);
+.auth-heading h1 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
 }
 .auth-switch {
-  font-size: 0.875rem;
-  margin: 28px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.25rem 0.3em;
+  margin: 1.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
+/* Under every main button the next words come 24 px below it (see the foot's rhythm below). */
+.auth-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-start: 1.5rem;
+}
+.auth-nav > .auth-switch {
+  margin: 0;
+}
+.auth-switch a {
+  color: #5a4fe0;
+  font-weight: 560;
+  text-decoration: none;
+}
+.auth-back-link {
+  min-height: 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-decoration: none;
+}
+.auth-back-link:hover {
+  color: var(--ink);
+}
+/* The next step of one screen (the form, then "Sprawdź skrzynkę"): its content fades in. */
+@keyframes auth-step-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-body--step {
+    animation: auth-step-in 200ms ease-out both;
+  }
+}
+.auth-methods,
 .auth-form {
-  margin-top: 24px;
+  display: grid;
+  gap: 1rem;
+}
+/* The form: fields evenly apart, the button a little further below them. */
+.auth-form {
+  gap: 1.125rem;
+}
+/*
+ * A label with something beside it on the right ("Hasło" and "Nie pamiętasz hasła?"). In the
+ * page the aside comes after the field (FormField), so Tab reaches the field first; here it is
+ * drawn on the label's line, on the same baseline.
+ */
+.form-field.form-field--with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.form-field--with-aside > * {
+  grid-column: 1 / -1;
+}
+.form-field--with-aside > label {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: baseline;
+}
+.form-field--with-aside > .form-field-aside {
+  display: flex;
+  justify-content: flex-end;
+  margin-inline-start: 0.75rem;
+  grid-row: 1;
+  grid-column: 2;
+  align-self: baseline;
 }
 .auth-form > .codelobby-button {
-  width: 100%;
+  margin-block-start: 0.375rem;
+}
+/*
+ * Przyciski białego panelu, jak na profilu: pigułki bez cienia i rozmycia, główny fioletowy (także
+ * zablokowany na czas wysyłki, ze spinnerem), „Anuluj” jasnoszary, a inne drogi („Kontynuuj z Google
+ * / GitHub”, „Zaloguj się kodem z e-maila”) białe z obwódką.
+ */
+.auth-panel .codelobby-button {
+  border-radius: 100vmax;
+  box-shadow: none;
+  font-weight: 560;
+  backdrop-filter: none;
+  filter: none;
+}
+.auth-panel .codelobby-button.button--primary,
+.auth-panel .codelobby-button.button--primary:disabled {
+  border-color: #5a4fe0;
+  background: #5a4fe0;
+  color: #fff;
+}
+.auth-panel .codelobby-button.button--primary:hover:not(:disabled) {
+  border-color: #4c42d1;
+  background: #4c42d1;
+  color: #fff;
+}
+.auth-panel .codelobby-button.auth-outline-button,
+.auth-panel .codelobby-button.auth-outline-button:disabled {
+  border-color: #e4e4e7;
+  background: #f4f4f5;
+  color: #09090b;
+}
+.auth-panel .codelobby-button.auth-outline-button:hover:not(:disabled) {
+  border-color: #d4d4d8;
+  background: #e4e4e7;
+  color: #09090b;
+}
+.auth-panel .codelobby-button.auth-provider-button,
+.auth-panel .codelobby-button.auth-provider-button:disabled,
+.auth-panel .auth-other .codelobby-button.auth-outline-button,
+.auth-panel .auth-other .codelobby-button.auth-outline-button:disabled {
+  border-color: #d4d4d8;
+  background: #fff;
+  color: #09090b;
+}
+.auth-panel .codelobby-button.auth-provider-button:hover:not(:disabled),
+.auth-panel
+  .auth-other
+  .codelobby-button.auth-outline-button:hover:not(:disabled) {
+  border-color: #c4c4cb;
+  background: #f4f4f5;
+}
+/*
+ * Opening a provider (one at a time): the chosen button keeps its look and shows where it goes;
+ * the other ways fade back and take no clicks until the page leaves.
+ */
+:is(.auth-methods, .auth-other) .codelobby-button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+:is(.auth-methods, .auth-other) .codelobby-button:disabled[data-busy] {
+  opacity: 1;
+  cursor: progress;
+}
+/* Icon and words: one centred group, 10 px apart. */
+.auth-provider-button .auth-button-layer {
+  gap: 0.625rem;
+}
+/* "lub": between two ways, a hairline on each side. */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.auth-or::before,
+.auth-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+/*
+ * „G” Google: kolory płynnie przechodzą dookoła litery. Gotowy obrazek, a nie gradient obrotowy
+ * (conic-gradient) wycięty maską: karta graficzna przygotowywała go przy pierwszej wizycie przez
+ * 0,2–0,3 s, w środku ruchu, którym panel wchodzi na ekran.
+ */
+.auth-google-g {
+  display: inline-block;
+  background: url('./google-g.webp') center / contain no-repeat;
+}
+/*
+ * "Sprawdź skrzynkę" (the title): the words, the address in its field, how long the link works and
+ * where else to look; then the button to send it again, as wide and tall as every main button.
+ */
+.auth-inbox {
+  display: grid;
+  /* Never wider than the form, whatever the address. */
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Focused when the screen appears (for screen readers); not something to click. */
+.operation-screen :is(.auth-lead, #auth-title):focus,
+.auth-inbox-message:focus {
+  outline: none;
+}
+.auth-inbox-hint {
+  margin-block-start: 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.auth-inbox-hint p {
+  margin: 0;
+}
+.auth-inbox > .auth-result:not(:empty) {
+  margin-block: 1.125rem 0;
+}
+/* As far under the words as the main button is under the last field of a form. */
+.auth-inbox > .codelobby-button {
+  margin-block-start: 1.5rem;
+}
+/*
+ * „Wylogować się?” (LogoutPage): the account in a quiet card, the words under it, then both
+ * buttons as wide as the panel and as tall as every main button of these screens. The card has the
+ * fields' corners, but it is not something to type in: a darker edge (the logo tile's hairline)
+ * and a background a shade lighter than theirs.
+ */
+.logout-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.625rem;
+  background: var(--editor-surface);
+  text-align: start;
+}
+/* The lobby's circle (LobbyParticipantProgress): initials on the person's color. */
+.logout-account-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #171911;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+/* The colors of the lobby (lobby-room.css). */
+.logout-account-avatar[data-tone='pink'] {
+  --tone: #ff7cc8;
+}
+.logout-account-avatar[data-tone='blue'] {
+  --tone: #5b9dff;
+}
+.logout-account-avatar[data-tone='lime'] {
+  --tone: #d9f23a;
+}
+.logout-account-avatar[data-tone='peach'] {
+  --tone: #ffa45c;
+}
+.logout-account-avatar[data-tone='mint'] {
+  --tone: #2fe0b6;
+}
+.logout-account-avatar[data-tone='lilac'] {
+  --tone: #a68bff;
+}
+/*
+ * The name (14 px) over the address (12 px), never leaving the card: a long name wraps to two
+ * lines at most (the rest on hover), a long address wraps before "@" or a dot (EmailAddress), all
+ * of it. One line each: as tall as the card was before.
+ */
+.logout-account-text {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.logout-account-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+}
+.logout-account-email {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1rem;
+}
+.auth-panel .logout-lead {
+  margin: 1rem 0 0;
+}
+.logout-actions {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+/* Signing out: "Anuluj" fades back and takes no clicks (as the other ways on the methods screen). */
+.logout-actions .auth-outline-button:disabled {
+  opacity: 0.5;
+}
+/* From waiting to active (and back after sending): background, border and words change together. */
+.auth-panel .auth-wait-button {
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    transform 100ms ease-out;
+}
+/* Waiting ("Wyślij ponownie za 58 s"): grey, not yet active. While it is sent it stays violet. */
+.auth-panel .codelobby-button.auth-wait-button[data-waiting]:disabled {
+  border-color: #e4e4e7;
+  background: #f4f4f5;
+  color: #63636b;
+}
+/*
+ * "Wyślij ponownie za 53 s": one line of text, set like any other (one piece, so the gap kept
+ * for the spinner never comes between its words), centred in the button like its other words.
+ * The number is exactly as wide as its digits, all of one width: the seconds change in place, and
+ * when a digit goes (10 → 9) that width closes in 180 ms, the line re-centring without a jump.
+ */
+.auth-wait-words {
+  white-space: nowrap;
+}
+.auth-countdown {
+  display: inline-block;
+  width: calc(var(--digits, 2) * 1ch);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  transition: width 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-countdown {
+    transition: none;
+  }
+}
+
+/* "Nie pamiętasz hasła?": above the password field, beside its label (as on GitHub or Stripe). */
+.auth-forgot-link {
+  color: #5a4fe0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.auth-panel .auth-forgot-link:is(:hover, :focus-visible, :active) {
+  color: #4c42d1;
+}
+
+.auth-lead {
+  margin: 0 0 1rem;
+  color: #a1a1aa;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  /* Short centred texts: their lines come out about even. */
+  text-wrap: balance;
+}
+
+/* The note about the terms: quiet, at the foot of the screens that may make an account. */
+.auth-terms {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/*
+ * Words that change in place (SwapText): the old and the new stacked in one spot, the old fading
+ * out as the new fades in (180 ms). Only the words; nothing around them moves.
+ */
+.swap-text {
+  display: inline-grid;
+  justify-items: center;
+}
+.swap-text--block {
+  display: grid;
+}
+.swap-text > .swap-text-layer {
+  grid-area: 1 / 1;
+}
+.swap-text-layer--in {
+  animation: swap-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.swap-text-layer--out {
+  pointer-events: none;
+  animation: swap-out 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes swap-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap-text-layer--in {
+    animation: none;
+  }
+  /* Also where a layer has its own display (the buttons' words with the spinner). */
+  .swap-text > .swap-text-layer--out {
+    display: none;
+  }
+}
+
+.auth-terms a {
+  white-space: nowrap;
+  color: var(--secondary-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Something is being done (Waiting): its words, with a quiet spinner beside them. */
+.auth-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: #63636b;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.auth-waiting .auth-spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-width: 2px;
+  color: #5a4fe0;
+}
+.auth-provider-logo {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.auth-form {
+  text-align: start;
+}
+/* A label 8 px above its field (the rest of the line height is the label's own). */
+.auth-form .form-field {
+  gap: 0.3125rem;
+  margin-bottom: 0;
+}
+.auth-form .form-field label {
+  color: var(--secondary-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.auth-form .form-field input {
+  min-height: 2.875rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  font-size: 1rem;
+  transition:
+    border-color var(--ease-quick),
+    background-color var(--ease-quick),
+    color var(--ease-quick),
+    box-shadow var(--ease-quick);
+}
+.auth-form
+  .form-field
+  input:hover:not(:disabled, :focus, [aria-invalid='true']) {
+  border-color: var(--field-border-hover);
+}
+/* Fokus (także z klawiatury): obramowanie w kolorze panelu (sheet.css) i delikatna obwódka. */
+.auth-form .form-field input:focus {
+  border-color: var(--field-border-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--field-ring);
+}
+.auth-form .form-field input[aria-invalid='true'] {
+  border-color: var(--field-error);
+}
+/*
+ * Autouzupełnianie: pole zostaje w kolorach strony (tam, gdzie przeglądarka na to pozwala);
+ * natywne podpowiedzi i menedżery haseł działają jak zwykle.
+ */
+.auth-form .form-field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: 0 0 0 100px var(--surface) inset;
+  transition:
+    border-color var(--ease-quick),
+    background-color 600000s 0s;
+}
+.auth-form .form-field input:-webkit-autofill:focus {
+  box-shadow:
+    0 0 0 100px var(--surface) inset,
+    0 0 0 3px var(--field-ring);
+}
+.auth-form .form-field input:autofill {
+  filter: none;
+}
+
+/* Fokus z klawiatury na przyciskach i linkach panelu. */
+.auth-panel :focus-visible {
+  outline-color: var(--field-border-focus);
+}
+
+/* Krótkie zmiany kolorów; kliknięcie przycisku to tylko lekkie wciśnięcie (scale 0.98). */
+.auth-panel .codelobby-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.auth-panel .codelobby-button {
+  transition:
+    background-color var(--ease-quick),
+    border-color var(--ease-quick),
+    color var(--ease-quick),
+    transform 100ms ease-out;
 }
 .auth-password-toggle {
+  transition: color var(--ease-quick);
+}
+/*
+ * Links of the panel (not the buttons that are links): a 1 px underline 3 px under the words is
+ * always there, transparent; on hover or keyboard focus it fades in and the words brighten. Its
+ * width and the words' place never change.
+ */
+.auth-panel a:not(.codelobby-button) {
+  /* Only shapes the keyboard focus ring: rounded, like the buttons' and the eye's. */
+  border-radius: 0.25rem;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  transition:
+    color var(--ease-quick),
+    text-decoration-color var(--ease-quick);
+}
+.auth-panel a:not(.codelobby-button):is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.auth-panel a:not(.codelobby-button):active {
+  color: var(--secondary-ink);
+}
+.auth-panel .auth-switch a:is(:hover, :focus-visible, :active) {
+  color: #4c42d1;
+}
+
+/*
+ * Komunikaty (błąd pola, ramka z problemem) pojawiają się łagodnie, bez potrząsania. Błąd pola:
+ * 13 px, 6 px pod polem; jego miejsce otwiera się i zamyka w 150 ms, więc formularz nie skacze,
+ * a sam napis znika od razu.
+ */
+.auth-form .field-error-slot {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* Cancels the field's gap: a closed place takes no room at all. */
+  margin-block-start: -0.3125rem;
+  transition:
+    grid-template-rows 150ms ease-out,
+    margin-block-end 150ms ease-out;
+}
+/* Open: the next field or the button comes 4 px closer to the message than to a field. */
+.auth-form .field-error-slot[data-open] {
+  grid-template-rows: 1fr;
+  margin-block-end: -0.25rem;
+}
+.auth-form .field-error-clip {
   display: block;
-  margin: -12px 0 16px auto;
-  min-height: 44px;
-  padding: 8px 0 8px 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+.auth-form .field-error-slot:not([data-open]) .field-error {
+  display: block;
+  opacity: 0;
+}
+.auth-panel .field-error {
+  padding-block-start: 0.375rem;
+  color: var(--field-error-text);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+}
+/*
+ * The words fade in as their place opens, and out as it closes (150 ms both ways): a transition,
+ * starting from transparent when a message first appears.
+ */
+.auth-panel .field-error {
+  transition: opacity 150ms ease-out;
+}
+@starting-style {
+  .auth-panel .field-error-slot[data-open] .field-error {
+    opacity: 0;
+  }
+}
+.auth-panel .alert {
+  animation: auth-message-in 150ms ease-out both;
+}
+@keyframes auth-message-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Wysyłanie: mały spinner w przycisku, przycisk zachowuje wymiary i jest zablokowany. */
+.auth-panel .codelobby-button[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: auth-spin 900ms linear infinite;
+}
+/*
+ * The main buttons' words (AuthButtonLabel): the spinner and "Wysyłanie…" are one piece, centred
+ * like the words they replace, so nothing shifts when it appears or goes. The button keeps its size.
+ */
+.auth-button-label {
+  /* No line of its own: an icon beside the words does not push them off the middle. */
+  display: inline-flex;
+}
+.auth-button-layer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.auth-spinner {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: auth-spin 900ms linear infinite;
+}
+/* Locked (waiting, or the request running): no hover, no press, no hand. */
+.auth-panel .codelobby-button:disabled {
+  cursor: default;
+}
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form .form-field input,
+  .auth-panel .codelobby-button,
+  .auth-panel a:not(.codelobby-button),
+  .auth-password-toggle {
+    transition: none;
+  }
+  .auth-panel .codelobby-button:active:not(:disabled) {
+    transform: none;
+  }
+  .auth-panel .alert {
+    animation: none;
+  }
+  .auth-form .field-error-slot,
+  .auth-password-toggle::before,
+  .auth-password-icons,
+  .auth-password-icons .icon {
+    transition: none;
+  }
+  .auth-password-toggle:active:not(:disabled)::before,
+  .auth-password-toggle:active:not(:disabled) .auth-password-icons {
+    transform: none;
+  }
+  /* The spinner still turns (it says "in progress"), only slower. */
+  .auth-panel .codelobby-button[aria-busy='true']::before,
+  .auth-spinner {
+    animation-duration: 1.6s;
+  }
+  .auth-panel .field-error,
+  .auth-panel .auth-wait-button {
+    transition: none;
+  }
+}
+.auth-form .form-field-with-action {
+  position: relative;
+}
+/*
+ * A hint goes under its field (the label stays right above the field, as when logging in):
+ * 13 px, 6 px below the field. A validation error takes the hint's place at once, with the
+ * same height: the requirement is never said twice and nothing below moves.
+ */
+.auth-form .form-field > .field-hint {
+  order: 1;
+  /* 6 px under the field (with the field's 5 px gap); 4 px less below, as under an error. */
+  margin-block: 0.0625rem -0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+}
+.auth-form .form-field .field-error-slot {
+  order: 2;
+}
+.auth-form .form-field:has(.field-error-slot[data-open]) > .field-hint {
+  display: none;
+}
+/*
+ * With something beside the label the field is a grid, where a closed error's negative margin
+ * cannot pull its row in: there the field's gaps are margins instead, the same distances.
+ */
+.auth-form .form-field.form-field--with-aside {
+  row-gap: 0;
+}
+.auth-form .form-field--with-aside > :is(label, .form-field-aside) {
+  margin-block-end: 0.3125rem;
+}
+.auth-form .form-field.form-field--with-aside > .field-hint {
+  margin-block-start: 0.375rem;
+}
+.auth-form .form-field--with-aside > .field-error-slot {
+  margin-block-start: 0;
+}
+.auth-form .form-field:has(> .field-hint) .field-error-slot {
+  transition: none;
+}
+/*
+ * The hint beside the label, at the form's right edge ("Min. 8 znaków"): set like "Nie pamiętasz
+ * hasła?" when logging in, but plain text. It stays while an error shows under the field.
+ */
+.form-field-aside .field-hint {
+  margin: 0 0 0 auto;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.auth-form .form-field-with-action input {
+  padding-inline-end: 3rem;
+}
+.auth-methods > .codelobby-button,
+.auth-other > .codelobby-button,
+.auth-form > .codelobby-button,
+.auth-inbox > .codelobby-button,
+.logout-actions > .codelobby-button {
+  width: 100%;
+  min-height: 2.875rem;
+  font-size: 0.9375rem;
+}
+/*
+ * "Pokaż hasło": the whole 44 × 46 px corner of the field is clickable; the highlight under the
+ * eye is only 32 × 32 px. Pressed, the eye and its highlight sink a little (scale 0.92).
+ */
+.auth-password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
   background: transparent;
   border: 0;
-  color: #ffbf7b;
-  font-size: 0.875rem;
+  border-radius: 0.625rem;
+  color: var(--muted);
+}
+.auth-password-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 2rem;
+  height: 2rem;
+  margin: auto;
+  border-radius: 0.5rem;
+  background: transparent;
+  transition:
+    background-color var(--ease-quick),
+    transform 100ms ease-out;
+}
+.auth-password-toggle:hover:not(:disabled) {
+  color: var(--ink);
+}
+.auth-password-toggle:hover:not(:disabled)::before {
+  background: #f4f4f5;
+}
+/*
+ * Keyboard focus: the ring goes round the 32 px highlight, inside the field (round the whole
+ * 44 px corner it stuck 5 px out of the field).
+ */
+.auth-password-toggle:focus-visible {
+  outline: none;
+  color: var(--ink);
+}
+.auth-password-toggle:focus-visible::before {
+  outline: 2px solid var(--field-border-focus);
+  outline-offset: 0;
+}
+.auth-password-toggle:active:not(:disabled)::before,
+.auth-password-toggle:active:not(:disabled) .auth-password-icons {
+  transform: scale(0.92);
+}
+.auth-password-icons {
+  position: relative;
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  transition: transform 100ms ease-out;
+}
+.auth-password-icons .icon {
+  grid-area: 1 / 1;
+  width: 1rem;
+  height: 1rem;
+  transition: opacity 120ms ease-out;
+}
+.auth-password-eye-off,
+.auth-password-icons[data-visible] .auth-password-eye {
+  opacity: 0;
+}
+.auth-password-icons[data-visible] .auth-password-eye-off {
+  opacity: 1;
 }
 .auth-result:empty {
   display: none;
 }
+.auth-panel .alert {
+  padding: 0.75rem;
+  text-align: start;
+}
+.auth-panel > .alert,
 .auth-result:not(:empty) {
-  margin-block: 20px;
-  outline-offset: 4px;
+  margin-block-end: 1.125rem;
+}
+/* Focused when a message comes (for screen readers); not something to click. */
+.auth-result:focus {
+  outline: none;
 }
 .alert {
   display: flex;
@@ -1158,64 +2601,91 @@ p {
 }
 .account-layout {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 55px;
-  padding-block: 65px;
+  grid-template-columns: clamp(13.5rem, 16vw, 14rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.5rem 0.75rem;
 }
 .account-sidebar {
-  border-right: 1px solid var(--border);
-  padding-right: 25px;
+  min-width: 0;
 }
+/* Nawigacja i miejsce pod nią (np. przycisk zapisu kreatora) jadą razem. */
+.account-sidebar-stack {
+  display: grid;
+  gap: 0.75rem;
+  position: sticky;
+  top: calc(var(--sticky-header-height, 0px) + 0.5rem);
+}
+.account-sidebar-slot:empty {
+  display: none;
+}
+/*
+ * Panel boczny bez ramki i tła (jak menu w aplikacji Surfera): tytuł i linki
+ * stoją wprost na stronie, a wyróżniony jest tylko aktywny link. Przezroczysta
+ * obwódka trzyma te same wymiary co dawniej, więc nic się nie przesuwa.
+ */
 .account-sidebar nav {
   display: grid;
-  gap: 4px;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: transparent;
+}
+.account-sidebar-title {
+  margin: 0;
+  padding: 0.375rem 0.55rem 0.25rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 580;
 }
 .account-sidebar nav a {
-  display: block;
-  padding: 10px 14px;
-  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
   color: var(--muted);
   text-decoration: none;
-  min-height: 44px;
+  min-height: 2.25rem;
+  font-size: 0.8125rem;
+  font-weight: 510;
+}
+.account-sidebar nav .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.account-sidebar-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
 }
 .account-sidebar nav a:hover {
-  background: var(--surface);
+  background: var(--hover-surface);
   color: var(--ink);
 }
-.account-sidebar nav a[aria-current='page'] {
-  background: #3d2718;
-  color: #ffb46b;
-  font-weight: 600;
+/* Aktywny link: pełne, ciemnoszare tło bez obwódki; przy przejściu płynnie przechodzi. */
+.account-sidebar nav a:is([aria-current='page'], [data-section-active]) {
+  background: #1c1d20;
+  border-color: transparent;
+  color: var(--ink);
+}
+.account-sidebar nav a:is([aria-current='page'], [data-section-active]) .icon {
+  color: var(--secondary-ink);
 }
 .sidebar-note {
   margin-top: 30px;
   font-size: 0.8125rem;
   color: var(--muted);
 }
+/* Jeden nagłówek dla wszystkich stron konta (jak „Podstawowe informacje”). */
 .account-content h1 {
-  font-size: 2.625rem;
-  line-height: 1.1;
-  margin-bottom: 20px;
-}
-.profile-details {
-  display: grid;
-  gap: 0.375rem;
-  max-width: 36rem;
-  padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #0c171e;
-}
-.profile-details dt {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.profile-details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.profile-details dd + dt {
-  margin-top: 0.875rem;
+  font-size: 1.5rem;
+  font-weight: 590;
+  line-height: 2rem;
+  letter-spacing: -0.012em;
+  margin-bottom: 0.375rem;
 }
 .page-description {
   color: var(--muted);
@@ -1223,11 +2693,11 @@ p {
 }
 .state-panel {
   text-align: center;
-  border: 1px dashed #34434e;
+  border: 1px dashed var(--border-strong);
   border-radius: 10px;
   padding: 45px 24px;
   margin-top: 24px;
-  background: #0c171e;
+  background: var(--surface);
 }
 .state-symbol {
   display: inline-block;
@@ -1247,31 +2717,69 @@ p {
   color: var(--muted);
   font-size: 0.9375rem;
 }
-.state-panel--error .state-symbol {
-  color: #ff9c8f;
+/* Zły adres i awaria strony: plakietka, tytuł i zdanie jak na innych stronach (showcase.css). */
+/* Coś się nie wczytało: spokojny wiersz z powodem i przyciskiem, zamiast czerwonej ramki. */
+.load-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 1rem 1rem 1.25rem;
+  border-radius: 1rem;
+  background: #f6f6f7;
+  color: #27272a;
 }
-.error-fallback {
-  width: min(calc(100% - 48px), 800px);
-  margin: 60px auto;
+.load-failed p {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
-.error-fallback h1 {
-  font-size: 2.5rem;
+.load-failed .codelobby-button.button--secondary {
+  flex: none;
+  width: auto;
+  min-height: 2.5rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 100vmax;
+  background: #fff;
+  box-shadow: none;
+  color: #18181b;
+}
+.load-failed .codelobby-button.button--secondary:hover {
+  background: #fafafa;
+}
+.page-message {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: min(32rem, 70dvh);
+  padding-block: 3rem;
+  text-align: center;
+}
+.page-message-lead {
+  max-width: 30rem;
+  margin: 0.875rem 0 0;
+  color: #9ca1aa;
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.page-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-block-start: 1.75rem;
+}
+/* Zamiast edytora: na samym środku pustego ekranu, bez paska nad sobą. */
+.workspace-shell .page-message {
+  min-height: 100dvh;
+  padding-inline: 1.25rem;
 }
 .not-found {
   text-align: center;
   padding-block: 65px 80px;
-}
-.not-found-code {
-  display: block;
-  font-size: clamp(100px, 15vw, 170px);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.08em;
-  margin-bottom: 30px;
-  color: #3a2a20;
-}
-.not-found-code > span {
-  color: var(--accent);
 }
 .not-found h1 {
   font-size: 2.5rem;
@@ -1280,6 +2788,15 @@ p {
 .not-found p:not(.eyebrow) {
   color: var(--muted);
   margin-bottom: 30px;
+}
+/* Części przygotowywanej podstrony, do których już prowadzą odnośniki (pod sticky nagłówkiem). */
+.planned-section {
+  margin-top: 3rem;
+  scroll-margin-top: calc(var(--sticky-header-height, 4rem) + 2rem);
+}
+.planned-section h2 {
+  font-size: 1.375rem;
+  margin-bottom: 0.75rem;
 }
 .form-field {
   display: flex;
@@ -1296,20 +2813,21 @@ p {
   min-width: 0;
   min-height: 46px;
   padding: 11px 14px;
-  border: 1px solid #596873;
+  border: 1px solid #46484f;
   border-radius: 6px;
-  background: #081117;
-  color: #f2f5f7;
+  background: var(--page);
+  color: var(--ink);
+  color-scheme: dark;
 }
 .form-field input::placeholder {
-  color: #a8b4be;
+  color: var(--muted);
 }
 .form-field input[aria-invalid='true'] {
   border-color: #ff968a;
 }
 .form-field input:disabled {
-  background: #233039;
-  color: #adbac4;
+  background: var(--raised);
+  color: var(--muted);
   cursor: not-allowed;
 }
 .field-hint,
@@ -1323,6 +2841,17 @@ p {
 .field-error {
   color: #ffb4a8;
 }
+/* The error's place (FormField): plain in most forms; the sign-in forms open and close it smoothly. */
+.field-error-slot,
+.field-error-clip {
+  display: contents;
+}
+.field-error-slot:not([data-open]) .field-error {
+  display: none;
+}
+.field-error[data-text]::before {
+  content: attr(data-text);
+}
 .loading-indicator {
   display: flex;
   align-items: center;
@@ -1332,7 +2861,7 @@ p {
 .spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid #5b412e;
+  border: 2px solid color-mix(in srgb, currentcolor 20%, transparent);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -1347,8 +2876,8 @@ p {
   height: 1px;
   overflow: hidden;
   white-space: nowrap;
-  background: #ffad58;
-  color: #12171b;
+  background: var(--button-face);
+  color: var(--page);
   padding: 10px 16px;
   border-radius: 5px;
 }
@@ -1370,28 +2899,19 @@ p {
   .spinner {
     animation: none;
   }
+  .codelobby-button {
+    transition: none;
+  }
+  .codelobby-button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 h1,
 h2,
 h3,
-h4,
-.brand {
-  font-family: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
-}
-h2,
-h3,
 h4 {
-  font-weight: 600;
-}
-.site-header a[aria-current] {
-  color: var(--accent);
-  box-shadow: inset 0 -2px var(--accent);
-}
-.site-header .signup-link[aria-current] {
-  color: #17120b;
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  font-weight: 590;
 }
 .step-number {
   position: absolute;
@@ -1410,12 +2930,6 @@ h4 {
   max-width: 38ch;
   margin-bottom: 24px;
 }
-.auth-home-link {
-  margin-top: 20px;
-  color: var(--muted);
-  text-decoration: none;
-}
-
 .footer-identity {
   display: contents;
 }
@@ -1492,6 +3006,7 @@ h4 {
 .preview-badge {
   font:
     500 0.75rem/1.5 'Inter Variable',
+    'Inter Variable All',
     sans-serif;
   color: #d5e0e8;
   background: #22323e;
@@ -1680,16 +3195,8 @@ h4 {
   }
 }
 @media (max-width: 75rem) {
-  .header-inner {
-    gap: 12px 20px;
-  }
   .site-header nav {
     min-width: 0;
-    gap: 4px 16px;
-  }
-  .site-header nav a {
-    padding-inline: 8px;
-    min-height: 44px;
   }
   .notification-button {
     display: none;
@@ -1697,12 +3204,16 @@ h4 {
 }
 @media (max-width: 56rem) {
   .header-inner {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    padding-block: 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    gap: 0.3rem 0.6rem;
+    padding-block: 0.45rem;
   }
   .site-header nav {
-    width: 100%;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    max-width: 100%;
+    justify-self: center;
   }
   .hero {
     grid-template-columns: 1fr;
@@ -1737,10 +3248,6 @@ h4 {
   .features article {
     padding-right: 12px;
   }
-  .account-layout {
-    grid-template-columns: 165px minmax(0, 1fr);
-    gap: 28px;
-  }
 }
 @media (max-width: 40rem) {
   .site-header {
@@ -1748,14 +3255,6 @@ h4 {
   }
   .header-inner {
     gap: 12px;
-  }
-  .header-actions {
-    flex-basis: 100%;
-    justify-content: center;
-  }
-  .site-header nav {
-    justify-content: center;
-    gap: 4px 12px;
   }
   .hero h1 {
     font-size: clamp(2.5rem, 9vw + 0.5rem, 3.75rem);
@@ -1812,27 +3311,15 @@ h4 {
     width: 100%;
     gap: 28px;
   }
-  .auth-panel {
-    padding: 24px;
-  }
   .account-layout {
     grid-template-columns: 1fr;
     padding-block: 40px;
-  }
-  .account-sidebar {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    padding: 0 0 20px;
   }
   .state-panel {
     padding: 28px 20px;
   }
 }
 
-.auth-home-link:hover {
-  color: var(--ink);
-  text-decoration: underline;
-}
 .preview-trigger:hover .preview-hint {
   background: #26313a;
   border-color: var(--accent);
@@ -1978,5 +3465,1651 @@ h4 {
   }
   .editor-window--preview .preview-ranking tbody tr:nth-child(n + 4) {
     display: none;
+  }
+}
+
+/*
+ * Strony konta tak szerokie jak nagłówek (treść strony głównej + 2 rem): na
+ * dużym ekranie zostają szerokie odstępy po bokach, a panel boczny stoi równo
+ * pod logo. Wcześniej do 96 rem, co wypełniało prawie cały ekran.
+ */
+.site-shell--account .account-layout {
+  width: min(
+    calc(100% - 2 * var(--gutter) + 2rem),
+    calc(var(--content-width) + 2rem)
+  );
+  min-height: calc(100dvh - var(--sticky-header-height, 4.0625rem));
+}
+
+.account-content {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: clamp(0.85rem, 2.8vw, 2.25rem);
+  border-radius: 0.75rem;
+}
+
+/*
+ * Ramka panelu treści rozpływa się w dół i w prawo, jak karty klientów
+ * u Linear: obramowanie i tło leżą na ::before z maską, więc treść
+ * zostaje ostra i w pełni widoczna. W dół w odległościach liczonych od
+ * wysokości ekranu, nie strony, więc każda strona konta ma tę samą ramkę;
+ * krzywa łagodna na początku i na końcu, bez widocznego progu.
+ */
+.account-content::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  border: 1px solid var(--hairline);
+  border-radius: inherit;
+  /* Tło zaczyna się ciemniej niż reszta powierzchni (#0c0d0e zamiast #0f1011). */
+  background: radial-gradient(20rem at 0 0, #ffffff04, transparent), #0c0d0e;
+  /*
+   * W dół najwyżej do 70 rem, ale nie dalej niż do dołu ekranu (tyle ma panel
+   * krótkiej strony: wysokość okna bez nagłówka i odstępów układu). Długość nie
+   * zależy od wysokości strony, więc ramka na „Moje lobby” i na długim
+   * „Utwórz lobby” wygląda tak samo, a jej dolna krawędź nigdy nie jest widoczna.
+   */
+  --fade-to: min(
+    70rem,
+    100dvh - var(--sticky-header-height, 4.0625rem) - 1.25rem,
+    100%
+  );
+  --fade-from: min(18rem, var(--fade-to) * 0.26);
+  --fade-span: calc(var(--fade-to) - var(--fade-from));
+  mask-image:
+    linear-gradient(
+      to bottom,
+      #000 var(--fade-from),
+      rgb(0 0 0 / 0.957) calc(var(--fade-from) + var(--fade-span) * 0.125),
+      rgb(0 0 0 / 0.844) calc(var(--fade-from) + var(--fade-span) * 0.25),
+      rgb(0 0 0 / 0.684) calc(var(--fade-from) + var(--fade-span) * 0.375),
+      rgb(0 0 0 / 0.5) calc(var(--fade-from) + var(--fade-span) * 0.5),
+      rgb(0 0 0 / 0.316) calc(var(--fade-from) + var(--fade-span) * 0.625),
+      rgb(0 0 0 / 0.156) calc(var(--fade-from) + var(--fade-span) * 0.75),
+      rgb(0 0 0 / 0.043) calc(var(--fade-from) + var(--fade-span) * 0.875),
+      transparent calc(var(--fade-from) + var(--fade-span))
+    ),
+    linear-gradient(
+      to right,
+      #000 40%,
+      rgb(0 0 0 / 0.957) 47.5%,
+      rgb(0 0 0 / 0.844) 55%,
+      rgb(0 0 0 / 0.684) 62.5%,
+      rgb(0 0 0 / 0.5) 70%,
+      rgb(0 0 0 / 0.316) 77.5%,
+      rgb(0 0 0 / 0.156) 85%,
+      rgb(0 0 0 / 0.043) 92.5%,
+      transparent 100%
+    );
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Wejście do części konta, spokojniejsza wersja sekwencji ze strony głównej.
+ * Ramki (panel boczny i panel treści) unoszą się ostre, od razu ze swoją
+ * zawartością. Po kolei (jak słowa tytułu) wchodzą bloki strony w panelu
+ * treści. Przy Lobby ↔ Profil ramki zostają na miejscu: zmieniają się napisy
+ * w panelu bocznym, jego wysokość płynie (AccountLayout.tsx), a bloki treści
+ * wchodzą od nowa.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Stała warstwa dla wszystkiego, co wchodzi z animacją (jak tytuł Linear:
+   * will-change: transform). Bez niej po końcu animacji przeglądarka rysuje
+   * element od nowa w innym miejscu siatki pikseli i ramka na moment drga.
+   */
+  .account-sidebar nav,
+  .account-content,
+  .account-sidebar-label,
+  .account-route
+    > :not(.loading-indicator)
+    > :not(dialog, .loading-indicator, .create-form),
+  .account-route .create-form-main > :not(dialog),
+  .account-route .create-save {
+    will-change: transform;
+  }
+  /*
+   * Rozmycie tła pod przyciskiem przerysowuje się po końcu animacji bloku.
+   * Na jednolitym tle panelu treści i tak niczego nie rozmywa.
+   */
+  .account-route .button--secondary {
+    backdrop-filter: none;
+  }
+  .account-sidebar nav {
+    animation: account-rise 0.7s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  /* Przycisk zapisu kreatora pod nawigacją wchodzi tuż po niej. */
+  .account-sidebar .create-save {
+    will-change: transform;
+    animation: account-rise 0.7s cubic-bezier(0.23, 1, 0.32, 1) 90ms backwards;
+  }
+  .account-content {
+    animation: account-rise 0.8s cubic-bezier(0.23, 1, 0.32, 1) 40ms backwards;
+  }
+  .account-sidebar-label {
+    animation: account-label-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .account-sidebar nav a {
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .account-route
+    > :not(.loading-indicator)
+    > :not(dialog, .loading-indicator, .create-form),
+  .account-route .create-form-main > :not(dialog),
+  .account-route .create-save {
+    animation: account-step 0.8s cubic-bezier(0.23, 1, 0.32, 1)
+      calc(60ms + var(--stagger, 0) * 70ms) backwards;
+  }
+  /*
+   * Kreator zadania i lobby to jeden duży formularz: zamiast wjeżdżać w całości,
+   * jego sekcje wchodzą po kolei po nagłówku i nawigacji kreatora.
+   */
+  .account-route .create-form-main > :nth-child(1) {
+    --stagger: 2;
+  }
+  .account-route .create-form-main > :nth-child(2) {
+    --stagger: 3;
+  }
+  .account-route .create-form-main > :nth-child(3) {
+    --stagger: 4;
+  }
+  .account-route .create-form-main > :nth-child(n + 4) {
+    --stagger: 5;
+  }
+  /* Karta zapisu po prawej wchodzi razem z pierwszą sekcją. */
+  .account-route .create-save {
+    --stagger: 2;
+  }
+  /*
+   * Wskaźnik ładowania pojawia się dopiero przy dłuższym czekaniu, więc szybkie
+   * wczytanie zadania czy listy nie miga napisem „Ładowanie…”.
+   */
+  .account-route .loading-indicator {
+    animation: account-loading-in 0.3s ease 0.6s backwards;
+  }
+  .account-route > * > :nth-child(2) {
+    --stagger: 1;
+  }
+  .account-route > * > :nth-child(3) {
+    --stagger: 2;
+  }
+  .account-route > * > :nth-child(4) {
+    --stagger: 3;
+  }
+  .account-route > * > :nth-child(5) {
+    --stagger: 4;
+  }
+  .account-route > * > :nth-child(n + 6) {
+    --stagger: 5;
+  }
+  .site-shell--account .site-header {
+    transition: opacity 0.7s ease;
+  }
+  @starting-style {
+    .site-shell--account .site-header {
+      opacity: 0;
+    }
+  }
+}
+@keyframes account-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@keyframes account-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes account-step {
+  from {
+    opacity: 0;
+    translate: 0 0.625rem;
+  }
+}
+@keyframes account-label-in {
+  from {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+}
+.code-lobby-footer .footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.has-home .site-shell .code-lobby-footer,
+.code-lobby-footer {
+  padding: 1.25rem 0;
+  background: var(--page);
+  border-top: 1px solid var(--border);
+}
+
+/*
+ * Cicha: jeden rozmiar pisma. Z lewej, kto prowadzi serwis, z prawej trzy krótkie kolumny linków, na
+ * tych samych krawędziach co nagłówek (jego logo i przyciski).
+ */
+.code-lobby-footer .footer-inner {
+  align-items: flex-start;
+  gap: 2rem 4rem;
+  width: min(
+    calc(100% - 2 * var(--gutter) + 2rem),
+    calc(var(--content-width) + 2rem)
+  );
+  padding: 1.25rem 1rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.code-lobby-footer p {
+  margin: 0;
+}
+
+.code-lobby-footer .footer-copyright p:first-child {
+  margin-block-end: 0.25rem;
+  color: var(--ink);
+}
+
+.code-lobby-footer .footer-links {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  /* Ta sama prawa kolumna co na stronie głównej (home.css: --home-side). */
+  width: 27.5rem;
+}
+
+.code-lobby-footer .footer-links > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.code-lobby-footer .footer-links p {
+  margin-block-end: 0.25rem;
+  color: var(--ink);
+  font-weight: 510;
+}
+
+.code-lobby-footer .footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 1.875rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.code-lobby-footer .footer-links a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 44rem) {
+  .code-lobby-footer .footer-inner {
+    flex-direction: column-reverse;
+  }
+
+  .code-lobby-footer .footer-links {
+    display: grid;
+    /* Pierwsza tak szeroka, jak jej najdłuższa nazwa: w równych jedna z nazw drugiej się łamała. */
+    grid-template-columns: auto minmax(0, 1fr);
+    width: 100%;
+    gap: 1.5rem;
+  }
+
+  .code-lobby-footer .footer-links a {
+    min-height: 2.25rem;
+  }
+}
+
+@media (max-width: 44rem) {
+  .site-header {
+    padding-top: 0;
+  }
+  .header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    padding-block: 0.45rem;
+    gap: 0.2rem 0.45rem;
+  }
+  .header-actions {
+    gap: 0.45rem;
+    justify-self: end;
+    justify-content: flex-end;
+  }
+  .site-header nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .site-header .header-pill-action,
+  .header-actions .header-text-action {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+  }
+  /* Every item of the header as tall as the others (36 px on a phone). */
+  .site-header nav a {
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+  }
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+    padding-block: 0.5rem;
+  }
+  .account-sidebar-stack {
+    position: static;
+  }
+  .account-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .account-sidebar nav a {
+    min-height: 2.3rem;
+  }
+  .account-sidebar-title {
+    flex-basis: 100%;
+  }
+}
+/*
+ * Pełne menu (Lobby, trzy sekcje strony i dwie podstrony: „Dla prowadzących” i „Zespół”) mieści się w jednym wierszu z logo
+ * i kontem od ok. 1050 px (z zapasem: od 68 rem): węziej linki schodzą do drugiego wiersza, jak krótsze menu poniżej
+ * 56 rem. Krótsze menu (dopóki tamtych podstron nie ma) zostaje w jednym wierszu jak dotąd.
+ */
+@media (min-width: 56.001rem) and (max-width: 68rem) {
+  .header-inner:has(#main-navigation > a:nth-of-type(6)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    gap: 0.3rem 0.6rem;
+    padding-block: 0.45rem;
+  }
+  .header-inner:has(#main-navigation > a:nth-of-type(6)) #main-navigation {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
+/*
+ * Na telefonie linki zostają w jednym wierszu (nagłówek nie rośnie) i przewijają się w bok. Krawędź,
+ * za którą jest jeszcze coś do przewinięcia, łagodnie wygasa (gdzie przeglądarka zna oś przewijania
+ * jako oś animacji); gdy wszystko się mieści, nic nie wygasa. Margines na pierścień fokusu.
+ */
+/*
+ * O ile strona jest przewinięta, gdy biały panel rozwija się przy wejściu (profil, sekcja Lobby,
+ * dokumenty, Zespół, Kontakt). Rozwijanie kończy się na dolnej krawędzi okna strony otwartej
+ * u góry; przewinięta w trakcie odsłania o tyle więcej, inaczej dół panelu, który wjechał już na
+ * ekran, zostawał ucięty do końca ruchu i wskakiwał. Ustawia ją unfoldFollowsScroll.ts, tylko
+ * panelowi i tylko na czas ruchu (nie dziedziczy się, więc nic poza nim nie liczy stylu od nowa).
+ */
+/* The sign-in screens' own measures, read only where they are set: handed down, they changed the page kept
+   under „Wylogować się?”, and every element of it was worked out anew. */
+@property --panel-rise {
+  syntax: '*';
+  inherits: false;
+}
+@property --panel-tall {
+  syntax: '*';
+  inherits: false;
+}
+@property --auth-glow-rx {
+  syntax: '*';
+  inherits: false;
+}
+@property --auth-glow-ry {
+  syntax: '*';
+  inherits: false;
+}
+@property --auth-light-tall {
+  syntax: '*';
+  inherits: false;
+}
+@property --held-scroll {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --unfold-scrolled {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --header-nav-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --header-nav-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@media (max-width: 44rem) {
+  .site-header nav {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--header-nav-fade-start),
+      #000 calc(100% - var(--header-nav-fade-end)),
+      transparent
+    );
+  }
+  .site-header nav::-webkit-scrollbar {
+    display: none;
+  }
+  @supports (animation-timeline: scroll(self inline)) {
+    .site-header nav {
+      animation: header-nav-edges linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+@keyframes header-nav-edges {
+  0% {
+    --header-nav-fade-start: 0px;
+    --header-nav-fade-end: 1.5rem;
+  }
+  12%,
+  88% {
+    --header-nav-fade-start: 1.5rem;
+    --header-nav-fade-end: 1.5rem;
+  }
+  100% {
+    --header-nav-fade-start: 1.5rem;
+    --header-nav-fade-end: 0px;
+  }
+}
+/* 360 px: widać, że za „Ranking” jest jeszcze jedna strona. */
+@media (max-width: 24.5rem) {
+  .site-header nav a {
+    padding-inline: 0.625rem;
+  }
+}
+@media (max-width: 22rem) {
+  .site-header .brand {
+    font-size: 1rem;
+    gap: 0.35rem;
+  }
+  .site-header .brand-mark {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+  .header-actions {
+    gap: 0.125rem;
+  }
+  .site-header .header-inner {
+    padding-inline: 0.75rem;
+  }
+  .header-actions .header-text-action {
+    padding-inline: 0.25rem;
+  }
+}
+
+/*
+ * Rozwijane listy w stylu aplikacji (appearance: base-select). Zamknięte
+ * wyglądają jak pola obok; otwarte to ciemne menu jak w Linearze: delikatne
+ * podświetlenie opcji, znacznik przy wybranej, bez systemowego niebieskiego.
+ * Przeglądarki bez tej obsługi zostają przy natywnej liście.
+ */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  select:open {
+    border-color: #ffffff2e;
+  }
+
+  select::picker-icon {
+    content: '';
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-inline-start: auto;
+    background-color: var(--muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: rotate 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  ::picker(select) {
+    margin-block: 0.3rem;
+    padding: 0.25rem;
+    border: 1px solid #ffffff17;
+    border-radius: 0.5rem;
+    background: var(--raised);
+    color: var(--secondary-ink);
+    box-shadow:
+      0 0.75rem 2rem #000b,
+      0 0.125rem 0.375rem #0007;
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity 140ms ease,
+      translate 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  /* select:open, not ::picker(select):popover-open: the build's CSS minifier rejects
+     a non-interactive pseudo-class after a pseudo-element. */
+  select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.35rem;
+    color: var(--secondary-ink);
+    font-size: 0.8125rem;
+    font-weight: 430;
+    cursor: pointer;
+  }
+
+  select option:is(:hover, :focus-visible) {
+    background: var(--hover-surface);
+    color: var(--ink);
+    outline: none;
+  }
+
+  select option:checked {
+    background: transparent;
+    color: var(--ink);
+    font-weight: 510;
+  }
+
+  select option:checked:is(:hover, :focus-visible) {
+    background: var(--hover-surface);
+  }
+
+  select option:disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+
+  /* Znacznik wybranej opcji po prawej, jak w menu Lineara. */
+  select option::checkmark {
+    content: '';
+    order: 1;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-inline-start: auto;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    select::picker-icon,
+    ::picker(select) {
+      transition: none;
+    }
+  }
+}
+
+/*
+ * Menu pod prawym przyciskiem (ContextMenu), jak w IDE i w stylu rozwijanych
+ * list: ciemne, z delikatnym podświetleniem; usuwanie czerwonawe.
+ */
+.context-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 12.5rem;
+  /* W niskim oknie (duże powiększenie, telefon bokiem) przewija się w środku. */
+  max-height: calc(100dvh - 1rem);
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border: 1px solid #ffffff17;
+  border-radius: 0.5rem;
+  background: var(--raised);
+  color: var(--secondary-ink);
+  box-shadow:
+    0 0.75rem 2rem #000b,
+    0 0.125rem 0.375rem #0007;
+  transform-origin: top left;
+  transition:
+    opacity 120ms ease,
+    scale 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+  .context-menu:popover-open {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 430;
+  text-align: left;
+  cursor: pointer;
+}
+
+.context-menu-item .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--muted);
+}
+
+.context-menu-item:focus:not(:disabled) {
+  background: var(--hover-surface);
+  color: var(--ink);
+  outline: none;
+}
+
+.context-menu-item:focus:not(:disabled) .icon {
+  color: inherit;
+}
+
+.context-menu-item.is-danger:focus:not(:disabled) {
+  background: #ff6b6b14;
+  color: #ffada8;
+}
+
+.context-menu-item:disabled {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.context-menu-separator {
+  height: 1px;
+  margin: 0.25rem 0.35rem;
+  background: var(--hairline);
+}
+
+/* Nagłówek grupy (np. „Rola pliku”), skrót na końcu, ptaszek przy wybranej opcji. */
+.context-menu-heading {
+  padding: 0.375rem 0.6rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.context-menu-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.context-menu-shortcut {
+  flex: none;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 0.25rem;
+  background: var(--hover-surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.6875rem;
+}
+
+.context-menu-item .context-menu-check {
+  flex: none;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .context-menu {
+    transition: none;
+  }
+}
+
+/*
+ * Przejście między lobby a edytorem (useTransitionNavigate, klasa page-transition na <html>).
+ * Nagłówek strony i góra edytora to ta sama ramka i stoi w miejscu. „Profil” staje się „Oddaj
+ * rozwiązanie” (oba w prawym rogu): przycisk jedzie i zmienia szerokość, a podmienia się tylko
+ * napis. Reszta (napis CodeLobby, „Wyloguj się”, powrót i plakietka edytora) nie ma pary, więc
+ * przenika się na miejscu.
+ */
+.page-transition .site-header,
+.page-transition .workspace-ide > .workspace-toolbar {
+  view-transition-name: app-header;
+}
+
+/*
+ * W czasie przejścia nagłówek jest osobnym obrazem nad obrazem strony. Na obrazie strony nic nie
+ * zasłania tego, co było pod przyklejonym nagłówkiem (np. „Przygotuj zadanie do lobby”), więc
+ * gdyby nagłówek był przezroczysty albo rozmyty, ten tekst mrugałby u góry. Na czas przejścia
+ * nagłówek ma pełne tło strony (na stronie nie widać różnicy: pod nim i tak jest to samo tło).
+ */
+.page-transition .site-header {
+  background: var(--page);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Na stronie głównej tłem paska jest jego własna warstwa (data-over, wyżej), także na jego obrazie. */
+.page-transition .site-header[data-over] {
+  background: none;
+}
+
+.page-transition .site-header .brand {
+  view-transition-name: app-brand;
+}
+
+/* On the way in and out the brand and the way home, in the same place, change by themselves. */
+.page-transition:not(.page-transition-auth, .page-transition-step) .auth-home {
+  view-transition-name: auth-home;
+}
+
+/* One word at a time in that corner: the way home is gone before the brand is there. */
+.page-transition-leave-auth-home::view-transition-old(auth-home) {
+  animation-duration: 90ms;
+}
+
+.page-transition-leave-auth-home::view-transition-new(app-brand) {
+  animation-duration: 240ms;
+  animation-delay: 80ms;
+  animation-fill-mode: both;
+}
+
+.page-transition-enter-auth-home::view-transition-old(app-brand) {
+  animation-duration: 90ms;
+}
+
+.page-transition-enter-auth-home::view-transition-new(auth-home) {
+  animation-duration: 200ms;
+  animation-delay: 80ms;
+  animation-fill-mode: both;
+}
+
+.page-transition .site-header .header-actions > .header-text-action {
+  view-transition-name: app-action;
+}
+
+.page-transition
+  .site-header
+  .header-actions
+  > .header-text-action
+  > .header-label {
+  view-transition-name: app-action-label;
+}
+
+.page-transition .site-header .header-actions > .header-pill-action,
+.page-transition .workspace-ide > .workspace-toolbar > .workspace-submit {
+  view-transition-name: app-primary;
+}
+
+.page-transition
+  .site-header
+  .header-actions
+  > .header-pill-action
+  > .header-label,
+.page-transition
+  .workspace-ide
+  > .workspace-toolbar
+  .workspace-submit
+  > .header-label {
+  view-transition-name: app-primary-label;
+}
+
+/* Stare i nowe zdjęcie paska przenikają się równo, więc tło ramki ani na chwilę nie blednie. */
+::view-transition-group(app-header) {
+  animation-duration: 320ms;
+}
+
+/* Bez rozciągania, gdy jedna strona ma pasek przewijania, a druga nie. */
+::view-transition-old(app-header),
+::view-transition-new(app-header) {
+  inline-size: auto;
+}
+
+::view-transition-group(app-brand),
+::view-transition-group(app-action),
+::view-transition-group(app-action-label),
+::view-transition-group(app-primary),
+::view-transition-group(app-primary-label) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+
+/* Sam przycisk (bez napisu) rozciąga się do nowej szerokości i wysokości. */
+::view-transition-old(app-action),
+::view-transition-new(app-action),
+::view-transition-old(app-primary),
+::view-transition-new(app-primary) {
+  block-size: 100%;
+}
+
+/* Napis się nie skaluje: stary i nowy przenikają się na środku jadącego przycisku. */
+::view-transition-old(app-action-label),
+::view-transition-new(app-action-label),
+::view-transition-old(app-primary-label),
+::view-transition-new(app-primary-label) {
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  margin: auto;
+}
+
+/* Napisy nie nachodzą na siebie: stary znika w pierwszej części ruchu, nowy pojawia się w drugiej. */
+::view-transition-old(app-action-label),
+::view-transition-old(app-primary-label) {
+  animation: label-out 170ms ease-in both;
+}
+
+::view-transition-new(app-action-label),
+::view-transition-new(app-primary-label) {
+  animation: label-in 240ms ease-out 170ms both;
+}
+
+/*
+ * Ten sam napis na obu stronach (np. „Profil” ze strony głównej do Regulaminu): stoi, bez gaśnięcia
+ * i zapalania. Stary obraz znika od razu, nowy jest widoczny od początku (useTransitionNavigate).
+ */
+.page-transition-same-app-action-label::view-transition-old(app-action-label),
+.page-transition-same-app-primary-label::view-transition-old(
+  app-primary-label
+) {
+  display: none;
+}
+
+.page-transition-same-app-action-label::view-transition-new(app-action-label),
+.page-transition-same-app-primary-label::view-transition-new(
+  app-primary-label
+) {
+  animation: none;
+}
+
+@keyframes label-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes label-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Ekrany logowania, rejestracji i resetowania hasła (SignInFrame), między sobą
+ * (page-transition-auth) i w kolejnych krokach (page-transition-step): jak zmiana stanu jednego
+ * interfejsu, nie przeładowanie strony.
+ * - Biały panel zostaje: jego dolna krawędź płynnie jedzie na nową wysokość, reszta leży na nim.
+ * - Co jest na obu ekranach i wygląda tak samo (logo, tło, pola i ich etykiety, ikona hasła,
+ *   obrys i tło głównego przycisku), stoi bez żadnej animacji; jeśli zmienia miejsce, płynnie jedzie.
+ * - Zmienione napisy (tytuł, „Nie pamiętasz hasła?” / „Min. 8 znaków”, napis w przycisku, zdania
+ *   na dole) gasną w 70 ms, a nowe pojawiają się od 50. ms; druga droga pod „lub” przenika się w
+ *   160 ms.
+ * - Pole z adresem jedzie z pierwszego ekranu na górę następnego, już jako szare „E-mail … Zmień”.
+ * - Reszta treści, której drugi ekran nie ma (np. przyciski metod względem pól), gaśnie, zanim
+ *   pojawi się nowa: nic na siebie nie nachodzi. Bez skalowania, rozmycia i przesuwania ekranów.
+ */
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .sign-in-screen
+  .auth-panel {
+  view-transition-name: auth-sheet;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-heading
+  h1 {
+  view-transition-name: auth-title;
+}
+:is(.page-transition-auth, .page-transition-step) .site-shell--auth .auth-body {
+  view-transition-name: auth-body;
+}
+:is(.page-transition-auth, .page-transition-step) .site-shell--auth .auth-nav {
+  view-transition-name: auth-nav;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-methods {
+  view-transition-name: auth-methods;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-other {
+  view-transition-name: auth-other;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-form
+  .form-field:has(input[name='code']) {
+  view-transition-name: auth-field-code;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-form
+  .form-field:has(input[name='email']) {
+  view-transition-name: auth-field-email;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-form
+  .form-field:has(input[name='password'])
+  label {
+  view-transition-name: auth-password-label;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-form
+  .form-field-with-action:has(input[name='password']) {
+  view-transition-name: auth-password-input;
+}
+/*
+ * The old copy of words: never named, page change or not (names are only given during one, under
+ * .page-transition, so this is the same). Not under .page-transition: with "*" at its end such a
+ * rule made the class's arrival on <html> restyle the whole document at the start of every page
+ * change (the home page: 614 elements, some 15 ms, more on a slower phone).
+ */
+/* Od .auth-layout, nie od klasy całej strony: z „*” na końcu każda jej zmiana liczyła od nowa każdy element. */
+.auth-layout .swap-text-layer--out,
+.auth-layout .swap-text-layer--out * {
+  view-transition-name: none !important;
+}
+/* At the right of the password's label: "Nie pamiętasz hasła?" or "Min. 8 znaków". */
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-forgot-link,
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .form-field-aside
+  .field-hint {
+  view-transition-name: auth-field-aside;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-form
+  > .codelobby-button {
+  view-transition-name: auth-submit;
+}
+:is(.page-transition-auth, .page-transition-step)
+  .site-shell--auth
+  .auth-form
+  > .codelobby-button
+  .auth-button-label {
+  view-transition-name: auth-submit-label;
+}
+
+/*
+ * Tło jest na każdym z tych ekranów takie samo: bez żadnej animacji. Logo też stoi (jak wszystko,
+ * co na obu ekranach wygląda tak samo, niżej).
+ */
+.page-transition.has-auth-shell::view-transition-old(root),
+.page-transition.has-auth-shell::view-transition-new(root) {
+  animation: none;
+}
+
+/* Biały panel pod wszystkim: sama biel, której zmienia się wysokość (jej obrazy byłyby puste). */
+::view-transition-group(auth-sheet) {
+  border-radius: 1.25rem;
+  background: #fff;
+}
+::view-transition-image-pair(auth-sheet) {
+  display: none;
+}
+/* Only on one side (one already signed in is sent on from the sign-in screen): it fades too. */
+.page-transition-leave-auth-sheet::view-transition-group(auth-sheet) {
+  animation: label-out 120ms ease-out both;
+}
+.page-transition-enter-auth-sheet::view-transition-group(auth-sheet) {
+  animation: label-in 160ms ease-out both;
+}
+
+/* Ruch na nowe miejsce: 220 ms, bez sprężynowania. */
+::view-transition-group(auth-sheet),
+::view-transition-group(auth-body),
+::view-transition-group(auth-title),
+::view-transition-group(auth-nav),
+::view-transition-group(auth-methods),
+::view-transition-group(auth-other),
+::view-transition-group(auth-field-email),
+::view-transition-group(auth-field-code),
+::view-transition-group(auth-password-label),
+::view-transition-group(auth-password-input),
+::view-transition-group(auth-field-aside),
+::view-transition-group(auth-submit),
+::view-transition-group(auth-submit-label) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Napisy nie skalują się z ramką: tytuł od lewej, napis w przycisku na środku. */
+::view-transition-old(auth-title),
+::view-transition-new(auth-title) {
+  inset: 0 auto auto 0;
+  inline-size: auto;
+  block-size: auto;
+}
+::view-transition-old(auth-submit-label),
+::view-transition-new(auth-submit-label) {
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  margin: auto;
+}
+/* Linijki pod przyciskiem: od góry, więc pierwsza („Nie masz jeszcze konta?”) leży na sobie samej. */
+::view-transition-old(auth-nav),
+::view-transition-new(auth-nav) {
+  inset: 0 0 auto;
+  inline-size: auto;
+  block-size: auto;
+  margin-inline: auto;
+}
+::view-transition-old(auth-field-aside),
+::view-transition-new(auth-field-aside) {
+  inset-block-start: 0;
+  inset-inline: auto 0;
+  inline-size: auto;
+  block-size: auto;
+}
+::view-transition-old(auth-password-label),
+::view-transition-new(auth-password-label) {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: auto;
+  block-size: auto;
+}
+
+/* Zmieniony napis: stary i nowy przenikają się na miejscu (160 ms), bez pustej chwili. */
+::view-transition-image-pair(auth-title),
+::view-transition-image-pair(auth-nav),
+::view-transition-image-pair(auth-field-aside),
+::view-transition-image-pair(auth-submit-label),
+::view-transition-image-pair(auth-other) {
+  isolation: isolate;
+}
+::view-transition-old(auth-title),
+::view-transition-new(auth-title),
+::view-transition-old(auth-nav),
+::view-transition-new(auth-nav),
+::view-transition-old(auth-field-aside),
+::view-transition-new(auth-field-aside),
+::view-transition-old(auth-submit-label),
+::view-transition-new(auth-submit-label),
+::view-transition-old(auth-other),
+::view-transition-new(auth-other) {
+  mix-blend-mode: plus-lighter;
+}
+::view-transition-old(auth-title),
+::view-transition-old(auth-nav),
+::view-transition-old(auth-field-aside),
+::view-transition-old(auth-submit-label),
+::view-transition-old(auth-other) {
+  animation: label-out 160ms ease-out both;
+}
+::view-transition-new(auth-title),
+::view-transition-new(auth-nav),
+::view-transition-new(auth-field-aside),
+::view-transition-new(auth-submit-label),
+::view-transition-new(auth-other) {
+  animation: label-in 160ms ease-out both;
+}
+/* Inne słowa w tym samym miejscu (tytuł, przycisk, linijki na dole): stare zdążą zgasnąć, zanim widać nowe. */
+::view-transition-old(auth-title),
+::view-transition-old(auth-nav),
+::view-transition-old(auth-field-aside),
+::view-transition-old(auth-submit-label) {
+  animation: label-out 70ms ease-out both;
+}
+::view-transition-new(auth-title),
+::view-transition-new(auth-nav),
+::view-transition-new(auth-field-aside),
+::view-transition-new(auth-submit-label) {
+  animation: label-in 130ms ease-out 50ms both;
+}
+
+/*
+ * Tylko na jednym ekranie: stare gaśnie (120 ms), a nowe pojawia się od 40. ms, unosząc się o 4 px
+ * (180 ms): razem 220 ms.
+ */
+::view-transition-old(auth-body),
+::view-transition-old(auth-title):only-child,
+::view-transition-old(auth-nav):only-child,
+::view-transition-old(auth-methods):only-child,
+::view-transition-old(auth-other):only-child,
+::view-transition-old(auth-field-email):only-child,
+::view-transition-old(auth-field-code):only-child,
+::view-transition-old(auth-password-label):only-child,
+::view-transition-old(auth-password-input):only-child,
+::view-transition-old(auth-field-aside):only-child,
+::view-transition-old(auth-submit):only-child,
+::view-transition-old(auth-submit-label):only-child {
+  animation: label-out 120ms ease-out both;
+}
+::view-transition-new(auth-body),
+::view-transition-new(auth-title):only-child,
+::view-transition-new(auth-nav):only-child,
+::view-transition-new(auth-methods):only-child,
+::view-transition-new(auth-other):only-child,
+::view-transition-new(auth-field-email):only-child,
+::view-transition-new(auth-field-code):only-child,
+::view-transition-new(auth-password-label):only-child,
+::view-transition-new(auth-password-input):only-child,
+::view-transition-new(auth-field-aside):only-child,
+::view-transition-new(auth-submit):only-child,
+::view-transition-new(auth-submit-label):only-child {
+  animation: auth-rise-in 180ms cubic-bezier(0.2, 0, 0, 1) 40ms both;
+}
+/* Pod nimi zaraz jedzie coś innego (adres, przycisk, krawędź panelu): gasną, zanim to dojedzie. */
+::view-transition-old(auth-other):only-child,
+::view-transition-old(auth-password-label):only-child,
+::view-transition-old(auth-password-input):only-child,
+::view-transition-old(auth-field-aside):only-child,
+::view-transition-old(auth-field-code):only-child {
+  animation-duration: 60ms;
+}
+@keyframes auth-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* Treść nie wychodzi poza kontener, który rośnie albo maleje. */
+::view-transition-group(auth-body) {
+  overflow: clip;
+}
+
+/*
+ * Krok w obrębie jednego ekranu (formularz → „Sprawdź skrzynkę” i z powrotem): treść przenika
+ * się jako całość, stara i nowa częściowo na zakładkę, a jej wysokość i linki pod nią płyną
+ * 240 ms; tytuł zmienia się jak między ekranami. Logo i tło stoją (jak przy zmianie strony).
+ */
+.page-transition-step .auth-layout .auth-body * {
+  view-transition-name: none !important;
+}
+/* "Wróć do logowania" reads the same before and after: it only glides to its new place. */
+.page-transition-step .site-shell--auth .auth-nav .auth-back-link {
+  view-transition-name: auth-back;
+}
+.page-transition-step::view-transition-group(auth-sheet),
+.page-transition-step::view-transition-group(auth-body),
+.page-transition-step::view-transition-group(auth-nav),
+.page-transition-step::view-transition-group(auth-back) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.page-transition-step::view-transition-old(auth-back) {
+  animation: none;
+  opacity: 0;
+}
+.page-transition-step::view-transition-new(auth-back) {
+  animation: none;
+}
+.page-transition-step::view-transition-old(auth-body) {
+  animation: label-out 150ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.page-transition-step::view-transition-new(auth-body) {
+  animation: label-in 180ms cubic-bezier(0.2, 0, 0, 1) 60ms both;
+}
+.page-transition-step::view-transition-old(auth-nav),
+.page-transition-step::view-transition-new(auth-nav) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+/* Words SwapText would change in place (title, links): this time the picture change does it. */
+.page-transition-step .site-shell--auth .swap-text-layer--out {
+  opacity: 0 !important;
+}
+.page-transition-step .site-shell--auth .swap-text-layer--in {
+  animation: none;
+}
+
+/* To samo na obu ekranach: po prostu stoi (albo płynnie jedzie), bez przenikania. */
+.page-transition-same-auth-field-code::view-transition-old(auth-field-code),
+.page-transition-same-auth-title::view-transition-old(auth-title),
+.page-transition-same-auth-nav::view-transition-old(auth-nav),
+.page-transition-same-auth-methods::view-transition-old(auth-methods),
+.page-transition-same-auth-other::view-transition-old(auth-other),
+.page-transition-same-auth-field-email::view-transition-old(auth-field-email),
+.page-transition-same-auth-password-label::view-transition-old(
+  auth-password-label
+),
+.page-transition-same-auth-password-input::view-transition-old(
+  auth-password-input
+),
+.page-transition-same-auth-field-aside::view-transition-old(auth-field-aside),
+.page-transition-same-auth-submit-label::view-transition-old(auth-submit-label),
+.page-transition-pair-auth-submit::view-transition-old(auth-submit) {
+  display: none;
+}
+.page-transition-same-auth-field-code::view-transition-new(auth-field-code),
+.page-transition-same-auth-title::view-transition-new(auth-title),
+.page-transition-same-auth-nav::view-transition-new(auth-nav),
+.page-transition-same-auth-methods::view-transition-new(auth-methods),
+.page-transition-same-auth-other::view-transition-new(auth-other),
+.page-transition-same-auth-field-email::view-transition-new(auth-field-email),
+.page-transition-same-auth-password-label::view-transition-new(
+  auth-password-label
+),
+.page-transition-same-auth-password-input::view-transition-new(
+  auth-password-input
+),
+.page-transition-same-auth-field-aside::view-transition-new(auth-field-aside),
+.page-transition-same-auth-submit-label::view-transition-new(auth-submit-label),
+.page-transition-pair-auth-submit::view-transition-new(auth-submit) {
+  animation: none;
+}
+
+/*
+ * Treść strony: stara znika, zanim pojawi się nowa (bez chwili, w której obie prześwitują przez
+ * siebie), a nowa lekko wjeżdża od dołu. Nagłówek stoi w miejscu (app-header).
+ */
+::view-transition-old(root) {
+  animation: page-out 140ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 300ms cubic-bezier(0.2, 0.7, 0.2, 1) 140ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/*
+ * Z „Wylogować się?” i z ekranów operacji z powrotem na stronę (page-transition-fade): resztka ciemnego
+ * ekranu gaśnie, a z ciemności wychodzi strona, cała naraz i bez ruchu, jasna trochę wolniej. Wejście
+ * na te ekrany: sheet.css.
+ */
+/*
+ * Tylko części, które mają w przejściu własny obraz. Reguła z „*” kazała przeglądarce przeliczyć od nowa
+ * całą stronę w chwili kliknięcia (na głównej 1600 elementów, na słabym komputerze 0,1 s zastoju).
+ */
+:is(
+    .page-transition-fade,
+    .page-transition-dissolve,
+    .page-transition-dusk,
+    .page-transition-whole-header
+  )
+  :is(
+    .brand,
+    .auth-home,
+    .header-text-action,
+    .header-pill-action,
+    .header-label,
+    .workspace-submit
+  ),
+:is(.page-transition-fade, .page-transition-dusk)
+  :is(.site-header, .workspace-toolbar) {
+  view-transition-name: none !important;
+}
+html.page-transition.page-transition-fade.page-transition-fade:not(
+    .has-account-sheet
+  )::view-transition-old(root) {
+  animation: page-out 150ms cubic-bezier(0.4, 0, 0.7, 1) both;
+  opacity: 1;
+}
+html.page-transition.page-transition-fade.page-transition-fade:not(
+    .has-account-sheet
+  )::view-transition-new(root) {
+  animation: label-in 280ms cubic-bezier(0.2, 0.4, 0.3, 1) 60ms both;
+}
+html.page-transition.page-transition-fade.page-transition-fade.page-transition-to-light:not(
+    .has-account-sheet
+  )::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+}
+
+/*
+ * Na stronę główną i z niej, i z linków w pasku (page-transition-dissolve). Stara strona gaśnie do
+ * czerni w całości, razem z paskiem, a z czerni wychodzi nowa ze swoim własnym wejściem (panel, który się
+ * rozwija; na głównej home.css: data-brought). Teksty obu nie leżą na sobie.
+ */
+/*
+ * Czasy na samym przejściu, a nie na <html>: stamtąd dziedziczył je każdy element strony, więc na jego
+ * początku i końcu przeglądarka przeliczała od nowa cały dokument.
+ */
+.page-dark {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--page);
+  opacity: 0;
+  pointer-events: none;
+  /* Poza przejściem między stronami jej nie ma; w nim jest osobną warstwą od początku (dark.ts). */
+  will-change: opacity;
+  view-transition-name: none;
+}
+/* Biały panel, który zwija się nad stroną wychodzącą już z ciemności (liftedPanel.ts). */
+.page-lifted {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  pointer-events: none;
+  view-transition-name: none;
+}
+/* Pod paskiem, który na obu stronach jest taki sam. */
+.page-dark[data-under] {
+  z-index: 9;
+}
+.page-transition-dissolve::view-transition {
+  --dissolve-out: 170ms;
+  /* Nowa zaczyna wychodzić, gdy po starej zostały resztki: między nimi nie ma czarnego mrugnięcia. */
+  --dissolve-wait: 140ms;
+  --dissolve-in: 280ms;
+}
+.page-transition-dissolve.page-transition-to-light::view-transition {
+  /* Z czerni w pełną jasność wolniej, inaczej strona błyska. */
+  --dissolve-in: 460ms;
+}
+/*
+ * Jasny pasek jest częścią obrazu strony i gaśnie razem z nią: jako osobna, na wpół przezroczysta warstwa
+ * był nad gasnącą stroną jaśniejszą belką i prześwitywało przez niego to, co pod nim.
+ */
+.page-transition-dissolve
+  .site-header:is([data-over='mist'], [data-over='light']) {
+  view-transition-name: none !important;
+}
+html.page-transition.page-transition-dissolve.page-transition-dissolve::view-transition-old(
+    root
+  ) {
+  animation: page-out var(--dissolve-out) cubic-bezier(0.4, 0, 0.7, 1) both;
+  opacity: 1;
+}
+html.page-transition.page-transition-dissolve.page-transition-dissolve::view-transition-new(
+    root
+  ) {
+  animation: label-in var(--dissolve-in) cubic-bezier(0.2, 0.6, 0.3, 1)
+    var(--dissolve-wait) both;
+}
+html.page-transition.page-transition-dissolve.page-transition-to-light::view-transition-new(
+    root
+  ) {
+  animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1);
+}
+.page-transition-dissolve::view-transition-group(app-header) {
+  z-index: 1;
+}
+/* Ciemny gaśnie i wraca dokładnie ze stroną. */
+.page-transition-dissolve::view-transition-old(app-header) {
+  animation: page-out var(--dissolve-out) cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+.page-transition-dissolve::view-transition-new(app-header) {
+  animation: label-in var(--dissolve-in) cubic-bezier(0.2, 0.6, 0.3, 1)
+    var(--dissolve-wait) both;
+}
+/*
+ * Na obu stronach taki sam: stoi. Także między listą a lobby albo zadaniem, gdzie przenikał sam w siebie.
+ */
+:is(
+    .page-transition-dissolve,
+    :is(
+      .page-transition-room,
+      .page-transition-task
+    ).page-transition-whole-header
+  ).page-transition-same-header::view-transition-old(app-header) {
+  display: none;
+}
+:is(
+    .page-transition-dissolve,
+    :is(
+      .page-transition-room,
+      .page-transition-task
+    ).page-transition-whole-header
+  ).page-transition-same-header::view-transition-new(app-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+/*
+ * Tryb kontrastowy systemu (Windows): przeglądarka zdejmuje tła i cienie, więc to, co było tylko
+ * nimi zaznaczone, dostaje obrys w kolorach systemu.
+ */
+@media (forced-colors: active) {
+  [aria-current='page'],
+  [aria-current='step'] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .context-menu-item:focus:not(:disabled) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/*
+ * Bardzo mało miejsca na literę: telefon z powiększonym pismem przeglądarki (zwykły telefon ma
+ * ponad 22rem). Znak zostaje bez napisu, a link przy etykiecie schodzi pod pole.
+ */
+@media (max-width: 19rem) {
+  .site-header .brand {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .form-field--with-aside > .form-field-aside {
+    justify-content: flex-start;
+    margin: 0.375rem 0 0;
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Palec ---- */
+/*
+ * Na ekranie dotykowym przyciski wyglądają jak wszędzie, ale reagują na polu co najmniej 44 na 44 px: opuszek ma ok.
+ * 9 mm, a przyciski mają tu po 28–38 px (badanie Parhi, Karlson i Bedersona).
+ * Zerowa waga położenia: które stoi już inaczej, stoi dalej tak samo.
+ */
+@media (pointer: coarse) {
+  :where(
+    .brand,
+    .showcase-switch a,
+    .contact-address,
+    .site-header nav a,
+    .site-header .codelobby-button,
+    .site-footer nav a,
+    .header-text-action,
+    .task-wizard-back,
+    .home-try-play,
+    .home-try-own,
+    .lobby-clock-stop,
+    .lobby-copy,
+    .lobby-more,
+    .lobby-pagination .codelobby-button,
+    .lobby-quiet-action,
+    .outcome-summary-cell,
+    .contact-cta,
+    .workspace-back-pill,
+    .workspace-pager-step,
+    .workspace-tab-close,
+    .workspace-run-button,
+    .workspace-submit
+  ) {
+    position: relative;
+  }
+
+  :is(
+    .brand,
+    .showcase-switch a,
+    .contact-address,
+    .site-header nav a,
+    .site-header .codelobby-button,
+    .site-footer nav a,
+    .header-text-action,
+    .task-wizard-back,
+    .home-try-dots button,
+    .home-try-play,
+    .home-try-own,
+    .lobby-clock-stop,
+    .lobby-copy,
+    .lobby-more,
+    .lobby-pagination .codelobby-button,
+    .lobby-quiet-action,
+    .lobby-task-more,
+    .lobby-task-use,
+    .outcome-summary-cell,
+    .contact-cta,
+    .workspace-back-pill,
+    .workspace-pager-step,
+    .workspace-tab-close,
+    .workspace-run-button,
+    .workspace-submit
+  )::after,
+  .workspace-panel-toggle::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% -50%;
+    content: '';
+  }
+
+  /* Menu: wiersz na palec, a skrótów klawiszy telefon nie ma. */
+  .context-menu.context-menu .context-menu-item {
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .context-menu.context-menu .context-menu-shortcut {
+    display: none;
+  }
+
+  /* Pliki w drzewie i na kartach nad kodem. */
+  .workspace-tree-list.workspace-tree-list :is(summary, button) {
+    min-height: 2.25rem;
+  }
+
+  .workspace-tab.workspace-tab [role='tab'] {
+    position: relative;
+  }
+
+  .workspace-tab.workspace-tab [role='tab']::after {
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+    content: '';
+  }
+
+  /* Wyższe pola dotyku nie dają tym rzędom, przewijanym w bok, jeszcze paska w pionie. */
+  :is(.showcase-switch, .lobby-progress-scroll) {
+    overflow-y: hidden;
+  }
+
+  /* Szersza tabela wyników przewija się w bok: pasek pod nią jasny, jak wszystko na białym panelu. */
+  .lobby-progress-scroll {
+    scrollbar-color: #d4d4d8 transparent;
+    scrollbar-width: thin;
+  }
+
+  /* Poniżej 16 px iPhone przybliża całą stronę, gdy tylko wejdzie się w pole. */
+  :is(input, textarea, select):not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    .join-code-input,
+    .monaco-editor *
+  ) {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/* Pytania na telefonie: odpowiedzi na całą szerokość okienka, obok siebie, a dłuższe jedna pod drugą. */
+@media (max-width: 40rem) {
+  :is(.workspace-exit-dialog, .profile-dialog)
+    :is(.workspace-dialog-actions, .profile-dialog-actions) {
+    flex-wrap: wrap;
+  }
+
+  :is(.workspace-exit-dialog, .profile-dialog)
+    :is(.workspace-dialog-actions, .profile-dialog-actions)
+    > * {
+    flex: 1 1 auto;
+  }
+
+  :is(.workspace-exit-dialog, .profile-dialog)
+    :is(.workspace-dialog-actions, .profile-dialog-actions)
+    :is(.codelobby-button, .profile-button) {
+    justify-content: center;
+    width: 100%;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Telefon: nagłówek logowania łamie się na dwie podobne linie, a nie z jednym słowem na końcu. */
+@media (max-width: 40rem) {
+  .auth-heading h1 {
+    text-wrap: balance;
   }
 }
