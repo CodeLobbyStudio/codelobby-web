@@ -21,6 +21,45 @@
   gap: 1.25rem;
 }
 
+.speed-ranking-task {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+
+.speed-ranking-task + .speed-ranking-task {
+  border-top: 1px solid var(--border);
+}
+
+.speed-ranking-task h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.speed-ranking-reference,
+.speed-ranking-ratio {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.speed-ranking-reference button {
+  justify-self: start;
+}
+
+.speed-ranking-track {
+  height: 0.25rem;
+  min-width: 7rem;
+  background: var(--border);
+  border-radius: 0.25rem;
+}
+
+.speed-ranking-track > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
 .lobby-progress-scroll {
   overflow-x: auto;
   border: 1px solid var(--border);

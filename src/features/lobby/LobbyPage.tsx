@@ -13,6 +13,7 @@ import {
 import { useLobbyAction, useLobbyResource } from './useLobbyRequest';
 import { LobbyParticipantProgress } from './LobbyParticipantProgress';
 import { LobbySubmissions } from './LobbySubmissions';
+import { LobbySpeedRankings } from './LobbySpeedRankings';
 import './lobby.css';
 
 export function LobbyPage() {
@@ -29,6 +30,7 @@ function LobbyDetails({ id }: { id: number }) {
   const { data: lobby, error, refresh } = useLobbyResource(read, 2000);
   const action = useLobbyAction();
   const [copyStatus, setCopyStatus] = useState('');
+  const [rankingBusy, setRankingBusy] = useState(false);
 
   async function changeStatus(command: 'start' | 'finish') {
     const result = await action.submit((signal) =>
@@ -120,6 +122,7 @@ function LobbyDetails({ id }: { id: number }) {
             </Button>
             <Button
               onClick={() => void changeStatus('start')}
+              disabled={rankingBusy}
               loading={action.pending}
               loadingLabel="Uruchamianie sesji…"
             >
@@ -170,6 +173,14 @@ function LobbyDetails({ id }: { id: number }) {
           ))}
         </ol>
       </section>
+      {lobby.speedRankingAvailable && (
+        <LobbySpeedRankings
+          key={lobby.status}
+          lobbyId={id}
+          preparing={lobby.status === 'WAITING'}
+          onPrepare={setRankingBusy}
+        />
+      )}
       {lobby.role === 'HOST' ? (
         <LobbyParticipantProgress lobby={lobby} />
       ) : (

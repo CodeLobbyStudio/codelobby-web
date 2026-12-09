@@ -116,3 +116,44 @@ it('uses the authenticated Java task, lobby and Run wire contracts', async () =>
     language: 'JAVA',
   });
 });
+
+it('prepares frozen ranking cases using one API prefix and the task version', async () => {
+  vi.spyOn(session, 'getAccessToken').mockReturnValue('test-token');
+  const task = {
+    taskId: 7,
+    taskVersionId: 'lobby-task-21-JAVA',
+    title: 'Graph',
+    status: 'UNCONFIGURED',
+    editableFiles: ['src/Solution.java'],
+    rounds: 0,
+    discardedRounds: 0,
+    minimumRatio: null,
+    entries: [],
+    reason: null,
+  };
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(json([task]))
+    .mockResolvedValueOnce(json([{ ...task, status: 'PREPARED' }]));
+  vi.stubGlobal('fetch', fetch);
+  const { signal } = new AbortController();
+  const [unconfigured] = await lobbyApi.speedRankings(18, signal);
+  const files = [{ path: 'src/Solution.java', content: 'reference' }];
+  const [prepared] = await lobbyApi.prepareSpeedRanking(
+    18,
+    unconfigured!,
+    files,
+    signal,
+  );
+
+  expect(prepared?.status).toBe('PREPARED');
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    '/api/lobbies/18/speed-rankings',
+    '/api/lobbies/18/speed-rankings/7/prepare',
+  ]);
+  expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({
+    taskVersionId: task.taskVersionId,
+    language: 'JAVA',
+    files,
+  });
+});

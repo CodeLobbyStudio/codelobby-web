@@ -65,10 +65,46 @@ export type Lobby = {
   allowedLanguages: string[];
   members: LobbyMember[];
   tasks: LobbyTask[];
+  speedRankingAvailable?: boolean;
   participantProgress?: ParticipantProgress[];
 };
 
 export type LobbySummary = Pick<Lobby, 'id' | 'name' | 'status' | 'role'>;
+
+export type SpeedRankingRow = {
+  userId: number;
+  bestRank: number;
+  worstRank: number;
+  cpuMs: number;
+  relativeTime: number;
+  lower: number;
+  upper: number;
+};
+
+const speedRankingStates = [
+  'UNCONFIGURED',
+  'PREPARED',
+  'WAITING_FOR_GRADES',
+  'GRADING_BLOCKED',
+  'QUEUED',
+  'RUNNING',
+  'READY',
+  'UNAVAILABLE',
+] as const;
+export type SpeedRankingState = (typeof speedRankingStates)[number];
+
+export type SpeedRanking = {
+  taskId: number;
+  taskVersionId: string;
+  title: string;
+  status: SpeedRankingState;
+  editableFiles: string[];
+  rounds: number;
+  discardedRounds: number;
+  minimumRatio: number | null;
+  entries: SpeedRankingRow[];
+  reason: string | null;
+};
 
 export const lobbyStatusLabels: Record<LobbyStatus, string> = {
   WAITING: 'Oczekiwanie na start',
@@ -120,6 +156,44 @@ function number(value: unknown): number {
     : invalidResponse();
 }
 
+function positiveMeasurement(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? value
+    : invalidResponse();
+}
+
+function readSpeedRanking(value: unknown): SpeedRanking {
+  const data = record(value);
+  const state = speedRankingStates.find((item) => item === data.status);
+  if (!state) return invalidResponse();
+  return {
+    taskId: number(data.taskId),
+    taskVersionId: string(data.taskVersionId),
+    title: string(data.title),
+    status: state,
+    editableFiles: array(data.editableFiles, string),
+    rounds: number(data.rounds),
+    discardedRounds: number(data.discardedRounds),
+    minimumRatio:
+      data.minimumRatio === null
+        ? null
+        : positiveMeasurement(data.minimumRatio),
+    reason: data.reason === null ? null : string(data.reason),
+    entries: array(data.entries, (item) => {
+      const row = record(item);
+      return {
+        userId: number(row.userId),
+        bestRank: number(row.bestRank),
+        worstRank: number(row.worstRank),
+        cpuMs: positiveMeasurement(row.cpuMs),
+        relativeTime: positiveMeasurement(row.relativeTime),
+        lower: positiveMeasurement(row.lower),
+        upper: positiveMeasurement(row.upper),
+      };
+    }),
+  };
+}
+
 function optionalFlag(value: unknown): boolean {
   if (value === undefined) return false;
   return typeof value === 'boolean' ? value : invalidResponse();
@@ -162,6 +236,9 @@ function lobby(value: unknown): Lobby {
     joinCode: string(data.joinCode),
     maxParticipants: number(data.maxParticipants),
     durationMinutes: number(data.durationMinutes),
+    ...(optionalFlag(data.speedRankingAvailable) && {
+      speedRankingAvailable: true,
+    }),
     endsAt: data.endsAt === null ? null : string(data.endsAt),
     allowedLanguages: array(data.allowedLanguages, string),
     members: array(data.members, (value) => {
@@ -350,6 +427,33 @@ export const practiceApi = {
 };
 
 export const lobbyApi = {
+  async speedRankings(id: number, signal: AbortSignal) {
+    return array(
+      await get(`/lobbies/${id}/speed-rankings`, signal),
+      readSpeedRanking,
+    );
+  },
+
+  async prepareSpeedRanking(
+    lobbyId: number,
+    task: SpeedRanking,
+    files: { path: string; content: string }[],
+    signal: AbortSignal,
+  ) {
+    return array(
+      await post(
+        `/lobbies/${lobbyId}/speed-rankings/${task.taskId}/prepare`,
+        {
+          taskVersionId: task.taskVersionId,
+          language: 'JAVA',
+          files,
+        },
+        signal,
+        85000,
+      ),
+      readSpeedRanking,
+    );
+  },
   async list(signal: AbortSignal) {
     return array(await get('/lobbies', signal), lobbySummary);
   },
@@ -471,6 +575,15 @@ const errorLabels: Record<string, string> = {
   NETWORK_ERROR: 'Nie można połączyć się z backendem.',
   RUNNER_UNAVAILABLE: 'Runner jest chwilowo niedostępny. Spróbuj ponownie.',
   RUNNER_INVALID_RESPONSE: 'Runner zwrócił nieprawidłowy wynik.',
+  RANKING_REFERENCE_REJECTED:
+    'Sprawdź, czy rozwiązanie wzorcowe przechodzi wszystkie testy.',
+  RANKING_RUNNER_UNAVAILABLE:
+    'Runner rankingu jest zajęty lub niedostępny. Spróbuj ponownie.',
+  RANKING_TESTS_REQUIRED: 'Skonfiguruj izolowane testy Java dla tego zadania.',
+  RANKING_ALREADY_STARTED:
+    'Rozwiązanie wzorcowe można zapisać przed startem sesji.',
+  RANKING_FORBIDDEN:
+    'Ranking jest dostępny dla członków lobby, a wzorzec ustawia prowadzący.',
   PUBLIC_TESTS_NOT_CONFIGURED:
     'To zadanie nie ma skonfigurowanych testów jawnych.',
   TASK_VERSION_MISMATCH:
