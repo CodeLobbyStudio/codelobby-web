@@ -8,11 +8,38 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  border: 2px solid var(--accent);
+  border: 1px solid var(--hairline);
   pointer-events: none;
 }
 .workspace-editor .active-line-number {
-  font-weight: 700;
+  font-weight: 400;
+}
+/* IntelliJ separates the gutter from the code with a line down the whole editor; its
+   first indent guide (the class body's) is that same line, so Monaco's is hidden. */
+.workspace-editor .monaco-editor .margin::after {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  bottom: 0;
+  width: 1px;
+  background: #313438;
+  content: '';
+}
+.workspace-editor .monaco-editor .lines-content .core-guide-indent.lvl-0 {
+  display: none;
+}
+
+/* The editor's popups (completion, parameter hints): java-editor-widgets.css, which comes with the editor. */
+/* In the editor's empty box while its code is asked for again (JavaEditorWhenHere): light on its dark. */
+.workspace-editor-waiting {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 2rem;
+  color: #9da0a8;
+  font-size: 0.875rem;
+  text-align: center;
 }
 /* Monaco mounts the toolbar tooltip outside the editor. */
 body:has(.workspace-editor .find-widget.visible)
@@ -25,76 +52,104 @@ body:has(.workspace-editor .find-widget.visible)
   .hover-contents[style*='pre-wrap'] {
   white-space: nowrap !important;
 }
-.workspace-language-status {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  margin: 0;
-  padding: 0.5rem 1rem;
-}
-.workspace-note {
-  color: var(--muted);
-}
 
-.workspace-description {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.workspace-results {
+/*
+ * Wiersze konsoli Run jak w konsoli IntelliJ: każdy ma wysokość jednej linii (22 px),
+ * bez odstępów; testy z ikonami IntelliJ, szczegóły błędu w formacie „Oczekiwano :…”
+ * (etykiety w kolorze konsoli, wartości na czerwono), pusta linia przed kodem wyjścia.
+ */
+.run-lines {
   display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.75rem;
+  white-space: inherit;
 }
 
-.workspace-verdict {
+.run-line {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0 1ch;
+  min-height: var(--console-line);
+  margin: 0;
 }
 
-.workspace-result-status {
-  color: #ff9c8f;
-  font-weight: 650;
+.run-test-verdict {
+  color: #868a91;
 }
 
-.workspace-result-status[data-verdict='ACCEPTED'] {
-  color: #76e3ae;
+/* Pusta linia przed kodem wyjścia, jak w IntelliJ (silniej niż odstępy akapitów strony). */
+.workspace-console .run-exit {
+  margin-block-start: var(--console-line);
 }
 
-.workspace-result-status[data-verdict='NOT_RUN'] {
-  color: var(--muted);
+.run-line--error,
+.workspace-diagnostic {
+  color: #f75464;
 }
 
 .workspace-stale {
-  color: #ffbf7b;
+  color: #f2c55c;
 }
-.workspace-results details {
-  padding: 0.625rem 0;
-  border-top: 1px solid var(--border);
+
+/* Kursor konsoli mruga, dopóki testy się wykonują. */
+.workspace-run-progress::after {
+  content: '';
+  width: 0.5em;
+  height: 1.05em;
+  background: #bcbec4;
+  animation: run-caret 1s steps(1) infinite;
 }
-.workspace-results summary {
-  cursor: pointer;
-  min-height: 2rem;
+
+@keyframes run-caret {
+  50% {
+    opacity: 0;
+  }
 }
-.workspace-results dl {
-  margin: 0.75rem 0 0;
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-run-progress::after {
+    animation: none;
+  }
 }
-.workspace-results dd {
-  margin: 0 0 0.5rem;
+
+.run-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+/* Szczegóły nieudanego testu pod jego nazwą (za ikoną). */
+.run-detail {
+  display: grid;
+  margin: 0 0 0 calc(16px + 1ch);
+}
+
+p.run-detail {
+  color: #868a91;
+}
+
+/* Co program wypisał i rzucił w tym teście: zwykłe wiersze konsoli, zawijane tak jak ona. */
+.run-printed {
+  margin: 0 0 0 calc(16px + 1ch);
+  font: inherit;
+  white-space: inherit;
   overflow-wrap: anywhere;
+  tab-size: 4;
 }
-.workspace-results dd code {
-  font-family: Consolas, 'Courier New', monospace;
-  font-size: inherit;
-}
-.workspace-results dt {
-  color: var(--muted);
-}
+
 .workspace-diagnostic {
+  margin: 0;
+  font: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* ↑ / ↓ wskazały ten problem: podświetlony wiersz jak wiersz kursora w IntelliJ. */
+.workspace-console [data-current] {
+  margin-inline: -0.75rem;
+  padding-inline: 0.75rem;
+  background: #26282e;
 }
 
 .workspace-page {
@@ -111,12 +166,18 @@ body:has(.workspace-editor .find-widget.visible)
   margin-block: 0;
 }
 
-.workspace-page:not(:has(.workspace-ide)) {
+/*
+ * Czy na stronie jest edytor (has-workspace-page-ide) i komunikat nad nim (has-workspace-page-alert),
+ * mówią klasy na <html> (RootMark.tsx; strona jest jedna naraz). Z „.workspace-page:has(…)” każda
+ * zmiana w drzewie edytora, także każda linia kodu wstawiona przez Monaco, wracała aż do tej
+ * strony i kazała ją przeszukać i ostylować od nowa. :where(html) nie dodaje wagi.
+ */
+:where(html):not(.has-workspace-page-ide) .workspace-page {
   gap: 1rem;
   padding: 1rem;
 }
 
-.workspace-page:has(.workspace-ide) > .alert {
+.has-workspace-page-ide .workspace-page > .alert {
   margin: 0.75rem 1rem;
 }
 
@@ -141,102 +202,520 @@ body:has(.workspace-editor .find-widget.visible)
   height: 1rem;
 }
 
+/*
+ * Ekran kodu w stylu CodeLobby (profil, pokój lobby): na ciemnej stronie dwie białe karty, treść
+ * zadania i kod, a nad nimi tylko trzy rzeczy, bez paska, tła i linii: powrót, plakietka jak w profilu
+ * i droga dalej. To, co dotyczy kodu (zapis, Run, tylko do odczytu), stoi przy kodzie. Tak samo
+ * u uczestnika i u prowadzącego.
+ */
 .workspace-ide {
+  /* Wspólna wysokość nagłówków kart: opis, „Projekt” i karty plików kończą się na jednej linii. */
+  --workspace-head-height: 3rem;
+  /* Odstęp od brzegów okna i między kartami. */
+  --workspace-edge: 1rem;
+  --workspace-gap: 0.75rem;
+  /* Ciche pigułki na ciemnej stronie i jedna główna akcja (showcase.css, profile.css). */
+  --workspace-pill: #18181b;
+  --workspace-violet: #5a4fe0;
+  --workspace-violet-hover: #4c42d1;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
   min-width: 0;
-  background: var(--surface);
+  background: var(--page);
 }
 
-.workspace-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.workspace-brand,
-.workspace-shortcuts {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
+.workspace-loading {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
   color: var(--muted);
-  font-size: 0.75rem;
 }
 
-.workspace-brand .icon {
-  color: var(--accent);
+/* Boki równe, więc plakietka stoi na środku okna; to ona się skraca, nigdy powrót ani oddanie. */
+.workspace-toolbar {
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 1fr) minmax(0, auto)
+    minmax(max-content, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.75rem var(--workspace-edge);
 }
 
-.workspace-actions,
-.workspace-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
+.workspace-toolbar > :nth-child(3) {
+  justify-self: end;
+}
+
+/* Jedna wysokość, jedno tło i jeden rozmiar pisma w całym rzędzie. */
+.workspace-toolbar
+  > :is(
+    .workspace-back-pill,
+    .workspace-identity,
+    .workspace-pager,
+    .workspace-submit
+  ),
+.workspace-person > .lobby-verdict {
+  box-sizing: border-box;
+  height: 2.25rem;
+  min-height: 0;
+  border: 0;
+  border-radius: 100vmax;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+/* Powrót: ta sama cicha pigułka co „← Moje lobby” i „← Moje zadania”. */
+.workspace-back-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.375rem;
+  padding: 0 0.875rem 0 0.75rem;
+  background: var(--workspace-pill);
+  color: #c4c8cf;
+  font-family: inherit;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.workspace-back-pill:hover {
+  background: #27272a;
+  color: #fff;
+}
+
+.workspace-ide .workspace-back-pill .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  transition: translate 180ms ease;
+}
+
+.workspace-back-pill:hover .icon {
+  translate: -2px 0;
+}
+
+/* U uczestnika plakietka z zegarem i zadaniem: najważniejsze jasno, reszta ciszej, na końcu znaczek. */
+.workspace-identity {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
+  padding: 0 0.875rem 0 0.3125rem;
+  background: var(--workspace-pill);
+  color: #9ca1aa;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
 }
 
-.workspace-shortcuts {
-  gap: 0.375rem 1rem;
-  padding: 0.5rem 0.75rem;
-  border-top: 1px solid var(--border);
+/* Znaczek na końcu ma od brzegu tyle samo co kółko na początku. */
+.workspace-identity:has(> .workspace-badge) {
+  padding-inline-end: 0.3125rem;
 }
 
-.workspace-shortcuts kbd {
+.workspace-identity-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: #16a34a29;
+  color: #4ade80;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+.workspace-ide .workspace-identity-mark .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.workspace-identity h1 {
+  min-width: 0;
+  overflow: hidden;
   color: var(--ink);
-  font: inherit;
+  font-size: inherit;
+  font-weight: 560;
+  line-height: inherit;
+  text-overflow: ellipsis;
+  filter: none;
+}
+
+.workspace-timer {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Przy zegarze tytuł jest cichym dopiskiem, jak adres przy imieniu w profilu. */
+.workspace-timer + h1 {
+  color: inherit;
+  font-weight: 400;
+}
+
+.workspace-deadline-note {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+/* Puste nie zajmuje miejsca, ale zostaje dla czytnika ekranu: usłyszy słowa, gdy się pojawią. */
+.workspace-deadline-note:empty {
+  position: absolute;
+}
+
+/* „Podgląd prowadzącego”: znaczek w plakietce, tak wysoki jak kółko. */
+.workspace-identity > .workspace-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.625rem;
+  margin-inline-start: auto;
+  padding: 0 0.6875rem;
+  border-radius: 100vmax;
+  background: #ffffff14;
+  color: #d4d4d8;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
-.workspace-exit-dialog {
-  width: min(26rem, calc(100% - 2rem));
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface);
+/*
+ * U prowadzącego czyta się od lewej: czyje to rozwiązanie, jak wypadło, następne. Osoba stoi wprost
+ * na tle i bierze całe wolne miejsce, więc przy każdej długości nazwiska kółko, werdykt i strzałki
+ * zostają tam, gdzie były. Numer indeksu stoi pod nazwiskiem, jak adres w profilu.
+ */
+.workspace-ide[data-review] .workspace-toolbar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.workspace-person {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding-inline-start: 0.5rem;
+  color: #9ca1aa;
+}
+
+.workspace-person-mark,
+.workspace-person-mark .logout-account-avatar {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.workspace-person-name {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.workspace-person h1 > span,
+.workspace-person-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-person h1 {
   color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 580;
+  line-height: 1.25rem;
+  filter: none;
+}
+
+.workspace-person-detail {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+}
+
+/*
+ * Przy zmianie osoby (SubjectSwap) pigułka zostaje, zmienia się jej kolor i szerokość: treść trzyma
+ * się prawego brzegu, który stoi, więc rusza się tylko lewy.
+ */
+.workspace-person > .lobby-verdict {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 0 0.875rem;
+  background: var(--workspace-pill);
+  color: #c4c8cf;
+  font-weight: 580;
+}
+
+.workspace-person > .lobby-verdict > span {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+/* Zieleń i róż ze strony wyników, w odcieniach na ciemne tło. */
+.workspace-person > .lobby-verdict[data-tone='passed'] {
+  --mark: #02d16b;
+  padding-inline-start: 0.6875rem;
+  background: #02d16b24;
+  color: #5ce79f;
+}
+
+.workspace-person > .lobby-verdict[data-tone='failed'] {
+  --mark: #ff4286;
+  padding-inline-start: 0.6875rem;
+  background: #ff428629;
+  color: #ff9dbf;
+}
+
+.workspace-ide .lobby-verdict-mark {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.lobby-verdict-mark circle {
+  fill: var(--mark);
+}
+
+.lobby-verdict-mark path {
+  fill: none;
+  stroke: #18181b;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/*
+ * Kończy się czas: plakietka bieleje jak pigułka przełącznika (ostatnie 5 minut), potem różowieje
+ * (ostatnie 30 sekund). Nic nie wskakuje nad kod, zmienia się tylko ona.
+ */
+.workspace-ide[data-deadline='soon'] .workspace-identity {
+  --ink: #18181b;
+  background: #fff;
+  color: #52525b;
+}
+
+.workspace-ide[data-deadline='soon'] .workspace-identity-mark {
+  background: #18181b;
+  color: #fff;
+}
+
+.workspace-ide[data-deadline='urgent'] .workspace-identity {
+  --ink: #c4114f;
+  background: #ffe8f0;
+  color: #9f1040;
+}
+
+.workspace-ide[data-deadline='urgent'] .workspace-identity-mark {
+  background: #ff4286;
+  color: #fff;
+}
+
+.workspace-ide[data-deadline='ended'] .workspace-identity-mark {
+  background: #ffffff14;
+  color: #d4d4d8;
+}
+
+/* Na jasnej plakietce znaczek prowadzącego też jest jasny. */
+.workspace-ide:is([data-deadline='soon'], [data-deadline='urgent'])
+  .workspace-badge {
+  background: #18181b0f;
+  color: inherit;
+}
+
+/* Oddanie: jedyny wypełniony kolor na ekranie, z dala od Run, żeby nie trafić w nie przypadkiem. */
+.workspace-toolbar > .workspace-submit {
+  padding: 0 1rem 0 0.875rem;
+  background: var(--workspace-violet);
+  box-shadow: none;
+  color: #fff;
+  font-weight: 560;
+  filter: none;
+}
+
+.workspace-toolbar > .workspace-submit:hover:not(:disabled) {
+  background: var(--workspace-violet-hover);
+  color: #fff;
+}
+
+.workspace-toolbar > .workspace-submit:disabled {
+  background: var(--workspace-pill);
+  color: #85888f;
+}
+
+.workspace-ide .workspace-submit .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+/*
+ * Przełącznik rozwiązań tego zadania: strzałki i licznik w jednej pigułce. Licznik ma stałą
+ * szerokość, więc strzałki nie skaczą między „9 z 13” a „12 z 13”.
+ */
+.workspace-pager {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem;
+  background: var(--workspace-pill);
+}
+
+.workspace-pager-step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  color: #c4c8cf;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 200ms ease;
+}
+
+.workspace-ide .workspace-pager-step .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.workspace-pager-step:not([aria-disabled='true']):hover {
+  background: #ffffff1a;
+  color: #fff;
+}
+
+.workspace-pager-step[aria-disabled='true'] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.workspace-pager-count {
+  min-width: 3.75rem;
+  color: #9ca1aa;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.workspace-pager-current {
+  display: inline-block;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: end;
+}
+
+.workspace-toolbar :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* „Oddać rozwiązanie?” i „Wrócić do lobby?”: małe białe okno, jak panele stron. */
+.workspace-exit-dialog {
+  width: min(27rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #18181b;
+  box-shadow: 0 24px 64px #000a;
 }
 
 .workspace-exit-dialog::backdrop {
   background: rgb(0 0 0 / 65%);
 }
 
-.workspace-exit-dialog > .workspace-actions {
-  margin-block-start: 1rem;
-  gap: 0.75rem;
+.workspace-exit-dialog h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.workspace-submit-dialog > p,
+.workspace-exit-dialog p {
+  margin-block-start: 0.5rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .workspace-submit-dialog > .alert {
   margin-block-start: 0.875rem;
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #9f1239;
 }
 
-.workspace-toolbar h1 {
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
-  overflow-wrap: anywhere;
-  line-height: 1.25;
+.workspace-submit-dialog > .alert .alert-title {
+  margin: 0;
+  color: inherit;
 }
 
+.workspace-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 1.5rem;
+}
+
+.workspace-dialog-actions .codelobby-button {
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border: 0;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 560;
+  filter: none;
+}
+
+.workspace-dialog-actions .button--secondary,
+.workspace-dialog-actions .button--secondary:hover:not(:disabled) {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.workspace-dialog-actions .button--secondary:hover:not(:disabled) {
+  background: #e4e4e7;
+}
+
+.workspace-dialog-actions .button--primary,
+.workspace-dialog-actions .button--primary:hover:not(:disabled) {
+  background: var(--workspace-violet);
+  color: #fff;
+}
+
+.workspace-dialog-actions .button--primary:hover:not(:disabled) {
+  background: var(--workspace-violet-hover);
+}
+
+.workspace-dialog-actions .button--primary:disabled {
+  opacity: 0.6;
+}
+
+.workspace-exit-dialog :focus-visible {
+  outline-color: var(--workspace-violet);
+}
+
+/* Dwie kolumny: opis zadania i projekt z kodem (z panelem Run pod spodem). */
 .workspace-ide-layout {
+  /* Kod o stałej szerokości w czasie animacji nie wystaje w bok. */
+  overflow-x: clip;
   display: grid;
-  min-height: 0;
-  grid-template-columns:
-    clamp(15rem, 25vw, 29rem) clamp(9.5rem, 13vw, 15rem)
-    minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-areas: 'sidebar project editor';
-}
-
-.workspace-sidebar {
-  grid-area: sidebar;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-height: 0;
   min-width: 0;
-  border-inline-end: 1px solid var(--border);
+  min-height: 0;
+  padding: 0 var(--workspace-edge) var(--workspace-edge);
+  gap: var(--workspace-gap);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .workspace-divider {
@@ -244,90 +723,1126 @@ body:has(.workspace-editor .find-widget.visible)
 }
 
 .workspace-explorer {
-  grid-area: project;
-  border-right: 1px solid var(--border);
   min-width: 0;
   overflow: auto;
 }
 
-.workspace-editing {
-  grid-area: editor;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  background: #101a22;
+/* Jasne kolory w jasnych częściach kart: ten sam zestaw co biały panel profilu i sekcji lobby. */
+.workspace-ide
+  :is(
+    .workspace-brief,
+    .workspace-source-tree,
+    .workspace-tree-rail,
+    .workspace-tabs-bar
+  ) {
+  --ink: #09090b;
+  --secondary-ink: #3f3f46;
+  --muted: #71717a;
+  --hairline: #e4e4e7;
+  --hover-surface: #f4f4f5;
+  --surface: #fff;
+  --editor-surface: #fff;
+  --raised: #f4f4f5;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --accent: #5a4fe0;
+  --accent-soft: #5a4fe01a;
+  color: var(--secondary-ink);
 }
 
-.workspace-editing > [role='tabpanel']:not([hidden]),
-.workspace-no-file {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.workspace-editing > [role='tabpanel']:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-}
-
-.workspace-tabs,
-.workspace-path,
-.workspace-shortcuts {
-  flex-shrink: 0;
-}
-
-.workspace-brief,
-.workspace-output {
-  min-height: 0;
-  min-width: 0;
-  overflow: auto;
-}
-
-.workspace-output {
-  max-block-size: min(22rem, 45dvh);
-  border-block-start: 1px solid var(--border);
-}
-
-.workspace-output h2 {
-  position: sticky;
-  inset-block-start: 0;
-  background: var(--surface);
-}
-
-.workspace-explorer h2,
-.workspace-output h2,
-.workspace-brief summary {
-  padding: 0.75rem;
-  margin: 0;
+/*
+ * Opis wygląda dokładnie jak „Podgląd uczestnika” w kreatorze zadania: ta sama
+ * karta, nagłówek, tytuł, odstępy i czcionki, i ta sama szerokość na start.
+ */
+/* Treści zadania nie da się zaznaczyć ani skopiować, także prowadzącemu. */
+.workspace-brief {
+  -webkit-user-select: none;
+  user-select: none;
+  border-radius: 1.25rem;
+  background: #fff;
   font-size: 0.875rem;
-  font-weight: 650;
-  border-bottom: 1px solid var(--border);
-}
-
-.workspace-brief summary {
-  cursor: pointer;
-}
-
-.workspace-brief-body {
-  padding: 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-
-.workspace-brief-body h3 {
-  margin-block: 1rem 0.25rem;
-  font-size: 0.875rem;
-}
-
-.workspace-brief-body ul {
-  padding-inline-start: 1.125rem;
   overflow-wrap: anywhere;
 }
 
+.workspace-brief-open {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-brief-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  height: var(--workspace-head-height);
+  padding: 0 0.625rem 0 1rem;
+  border-bottom: 1px solid #ececef;
+  user-select: none;
+}
+
+.workspace-brief-header .workspace-brief-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.75rem;
+  padding: 0 0.75rem 0 0.625rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.workspace-ide .workspace-brief-tab .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.workspace-brief-body {
+  /*
+   * Pozycjonowany, żeby elementy z position: absolute w opisie (np. teksty
+   * tylko dla czytnika ekranu) zostawały w nim i nie wydłużały strony.
+   */
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-height: 0;
+  padding: 1rem 1.25rem 1.5rem;
+  overflow: auto;
+  scrollbar-color: auto;
+  scrollbar-gutter: stable;
+}
+
+/* Cienki pasek bez strzałek, który kończy się przed zaokrągleniem karty, a nie jest nim ucięty. */
+.workspace-brief-body::-webkit-scrollbar {
+  width: 0.75rem;
+}
+
+.workspace-brief-body::-webkit-scrollbar-track {
+  margin-block: 0.25rem 1rem;
+  background: transparent;
+}
+
+.workspace-brief-body::-webkit-scrollbar-thumb {
+  border: 0.1875rem solid transparent;
+  border-radius: 100vmax;
+  background: #d4d4d8 padding-box;
+}
+
+.workspace-brief-body::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
+}
+
+.workspace-brief-title {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.workspace-brief .task-doc {
+  --task-doc-text: #3f3f46;
+}
+
+/*
+ * Chowanie i wysuwanie (panelFold.ts): wszędzie „−” chowa, a strzałka wysuwa w swoją stronę. Po
+ * schowanym panelu zostaje uchwyt: po opisie i projekcie wąski pasek, po ocenie i Run
+ * mały przycisk pod projektem. Panel jest pudełkiem, w którym leżą jego widoki ([data-fold]): treść
+ * i pasek. W ruchu każdy ma swój stały rozmiar, a pudełko tylko je odsłania i zasłania.
+ */
+.workspace-brief,
+.workspace-tree-slot {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.workspace-tree-slot {
+  grid-area: tree;
+}
+
+:is(.workspace-brief, .workspace-tree-slot) > [data-fold] {
+  grid-area: 1 / 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.workspace-ide :not([data-folding]) > [data-fold][hidden],
+.workspace-run[hidden]:not([data-folding]),
+.workspace-run-tucked[hidden]:not([data-folding]) {
+  display: none;
+}
+
+.workspace-tree-open,
+.workspace-tree-open[hidden] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* To, co znika, nie łapie już kliknięć ani nie trzyma dymka. */
+.workspace-ide [data-folding] > [data-fold][hidden],
+.workspace-run-tucked[hidden][data-folding] {
+  pointer-events: none;
+}
+
+.workspace-ide [data-folding] .workspace-panel-toggle::after {
+  display: none;
+}
+
+/* Podświetlenie paska nie jedzie z krawędzią: w ruchu zostaje sama strzałka. */
+.workspace-ide [data-folding] > .workspace-panel-rail {
+  background: transparent;
+  transition: none;
+}
+
+.workspace-panel-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.workspace-panel-toggle:hover,
+.workspace-panel-toggle:focus-visible {
+  background: var(--hover-surface);
+  color: var(--ink);
+}
+
+.workspace-brief-header .workspace-panel-toggle {
+  position: relative;
+}
+
+/* Uchwyt schowanego panelu: strzałka w miejscu „−”; nazwę podaje dymek. */
+.workspace-panel-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: calc((var(--workspace-head-height) - 1.75rem) / 2) 0 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 510;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.workspace-panel-rail-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  transition: translate 160ms ease;
+}
+
+.workspace-ide .workspace-panel-rail-arrow .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  rotate: -90deg;
+}
+
+/* Nazwa stoi tylko tam, gdzie pasek leży w poprzek strony (wąskie ekrany). */
+.workspace-panel-rail-name {
+  display: none;
+  white-space: nowrap;
+}
+
+.workspace-ide .workspace-panel-rail {
+  color: var(--muted);
+}
+
+.workspace-ide .workspace-panel-rail:is(:hover, :focus-visible) {
+  background: var(--hover-surface);
+  color: var(--ink);
+}
+
+.workspace-panel-rail:hover .workspace-panel-rail-arrow {
+  translate: 2px 0;
+}
+
+.workspace-panel-rail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Bez ruchu, gdy system o to prosi. */
+@media (prefers-reduced-motion: reduce) {
+  .workspace-panel-rail-arrow,
+  .workspace-back-pill .icon,
+  .workspace-identity,
+  .workspace-identity-mark {
+    transition: none;
+  }
+}
+
+/* Dymek pod przyciskiem (są przy górnej krawędzi), wyrównany do jego brzegu. */
+.workspace-panel-toggle[data-tip]::after {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #18181b;
+  box-shadow: 0 6px 18px #0003;
+  color: #e9ebee;
+  content: attr(data-tip);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -0.15rem;
+  transition:
+    opacity 120ms ease,
+    translate 120ms ease;
+}
+
+.workspace-panel-toggle[data-tip]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/*
+ * Ukryty opis: ta sama biała karta, tylko wąska. Treść zostaje ułożona w tle, w swojej szerokości,
+ * tylko niewidoczna (też dla czytnika i klawiatury): pokazanie jej nic nie przelicza, a przewinięcie
+ * się nie gubi.
+ */
+.workspace-ide
+  .workspace-brief:not([data-folding])
+  > .workspace-brief-open[hidden] {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  display: grid;
+  width: var(--task-description-panel);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/*
+ * Karta kodu: biała jak treść zadania, a kod i konsola leżą w niej jako ciemne ekrany z równym
+ * marginesem, jeden pod drugim (jak wyspy w nowym IntelliJ).
+ */
+.workspace-main {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.5rem;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 0.5rem 0.5rem;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+.workspace-main[data-run] {
+  grid-template-rows: minmax(0, 1fr) var(--workspace-run-height, 15rem);
+}
+
+/*
+ * Schowany panel (Run albo ocena): zostaje przycisk pod projektem, a kod sięga do dołu karty.
+ * Na telefonie projekt stoi nad kodem, więc zostaje tam sam nagłówek panelu.
+ */
+.workspace-main[data-run-hidden] {
+  grid-template-rows: minmax(0, 1fr) 2.5rem;
+}
+
+.workspace-run-tucked {
+  display: none;
+}
+
+@media (min-width: 40.001rem) {
+  .workspace-main[data-run-hidden] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .workspace-main[data-run-hidden] > .workspace-run:not([data-folding]) {
+    display: none;
+  }
+
+  .workspace-run-tucked {
+    z-index: 5;
+    display: block;
+    grid-area: tree;
+    place-self: end start;
+  }
+
+  /* Długa lista plików i pasek „Projekt” kończą się nad przyciskiem. */
+  .workspace-main[data-run-hidden] .workspace-tree-slot {
+    margin-block-end: 3rem;
+  }
+
+  .workspace-main[data-run-hidden]
+    .workspace-editing[data-tree-collapsed]
+    .workspace-tree-slot {
+    margin-block-end: 4.25rem;
+  }
+}
+
+.workspace-run-tucked button {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding: 0 0.5rem 0 0.8125rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--editor-surface);
+  color: #dfe1e5;
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.workspace-run-tucked button > .ij-icon {
+  transition: transform 160ms ease;
+}
+
+.workspace-run-tucked button:hover > .ij-icon[data-icon='chevronUp'] {
+  transform: translateY(-2px);
+}
+
+.workspace-run-tucked button:focus-visible {
+  outline: 2px solid #3574f0;
+  outline-offset: 2px;
+}
+
+.workspace-run-tucked button:active > .ij-icon {
+  transform: none;
+}
+
+/* Projekt też schowany: przycisk staje pionowo, sama strzałka nad wynikiem (nazwę podaje dymek). */
+.workspace-editing[data-tree-collapsed] .workspace-run-tucked button {
+  flex-direction: column-reverse;
+  justify-content: center;
+  width: 2.25rem;
+  height: auto;
+  min-height: 2.5rem;
+  padding: 0.625rem 0;
+}
+
+.workspace-editing[data-tree-collapsed]
+  .workspace-run-tucked
+  button
+  > span:first-child {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-run-tucked button > .ij-icon {
+    transition: none;
+  }
+}
+
+.workspace-editing {
+  display: grid;
+  grid-template-columns:
+    var(--workspace-tree-width, clamp(14rem, 24%, 18rem))
+    minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'tree source';
+  min-height: 0;
+  min-width: 0;
+}
+
+.workspace-source-tree {
+  position: relative;
+  min-height: 0;
+  /* Nazwy to przyciski: szybkie klikanie w folder nie ma ich zaznaczać. */
+  user-select: none;
+}
+
+/* Przycisk zwijania projektu po prawej w nagłówku „Projekt”. */
+.workspace-source-tree > .workspace-panel-toggle {
+  position: absolute;
+  top: calc((var(--workspace-head-height) - 1.75rem) / 2);
+  right: 0.5rem;
+}
+
+/* Ukryty projekt: wąska kolumna z ikoną w miejscu drzewa. */
+.workspace-editing[data-tree-collapsed] {
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+}
+
+/*
+ * Pasek projektu leży w karcie z takim samym marginesem jak kod obok, więc jego róg po najechaniu
+ * biegnie równo z rogiem karty.
+ */
+.workspace-tree-rail {
+  width: 2.25rem;
+  height: calc(100% - 0.5rem);
+  margin-block-start: 0.5rem;
+  padding-block-start: calc(
+    (var(--workspace-head-height) - 1.75rem) / 2 - 0.5rem
+  );
+  border-radius: 0.75rem;
+}
+
+/*
+ * Suwak szerokości projektu na jego prawej krawędzi: wąski pas do chwycenia,
+ * a po najechaniu lub przeciąganiu krawędź delikatnie szarzeje.
+ */
+.workspace-tree-resize {
+  position: relative;
+  z-index: 3;
+  grid-area: tree;
+  justify-self: end;
+  width: 0.5rem;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.workspace-tree-resize::after {
+  position: absolute;
+  inset-block: calc(var(--workspace-head-height) + 0.75rem) 0.75rem;
+  left: calc(50% - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  content: '';
+  transition: background-color 140ms ease;
+}
+
+.workspace-tree-resize:hover::after,
+.workspace-tree-resize:active::after,
+.workspace-tree-resize:focus-visible::after {
+  background: #d4d4d8;
+}
+
+/* Przezroczysty obrys: w trybie wysokiego kontrastu system rysuje go swoim kolorem. */
+.workspace-tree-resize:focus-visible {
+  outline: 2px solid transparent;
+}
+
+/* Projekt jak w kroku „Pliki projektu”: mały cichy podpis, przy plikach plakietki ról. */
+.workspace-source-tree h2 {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--workspace-head-height);
+  margin: 0;
+  padding: 0 0.625rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+}
+
+.workspace-source-tree > .workspace-tree-list {
+  padding: 0 0.5rem 0.5rem 0;
+}
+
+.workspace-source-tree .workspace-tree-list button[aria-current='true'] {
+  background: var(--accent-soft);
+}
+
+.workspace-source-tree
+  .workspace-tree-list
+  button[aria-current='true']
+  > .icon:first-child {
+  color: var(--accent);
+}
+
+.workspace-source-tree .workspace-tree-list .workspace-file-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.125rem;
+  margin-inline-start: auto;
+  padding: 0 0.4375rem;
+  overflow: visible;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  box-shadow: inset 0 0 0 1px #18181b0f;
+  color: #52525b;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  line-height: 1;
+}
+
+.workspace-source-tree .workspace-file-tag:has(.icon) {
+  padding-inline-start: 0.3125rem;
+}
+
+/*
+ * Za ciasno na nazwę pliku z plakietką: plakietka ustępuje nazwie, zostaje z niej sama ikona
+ * w kółku, a „rozwiązanie”, które jej nie ma, znika (czytnik i dymek podają cały plik).
+ */
+.workspace-source-tree .workspace-tree-list button {
+  container: workspace-file / inline-size;
+  overflow: hidden;
+}
+
+@container workspace-file (max-width: 12.5rem) {
+  .workspace-source-tree .workspace-tree-list .workspace-file-tag {
+    justify-content: center;
+    gap: 0;
+    width: 1.125rem;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .workspace-source-tree
+    .workspace-tree-list
+    .workspace-file-tag:not(:has(.icon)) {
+    display: none;
+  }
+}
+
+/* Folder zwija się i rozwija jak reszta paneli: wiersze pod nim wsuwają się pod jego nazwę. */
+.workspace-source-tree details {
+  interpolate-size: allow-keywords;
+}
+
+.workspace-source-tree details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out,
+    content-visibility 280ms allow-discrete;
+}
+
+.workspace-source-tree details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+.workspace-source-tree summary > .icon:first-child {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-source-tree details::details-content,
+  .workspace-source-tree summary > .icon:first-child {
+    transition: none;
+  }
+}
+
+.workspace-source-tree
+  .workspace-tree-list
+  .workspace-file-tag
+  .icon:first-child {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  color: inherit;
+  stroke-width: 2.2;
+}
+
+.workspace-source-tree
+  .workspace-tree-list
+  .workspace-file-tag[data-role='EDITABLE'] {
+  background: #dcfce7;
+  box-shadow: inset 0 0 0 1px #15803d1f;
+  color: #15803d;
+}
+
+.workspace-source-tree
+  .workspace-tree-list
+  .workspace-file-tag[data-role='VISIBLE_TEST'] {
+  background: #e0f2fe;
+  box-shadow: inset 0 0 0 1px #0369a11f;
+  color: #0369a1;
+}
+
+.workspace-source-tree
+  .workspace-tree-list
+  .workspace-file-tag[data-role='HIDDEN_TEST'] {
+  background: #fef3c7;
+  box-shadow: inset 0 0 0 1px #b453091f;
+  color: #b45309;
+}
+
+.workspace-source {
+  grid-area: source;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Ekran z kodem: ciemny, z własnym zaokrągleniem w białej karcie. */
+.workspace-source > [role='tabpanel']:not([hidden]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #1e1f22;
+}
+
+/* Zdanie o zadaniu nad kodem (np. bez testów publicznych): miękka szara karta. */
+.workspace-notice {
+  flex: none;
+  margin-block-end: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  background: #f4f4f5;
+  color: #52525b;
+  font-size: 0.8125rem;
+}
+
+/* Dwie wersje tego samego kodu (inne okno): zdanie i dwa równe wybory obok. */
+.workspace-which {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+}
+
+.workspace-which > p {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: #27272a;
+}
+
+.workspace-which > .codelobby-button {
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 100vmax;
+  background: #fff;
+  box-shadow: none;
+  color: #18181b;
+  font-size: 0.8125rem;
+}
+
+.workspace-which > .codelobby-button:hover {
+  border-color: #a1a1aa;
+  background: #fafafa;
+}
+
+/*
+ * Okno Run jak w IntelliJ (2025.3, New UI, ciemny): osobna wyspa pod kodem. Wymiary
+ * zmierzone na oknie Run w IntelliJ: nagłówek 40 px z kreską pod spodem, w nim „Run”
+ * i karta przebiegu (28 px, tło #2B2D30, ramka #43454A); pasek akcji 35 px (z kreską 36); z boku
+ * pionowy pasek 40 px; przyciski 26 × 26 z ikonami 16 px w kolorach IntelliJ.
+ * Konsola ma tło edytora (#1E1F22), tekst #BCBEC4, linie po 22 px, bez odstępu u góry.
+ */
+.workspace-run {
+  --console-line: 1.375rem;
+  --run-chrome: var(--border);
+  position: relative;
+  display: grid;
+  /* Długi wynik skraca się w pasku, zamiast wypychać z niego przyciski. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 2.5rem minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  border-radius: 0.75rem;
+  background: var(--editor-surface);
+}
+
+/* Pod nagłówkiem: narzędzia i konsola. To one się zwijają, nagłówek zostaje. */
+.workspace-run-content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.workspace-run-content > .workspace-run-body {
+  grid-row: 2;
+}
+
+/* W ruchu wyspa odsłania swój środek, a nad kodem leży tak długo, jak się w niego chowa. */
+.workspace-run[data-folding] {
+  z-index: 4;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* Wynik w nagłówku: obok karty, ucina się pierwszy. */
+.workspace-run-result {
+  min-width: 0;
+}
+
+/*
+ * Panel chowa się w przycisk pod projektem, więc jego nagłówek znika taki, jaki był. Sam nagłówek
+ * (z wynikiem i strzałką w górę) zostaje tylko na telefonie.
+ */
+@media (min-width: 40.001rem) {
+  .workspace-run-result[data-phone],
+  .workspace-run-hide > [data-icon='hide'] + [data-icon='chevronUp'] {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .workspace-main[data-run-hidden]
+    :is(
+      .workspace-run-options,
+      .workspace-run-hide > [data-icon='hide']:not(:last-child)
+    ) {
+    display: none;
+  }
+}
+
+/* Uchwyt w szczelinie nad wyspą: przeciągnięcie zmienia jej wysokość. */
+.workspace-run-resize {
+  position: absolute;
+  z-index: 1;
+  inset: calc(-0.5rem - 1px) 0 auto;
+  height: 0.5rem;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.workspace-run-resize::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1px) 40%;
+  border-radius: 1px;
+  transition: background-color 140ms ease;
+}
+
+.workspace-run-resize:hover::after,
+.workspace-run-resize:focus-visible::after {
+  background: var(--border-strong);
+}
+
+.workspace-run-resize:focus-visible {
+  outline: 2px solid transparent;
+}
+
+.workspace-run-header {
+  display: flex;
+  align-items: center;
+  gap: 1.375rem;
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding: 0 0.4375rem 0 0.8125rem;
+  border-bottom: 1px solid var(--run-chrome);
+}
+
+.workspace-main[data-run-hidden]
+  > .workspace-run:not([data-folding])
+  > .workspace-run-header {
+  border-bottom-color: transparent;
+}
+
+/* „Run” jak tytuł okna w IntelliJ: Inter 13 px, zwykła grubość (zmierzone). */
+.workspace-run-header h2 {
+  flex: none;
+  margin: 0;
+  color: #dfe1e5;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+/* Aktywne okno Run (fokus w środku): karta niebieska jak w IntelliJ (#25324D, ramka #35538F). */
+.workspace-run:focus-within .workspace-run-tab {
+  border-color: #35538f;
+  background: #25324d;
+}
+
+.workspace-run-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 1.75rem;
+  padding: 0 3px 0 8px;
+  border: 1px solid #43454a;
+  border-radius: 6px;
+  background: #2b2d30;
+  color: #dfe1e5;
+  font-size: 0.8125rem;
+}
+
+/* Trwa przebieg: zielona kropka w prawym dolnym rogu ikony karty, jak wskaźnik „live” w IntelliJ. */
+.workspace-run-tab[data-live]::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 17px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #2b2d30;
+  border-radius: 50%;
+  background: #5fad65;
+}
+
+.workspace-run:focus-within .workspace-run-tab[data-live]::before {
+  border-color: #25324d;
+}
+
+/* Karta bez krzyżyka ma z obu stron tyle samo miejsca. */
+.workspace-run-tab:not(:has(button)) {
+  padding-inline-end: 8px;
+}
+
+.workspace-run-tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Krzyżyk karty jak closeSmall w IntelliJ: po najechaniu jasne kółko i jaśniejszy krzyżyk. */
+.workspace-run-tab button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.workspace-run-tab button:hover {
+  background: #f0f1f221;
+}
+
+.workspace-run-tab button:hover path {
+  fill: #868a91;
+}
+
+/* Po prawej, jak w IntelliJ: opcje (⋮) i ukrycie panelu (—). */
+.workspace-run-window {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.workspace-run-toolbar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 2.25rem;
+  padding: 0 0.375rem 0 0.4375rem;
+  border-bottom: 1px solid var(--run-chrome);
+}
+
+/* Only the place where the result is announced: laid out as if it were not there. */
+.workspace-run-told {
+  display: contents;
+}
+
+.workspace-run-separator {
+  flex: none;
+  width: 1px;
+  height: 1.25rem;
+  margin-inline: 4px 8px;
+  background: var(--border-strong);
+}
+
+/*
+ * Przyciski akcji jak ActionButton w IntelliJ: co 26 px, a podświetlenie po najechaniu
+ * to 22 × 22 z zaokrągleniem 5 px w kolorze #393B40 (zmierzone na IntelliJ).
+ */
+.workspace-run-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.workspace-run-icon:hover:not(:disabled, [aria-disabled='true']) {
+  background: #393b40;
+}
+
+.workspace-run-icon:active:not(:disabled, [aria-disabled='true']),
+.workspace-run-icon[aria-pressed='true'] {
+  background: #43454a;
+}
+
+.workspace-run-icon[aria-pressed='true']:hover:not(:disabled) {
+  background: #4e5157;
+}
+
+.workspace-run-icon:focus-visible {
+  outline: 2px solid #3574f0;
+  outline-offset: -2px;
+}
+
+.workspace-run-icon:is(:disabled, [aria-disabled='true']) {
+  cursor: default;
+}
+
+/* Wyłączona ikona jak w IntelliJ: szara (#5A5D63) zamiast swoich kolorów. */
+.workspace-run-icon:is(:disabled, [aria-disabled='true'])
+  .ij-icon
+  [fill]:not([fill='none']) {
+  fill: #5a5d63;
+}
+
+.workspace-run-icon:is(:disabled, [aria-disabled='true']) .ij-icon [stroke] {
+  stroke: #5a5d63;
+}
+
+.workspace-ide .ij-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Wskaźnik postępu IntelliJ: osiem kresek, krok co 125 ms. */
+.ij-icon[data-icon='progress'] {
+  animation: ij-progress 1s steps(8) infinite;
+}
+
+@keyframes ij-progress {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ij-icon[data-icon='progress'] {
+    animation: none;
+  }
+}
+
+/* Wynik przebiegu obok paska akcji, jak linia stanu testów w IntelliJ. */
+.run-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #dfe1e5;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.run-status-state,
+.run-status-total {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.run-status-failed {
+  color: #db5c5c;
+}
+
+.run-status-total {
+  /* Najpierw skraca się dopisek „łącznie”, potem dopiero wynik. */
+  flex-shrink: 100;
+  margin-inline-start: 3px;
+  color: #868a91;
+}
+
+.workspace-run-body {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  min-height: 0;
+  /* Rogi przycina środek, a nie cała wyspa: uchwyt wysokości wystaje nad nią. */
+  overflow: hidden;
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+
+/* Ocena: bez pionowego paska, sama treść. */
+.workspace-run-body[data-plain] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-run-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 5px;
+  border-inline-end: 1px solid var(--run-chrome);
+}
+
+/* Konsola: JetBrains Mono 13 px, linie po 22 px, tło jak edytor w IntelliJ. */
+.workspace-ide .workspace-console {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0.75rem 0.75rem;
+  overflow: auto;
+  background: #1e1f22;
+  color: #bcbec4;
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.8125rem;
+  /* Znaki co 8 px jak w IntelliJ (czcionka sama daje 7,8). */
+  letter-spacing: 0.2px;
+  line-height: var(--console-line);
+  white-space: pre;
+}
+
+.workspace-console[data-wrap] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Linia polecenia zwinięta jak w IntelliJ: szary tekst na tle #393B40, na całą wysokość linii. */
+.workspace-console .run-command {
+  margin: 0;
+}
+
+.workspace-console .run-command span {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  background: #393b40;
+  color: #868991;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
 .workspace-tree-list {
-  padding: 0.25rem;
+  /* A little space between rows: a hovered folder and the open file never run into one block. */
+  display: grid;
+  /* Rows may narrow below their name, which then ends with an ellipsis. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 0.35rem;
   list-style: none;
   font-size: 0.8125rem;
+}
+
+.workspace-tree-list details[open] > .workspace-tree-list {
+  margin-block-start: 2px;
 }
 
 .workspace-tree-list .workspace-tree-list {
@@ -352,11 +1867,13 @@ body:has(.workspace-editor .find-widget.visible)
   cursor: pointer;
 }
 
+/* Wiersze jak w oknie „Project” w IntelliJ (nowy interfejs): 24 px, Inter 13 px. */
 .workspace-tree-list summary,
 .workspace-tree-list button {
   width: 100%;
-  padding: 0.25rem 0.375rem;
-  border-radius: 0.25rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.375rem;
 }
 
 .workspace-tree-list summary::-webkit-details-marker {
@@ -370,12 +1887,12 @@ body:has(.workspace-editor .find-widget.visible)
 .workspace-tree-list button:hover,
 .workspace-tree-list summary:hover,
 .workspace-tree-list button[aria-current='true'] {
-  background: #23323e;
+  background: var(--hover-surface);
   color: var(--ink);
 }
 
 .workspace-tree-list button[aria-current='true'] svg:first-child {
-  color: var(--accent);
+  color: var(--secondary-ink);
 }
 
 .workspace-tree-list span,
@@ -390,26 +1907,149 @@ body:has(.workspace-editor .find-widget.visible)
   margin-inline-start: auto;
 }
 
-.workspace-tabs {
+/*
+ * Rząd nad kodem: po lewej karty plików (przejrzyste pigułki, otwarta z tłem i cienką ramką, jak
+ * „Treść zadania”), po prawej stan kodu i to, co się z nim robi.
+ */
+.workspace-tabs-bar {
+  container: workspace-code-row / inline-size;
   display: flex;
-  min-height: 2.625rem;
-  overflow-x: auto;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  font-size: 0.8125rem;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  height: var(--workspace-head-height);
 }
 
+.workspace-tabs {
+  container-type: scroll-state;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  scrollbar-width: none;
+}
+
+/* Jedna karta mieści się zawsze cała: gdy jest ciasno, skraca się nazwa, a nie „×”. */
 .workspace-tab {
   display: flex;
-  padding: 0.125rem 0.25rem 0.125rem 0.625rem;
-  border-right: 1px solid var(--border);
-  border-bottom: 2px solid transparent;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 1.75rem;
+  padding-inline: 0.6875rem 0.125rem;
+  border: 1px solid transparent;
+  border-radius: 100vmax;
   white-space: nowrap;
 }
 
+/* Otwarta karta nie ucieka poza rząd: gdy karty się nie mieszczą, staje przy jego krawędzi. */
 .workspace-tab[data-active='true'] {
-  border-bottom-color: var(--accent);
-  background: #101a22;
+  position: sticky;
+  inset-inline: 0;
+  z-index: 1;
+  border-color: #e4e4e7;
+  background: #f4f4f5;
+  box-shadow: 0 0 0 0.25rem #fff;
+}
+
+/* Krawędź, za którą są jeszcze karty, łagodnie wygasa (gdzie przeglądarka to umie). */
+.workspace-tabs::before,
+.workspace-tabs::after {
+  content: '';
+  position: sticky;
+  flex: none;
+  width: 1.5rem;
+  height: 1.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.workspace-tabs::before {
+  left: 0;
+  margin-inline-end: -1.75rem;
+  background: linear-gradient(to left, #fff0, #fff);
+}
+
+.workspace-tabs::after {
+  right: 0;
+  margin-inline-start: -1.75rem;
+  background: linear-gradient(to right, #fff0, #fff);
+}
+
+/* Pod kartą stojącą przy krawędzi sąsiednia chowa się tak samo łagodnie. */
+.workspace-tab[data-active='true'] {
+  container-type: scroll-state;
+}
+
+.workspace-tab[data-active='true']::before,
+.workspace-tab[data-active='true']::after {
+  position: absolute;
+  top: 0;
+  width: 1.25rem;
+  height: 100%;
+  pointer-events: none;
+}
+
+.workspace-tab[data-active='true']::before {
+  right: calc(100% + 0.25rem);
+  background: linear-gradient(to right, #fff0, #fff);
+}
+
+.workspace-tab[data-active='true']::after {
+  left: calc(100% + 0.25rem);
+  background: linear-gradient(to left, #fff0, #fff);
+}
+
+@container scroll-state(stuck: right) {
+  .workspace-tab[data-active='true']::before {
+    content: '';
+  }
+}
+
+@container scroll-state(stuck: left) {
+  .workspace-tab[data-active='true']::after {
+    content: '';
+  }
+}
+
+@container scroll-state(scrollable: left) {
+  .workspace-tabs::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: right) {
+  .workspace-tabs::after {
+    opacity: 1;
+  }
+}
+
+.workspace-tab button {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.workspace-tab [role='tab'] {
+  min-width: 0;
+}
+
+.workspace-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workspace-ide .workspace-tab .icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 .workspace-tab [aria-selected='true'],
@@ -418,22 +2058,318 @@ body:has(.workspace-editor .find-widget.visible)
 }
 
 .workspace-tab .workspace-tab-close {
-  border-radius: 0.25rem;
-  padding: 0.25rem;
+  flex: none;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-start: 0.25rem;
+  border-radius: 50%;
+  color: var(--muted);
 }
 
-.workspace-tab-close:hover {
-  background: #23323e;
+.workspace-tab .workspace-tab-close:hover {
+  background: #e4e4e7;
+}
+
+.workspace-code-side {
+  container: workspace-code-side / inline-size;
+  display: flex;
+  /* Tyle ma zawsze (data, na szerszym rzędzie z kłódką); reszta to miejsce wolne od kart. */
+  flex: 1 0 clamp(4.75rem, 25cqi, 9.5rem);
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* Kropka i „Run” (na wąskim rzędzie sama strzałka) zajmują mniej niż data. */
+.workspace-code-side:has(> .workspace-run-button) {
+  flex-basis: clamp(3rem, 27cqi, 5.75rem);
+}
+
+.workspace-code-side:has(> .workspace-path-role ~ .workspace-run-button) {
+  flex-basis: clamp(3rem, 27cqi, 8.25rem);
+}
+
+.workspace-code-side:has(> .workspace-draft[data-tone='problem']) {
+  flex-basis: clamp(11.25rem, 60cqi, 15rem);
+}
+
+/* W bardzo wąskim rzędzie kłopot z zapisem jest ważniejszy niż karta: plik wskazuje też drzewo. */
+@container workspace-code-row (max-width: 16rem) {
+  .workspace-tabs:has(~ * > .workspace-draft[data-tone='problem']) {
+    display: none;
+  }
+}
+
+.workspace-code-side > * {
+  flex: none;
+}
+
+/* Nazwa zadania, gdy treść jest ukryta (podgląd rozwiązania). */
+.workspace-code-side > .workspace-code-title {
+  flex: 0 1 auto;
+  max-width: 20rem;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 560;
+  text-overflow: ellipsis;
+}
+
+/* Inny czas oddania zajmuje tyle samo miejsca. */
+.workspace-submitted {
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-draft {
+  display: inline-flex;
+  align-items: center;
+}
+
+.workspace-draft::before {
+  content: '';
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: #16a34a;
+  transition: background-color 200ms ease;
+}
+
+.workspace-draft[data-tone='saving']::before {
+  background: #a1a1aa;
+}
+
+.workspace-draft[data-tone='problem'] {
+  color: #c4114f;
+}
+
+.workspace-draft[data-tone='problem']::before {
+  background: #ff4286;
+}
+
+.workspace-path-role {
+  display: inline-flex;
+  align-items: center;
+  height: 1.75rem;
+  padding: 0 0.75rem 0 0.625rem;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  color: #52525b;
+  font-weight: 560;
+  transition: padding 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.workspace-ide .workspace-path-role .icon {
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+/* Napis, który ustępuje miejsca: składa się do zera, a czytnik dalej go czyta. */
+.workspace-yielding {
+  display: inline-grid;
+  grid-template-columns: var(--workspace-yielding, 1fr);
+  min-width: 0;
+  transition: grid-template-columns 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.workspace-yielding > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+}
+
+/* Odstęp od ikony jest wcięciem napisu, więc znika razem z nim. */
+.workspace-path-role .workspace-yielding {
+  text-indent: 0.3125rem;
+}
+
+.workspace-draft .workspace-yielding {
+  text-indent: 0.4375rem;
+}
+
+.workspace-run-button .workspace-yielding {
+  text-indent: 0.375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-yielding,
+  .workspace-path-role {
+    transition: none;
+  }
+}
+
+/* Run przy kodzie, który uruchamia: ciemny, bo używany najczęściej, ale nie w kolorze oddania. */
+.workspace-code-side .workspace-run-button {
+  gap: 0;
+  min-height: 2rem;
+  padding: 0 0.9375rem 0 0.75rem;
+  border: 0;
+  background: #18181b;
+  box-shadow: none;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 560;
+  filter: none;
+}
+
+.workspace-code-side
+  .workspace-run-button:hover:not(:disabled, [aria-disabled='true']) {
+  background: #3f3f46;
+  color: #fff;
+}
+
+.workspace-code-side .workspace-run-button:disabled:not([data-running]) {
+  background: #f4f4f5;
+  color: #a1a1aa;
+}
+
+/* W trakcie przebiegu zostaje ciemny, tylko z kręcącym się kółkiem. */
+.workspace-code-side .workspace-run-button[data-running] {
+  background: #18181b;
+  color: #fff;
+}
+
+.workspace-ide .workspace-run-button :is(.icon, .spinner) {
+  flex: none;
+  box-sizing: border-box;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.workspace-run-button .icon {
+  fill: currentColor;
+}
+
+.workspace-run-button .spinner {
+  border-color: #ffffff40;
+  border-top-color: #fff;
+}
+
+/*
+ * Prawa strona ma całe miejsce, które zostawiają karty plików, więc skraca się dopiero, gdy go
+ * naprawdę brakuje. Najpierw znika to, co widać też gdzie indziej (kłódkę ma i karta pliku),
+ * a najważniejsze zostaje do końca. Progi to szerokości samych napisów.
+ *
+ * Prowadzący: nazwa zadania, „Tylko do odczytu” (zostaje kłódka), „Oddano”, rok, kłódka.
+ * Uczestnik: „Tylko do odczytu”, „Kod zapisany” (zostaje kropka), kłódka, „Run” (zostaje strzałka).
+ */
+@container workspace-code-side (max-width: 26.5rem) {
+  .workspace-code-title {
+    display: none;
+  }
+}
+
+@container workspace-code-side (max-width: 20.5rem) {
+  .workspace-draft ~ .workspace-path-role {
+    --workspace-yielding: 0fr;
+    padding-inline: 0.46875rem;
+  }
+}
+
+@container workspace-code-side (max-width: 19.5rem) {
+  .workspace-submitted ~ .workspace-path-role {
+    --workspace-yielding: 0fr;
+    padding-inline: 0.46875rem;
+  }
+}
+
+@container workspace-code-side (max-width: 14rem) {
+  .workspace-path-role {
+    --workspace-yielding: 0fr;
+    padding-inline: 0.46875rem;
+  }
+
+  .workspace-draft:has(~ .workspace-path-role) {
+    --workspace-yielding: 0fr;
+  }
+
+  .workspace-draft[data-tone='problem'] ~ .workspace-run-button {
+    --workspace-yielding: 0fr;
+    padding-inline: 0.5625rem;
+  }
+}
+
+@container workspace-code-side (max-width: 12.5rem) {
+  .workspace-submitted {
+    --workspace-yielding: 0fr;
+  }
+
+  /* Rok jeszcze zostaje. */
+  .workspace-submitted time {
+    --workspace-yielding: 1fr;
+  }
+}
+
+@container workspace-code-side (max-width: 11rem) {
+  .workspace-draft:has(~ .workspace-run-button) {
+    --workspace-yielding: 0fr;
+  }
+}
+
+@container workspace-code-side (max-width: 9.5rem) {
+  .workspace-submitted time {
+    --workspace-yielding: 0fr;
+  }
+}
+
+/* Kłódka jest też na karcie pliku; czytnik dalej czyta napis. */
+@container workspace-code-side (max-width: 8rem) {
+  .workspace-path-role {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@container workspace-code-side (max-width: 5.7rem) {
+  .workspace-draft {
+    --workspace-yielding: 0fr;
+    margin-inline-end: -0.25rem;
+  }
+
+  .workspace-code-side > .workspace-run-button {
+    --workspace-yielding: 0fr;
+    padding-inline: 0.5625rem;
+  }
+}
+
+/* Kłopot z zapisem czyta się w całości: zawija się zamiast składać. */
+.workspace-draft[data-tone='problem'] {
+  --workspace-yielding: 1fr;
+  flex: 0 1 auto;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.workspace-draft[data-tone='problem'] .workspace-yielding > span {
+  padding-inline-start: 0.4375rem;
+  text-indent: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+@container workspace-code-side (max-width: 22rem) {
+  .workspace-draft[data-tone='problem'] {
+    max-width: 10.25rem;
+  }
 }
 
 .workspace-path {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem;
-  border-bottom: 1px solid var(--border);
+  min-height: 2.1rem;
+  padding: 0.25rem 0.85rem;
+  border-bottom: 1px solid #ffffff0a;
   color: var(--muted);
   font-size: 0.75rem;
 }
@@ -442,75 +2378,107 @@ body:has(.workspace-editor .find-widget.visible)
   flex: none;
 }
 
+/* W miejscu kodu, gdy żaden plik nie jest otwarty: na środku. */
 .workspace-no-file {
   display: grid;
+  flex: 1 1 auto;
   place-items: center;
+  margin: 0;
   padding: 1rem;
   color: var(--muted);
+  font-size: 0.875rem;
   text-align: center;
 }
 
 @media (min-width: 58.001rem) and (min-height: 34rem) {
-  html:has(.workspace-ide) {
+  /* Panel wyciągnięty wysoko w większym oknie: w niższym kodowi zostaje tyle, ile przy przeciąganiu. */
+  .workspace-main[data-run] {
+    grid-template-rows:
+      minmax(0, 1fr)
+      min(var(--workspace-run-height, 15rem), 100% - 10rem);
+  }
+
+  /* has-workspace-…: klasy na <html> mówiące, co jest na stronie (RootMark.tsx). */
+  html.has-workspace-ide {
     scrollbar-gutter: auto;
   }
 
-  .workspace-page:has(.workspace-ide):not(:has(> .alert)) {
+  /*
+   * Edytor zajmuje dokładnie całe okno (opis i projekt do samego dołu), więc
+   * strona się nie przewija; przewijają się tylko opis, drzewo i kod w sobie.
+   */
+  html.has-workspace-page-ide:not(.has-workspace-page-alert) {
+    overflow: hidden;
+  }
+
+  .has-workspace-page-ide:not(.has-workspace-page-alert) .workspace-page {
     height: 100dvh;
     grid-template-rows: minmax(0, 1fr);
   }
 
-  .workspace-page:not(:has(> .alert)) > .workspace-ide {
+  :where(html):not(.has-workspace-page-alert) .workspace-page > .workspace-ide {
     min-height: 0;
   }
 
+  /*
+   * Opis ma szerokość, w której to zadanie czyta się najlepiej (--task-description-panel), a ponad
+   * zwykłe 29rem tylko tyle, żeby kod zachował większą część okna. Przeciągnięta granica ma
+   * pierwszeństwo, ale opis nigdy nie jest węższy, niż da się czytać.
+   */
   .workspace-ide-layout {
+    --workspace-brief-best: max(29rem, min(var(--task-description-panel), 40%));
     grid-template-columns:
-      var(--workspace-brief-size) 0.375rem var(--workspace-project-size)
-      0.375rem minmax(0, 1fr);
-    grid-template-areas: 'sidebar brief-divider project project-divider editor';
+      clamp(
+        min(20rem, 50%),
+        var(--workspace-brief-size, var(--workspace-brief-best)),
+        50%
+      )
+      var(--workspace-gap)
+      minmax(0, 1fr);
+    gap: 0;
   }
 
-  .workspace-sidebar {
-    grid-template-rows: minmax(0, 1fr) 0.375rem minmax(
-        4rem,
-        var(--workspace-results-size)
-      );
-    border-inline-end: 0;
+  /* Ukryty opis: wąska kolumna na samą ikonę, bez przeciągania granicy. */
+  .workspace-ide-layout[data-brief-collapsed] {
+    grid-template-columns:
+      var(--workspace-head-height) var(--workspace-gap)
+      minmax(0, 1fr);
+  }
+
+  .workspace-ide-layout[data-brief-collapsed] .workspace-divider {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .workspace-divider {
     display: block;
-    background: var(--border);
+    position: relative;
     cursor: col-resize;
     touch-action: none;
     user-select: none;
   }
 
-  .workspace-divider:hover,
-  .workspace-divider:active,
+  /* Krótka kreska na środku przerwy między kartami pokazuje, że można ją przeciągnąć. */
+  .workspace-divider::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1.25rem);
+    left: calc(50% - 1.5px);
+    width: 3px;
+    height: 2.5rem;
+    border-radius: 100vmax;
+    background: #27272a;
+    transition: background-color 140ms ease;
+  }
+
+  .workspace-divider:hover::after,
+  .workspace-divider:active::after,
+  .workspace-divider:focus-visible::after {
+    background: #71717a;
+  }
+
   .workspace-divider:focus-visible {
-    background: #5976a2;
-    outline-offset: -2px;
-  }
-
-  .workspace-divider--brief {
-    grid-area: brief-divider;
-  }
-  .workspace-divider--project {
-    grid-area: project-divider;
-  }
-  .workspace-divider--results {
-    cursor: row-resize;
-  }
-
-  .workspace-ide-layout > .workspace-explorer {
-    border: 0;
-  }
-
-  .workspace-output {
-    max-block-size: none;
-    border-block-start: 0;
+    outline: 2px solid transparent;
   }
 
   .workspace-ide .workspace-editor {
@@ -522,33 +2490,366 @@ body:has(.workspace-editor .find-widget.visible)
 }
 
 @media (max-width: 58rem) {
-  .workspace-ide-layout {
-    grid-template-columns: minmax(9rem, 25%) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: 'sidebar sidebar' 'project editor';
+  /* Powrót to samo kółko ze strzałką (nazwę dalej czyta czytnik), żeby zegar i oddanie zmieściły się obok. */
+  .workspace-back-pill {
+    justify-content: center;
+    width: 2.25rem;
+    padding: 0;
   }
 
-  .workspace-sidebar {
-    border-inline-end: 0;
-    border-block-end: 1px solid var(--border);
+  .workspace-back-pill > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
-@media (max-width: 34rem) {
-  .workspace-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
+/* Jeden pod drugim: w wąskim oknie i w niskim (duże powiększenie), czyli zawsze, gdy nie ma dwóch kolumn. */
+@media (max-width: 58rem), (max-height: 33.999rem) {
+  /* Opis stoi nad kodem i nie rośnie: wolne miejsce na dole bierze kod. */
   .workspace-ide-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: 'sidebar' 'project' 'editor';
+    grid-template-rows: auto 1fr;
   }
 
-  .workspace-explorer {
-    max-height: 11rem;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
+  .workspace-ide .workspace-editor {
+    flex: 1 0 auto;
+  }
+
+  /* Schowany opis leży poziomo: nazwa z lewej, a strzałka w dół tam, gdzie było „−”. */
+  .workspace-brief .workspace-panel-rail {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    height: var(--workspace-head-height);
+    padding: 0 0.625rem 0 1.25rem;
+  }
+
+  .workspace-brief .workspace-panel-rail-name {
+    display: block;
+  }
+
+  .workspace-ide .workspace-brief .workspace-panel-rail-arrow .icon {
+    rotate: none;
+  }
+
+  .workspace-brief .workspace-panel-rail:hover .workspace-panel-rail-arrow {
+    translate: 0 2px;
+  }
+
+  .workspace-brief {
+    max-height: 26rem;
+  }
+
+  .workspace-editing {
+    min-height: 32rem;
+  }
+}
+
+/* Góra na wąskim ekranie. */
+@media (max-width: 50rem) {
+  .workspace-toolbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .workspace-toolbar > .workspace-identity {
+    justify-self: center;
+  }
+
+  .workspace-toolbar > :nth-child(3) {
+    grid-column: 3;
+  }
+
+  /* Tytuł stoi zaraz pod spodem, w treści: ucięty do pięciu liter nic by nie mówił. */
+  .workspace-timer + h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  /*
+   * Komunikat przy zegarze nie mieści się obok: dostaje cały drugi rząd, a dłuższy się zawija.
+   */
+  .workspace-ide[data-deadline] .workspace-toolbar > .workspace-identity {
+    grid-area: 2 / 1 / auto / -1;
+    height: auto;
+    min-height: 2.25rem;
+    border-radius: 1.125rem;
+  }
+
+  .workspace-deadline-note {
+    padding-block: 0.3125rem;
+    white-space: normal;
+  }
+}
+
+/* Znaczek prowadzącego nie mieści się między powrotem a oddaniem: plakietka schodzi do drugiego rzędu. */
+@media (max-width: 31rem) {
+  .workspace-toolbar > .workspace-identity:has(> .workspace-badge) {
+    grid-area: 2 / 1 / auto / -1;
+  }
+}
+
+@media (max-width: 46rem) {
+  /*
+   * Osoba z werdyktem dostaje cały drugi rząd, a jej nazwisko zawija się, zamiast się ucinać.
+   * Bardzo długi werdykt schodzi pod nie, zanim zabierze mu miejsce.
+   */
+  .workspace-person {
+    flex-wrap: wrap;
+    grid-area: 2 / 1 / auto / -1;
+    padding-inline-start: 0;
+  }
+
+  .workspace-person-name {
+    flex-basis: 8rem;
+  }
+
+  .workspace-person h1 > span,
+  .workspace-person-detail {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+/* Najmniejsze telefony i duże powiększenie strony: zegar bez kółka. */
+@media (max-width: 22rem) {
+  .workspace-identity-mark:has(+ .workspace-timer) {
+    display: none;
+  }
+
+  .workspace-identity:has(> .workspace-timer) {
+    padding-inline-start: 0.875rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .workspace-ide {
+    --workspace-edge: 0.75rem;
+  }
+
+  .workspace-editing {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(20rem, 1fr);
+    grid-template-areas: 'tree' 'source';
+  }
+
+  .workspace-source-tree {
+    max-height: 9rem;
+    overflow: auto;
+    border-bottom: 1px solid #ececef;
+  }
+
+  .workspace-source-tree > .workspace-tree-list {
+    padding-inline-end: 0;
+  }
+
+  /* Na wąskim ekranie projekt stoi nad kodem: bez suwaka. */
+  .workspace-tree-resize {
+    display: none;
+  }
+
+  .workspace-editing[data-tree-collapsed] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(20rem, 1fr);
+  }
+
+  .workspace-tree-rail {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    width: 100%;
+    height: calc(var(--workspace-head-height) - 1rem);
+    margin-block: 0.5rem;
+    padding: 0 0.5rem 0 0.625rem;
+  }
+
+  .workspace-tree-rail .workspace-panel-rail-name {
+    display: block;
+  }
+
+  .workspace-ide .workspace-tree-rail .workspace-panel-rail-arrow .icon {
+    rotate: none;
+  }
+
+  .workspace-tree-rail:hover .workspace-panel-rail-arrow {
+    translate: 0 2px;
+  }
+}
+
+/* IntelliJ's "New Java Class" popup. */
+/*
+ * Okienko „Nowa klasa Java” jak w IntelliJ (nowy interfejs, motyw ciemny): na
+ * środku okna, kolory z motywu (Gray2 tło, Gray4 ramka, Blue2 zaznaczenie),
+ * pole 28 px z niebieską obwódką przy pisaniu, wiersze listy po 24 px.
+ */
+.new-java-class {
+  position: fixed;
+  inset: 0;
+  width: 21rem;
+  height: fit-content;
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 0 0 0.25rem;
+  overflow: hidden;
+  border: 1px solid #43454a;
+  border-radius: 8px;
+  background: #2b2d30;
+  color: #dfe1e5;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  font-family:
+    'Inter Variable', 'Inter Variable All', Inter, 'Segoe UI', sans-serif;
+  font-size: 13px;
+}
+.new-java-class-title {
+  margin: 0;
+  padding: 0.45rem 0.75rem 0;
+  color: #dfe1e5;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-align: center;
+}
+.new-java-class .new-java-class-name {
+  box-sizing: border-box;
+  display: block;
+  width: calc(100% - 1.25rem);
+  height: 1.75rem;
+  min-height: 0;
+  margin: 0.45rem 0.625rem 0.35rem;
+  padding: 0 0.5rem;
+  border: 1px solid #4e5157;
+  border-radius: 4px;
+  outline: none;
+  background: #2b2d30;
+  color: #dfe1e5;
+  font: inherit;
+}
+/* Dotyk: przy mniejszym piśmie iPhone przybliża całą stronę i tak ją zostawia. */
+@media (max-width: 40rem), (pointer: coarse) {
+  .new-java-class .new-java-class-name {
+    font-size: 1rem;
+  }
+}
+.new-java-class .new-java-class-name::placeholder {
+  color: #6f737a;
+}
+/* Niebieska obwódka jak w IntelliJ, także w kreatorze (zamiast jego fioletowej). */
+.new-java-class .new-java-class-name:is(:focus, :focus-visible) {
+  outline: none;
+  border-color: #3574f0;
+  box-shadow: 0 0 0 1px #3574f0;
+}
+.new-java-class-name[aria-invalid='true'] {
+  border-color: #db5c5c;
+  box-shadow: 0 0 0 1px #db5c5c;
+}
+.new-java-class-error {
+  margin: 0 0.6rem 0.35rem;
+  color: #f75464;
+  font-size: 12px;
+}
+.new-java-class-kinds {
+  margin: 0;
+  padding: 0 0.35rem;
+  list-style: none;
+}
+.new-java-class-kinds li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 1.5rem;
+  padding: 0 0.45rem;
+  border-radius: 4px;
+  cursor: default;
+}
+.new-java-class-kinds li[aria-selected='true'] {
+  background: #2e436e;
+}
+.new-java-class-icon {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--stroke);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1;
+}
+.new-java-class-icon[data-kind='class'],
+.new-java-class-icon[data-kind='record'] {
+  --fill: #25324d;
+  --stroke: #548af7;
+}
+.new-java-class-icon[data-kind='interface'],
+.new-java-class-icon[data-kind='annotation'] {
+  --fill: #253627;
+  --stroke: #5fb865;
+}
+.new-java-class-icon[data-kind='enum'] {
+  --fill: #3d3223;
+  --stroke: #d6ae58;
+}
+
+/* IntelliJ's unresolved reference: red text instead of a wavy line. */
+.workspace-editor .java-unresolved {
+  color: #f75464 !important;
+}
+.workspace-editor .java-missing-token {
+  text-decoration: underline wavy #f75464;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
+}
+
+/*
+ * Dymek jak w IntelliJ (HelpTooltip, ciemny): przy kursorze, tło #323438, zaokrąglenie
+ * 5 px, tekst #F0F1F2, skrót klawiszowy szary (#9DA0A8) i lekki cień.
+ */
+.ide-tooltip {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: calc(100vw - 16px);
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #323438;
+  box-shadow: 0 2px 12px #00000040;
+  color: #f0f1f2;
+  font-size: 0.8125rem;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ide-tooltip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Skrót o punkt mniejszy niż opis, jak w IntelliJ (12 px). */
+.ide-tooltip kbd {
+  flex: none;
+  color: #9da0a8;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+/* Tryb wysokiego kontrastu: tła znikają, więc wybrane mówi o sobie obwódką. */
+@media (forced-colors: active) {
+  .workspace-tab[data-active='true'] {
+    border: 2px solid Highlight;
+  }
+
+  .workspace-tree-list button[aria-current='true'],
+  .new-java-class-kinds li[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

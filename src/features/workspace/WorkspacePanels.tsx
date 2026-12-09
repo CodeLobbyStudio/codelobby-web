@@ -1,128 +1,166 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-const panels = {
-  brief: {
-    initial: 25,
-    min: 12,
-    max: 40,
-    label: 'Szerokość opisu zadania',
-    target: 'workspace-brief-panel',
-  },
-  project: {
-    initial: 13,
-    min: 9,
-    max: 25,
-    label: 'Szerokość drzewa plików',
-    target: 'workspace-project-panel',
-  },
-  results: {
-    initial: 33,
-    min: 15,
-    max: 75,
-    label: 'Wysokość wyników testów',
-    target: 'workspace-results-panel',
-  },
-};
+const label = 'Szerokość opisu zadania';
+/** The description's widest share of the window, in percent (as in workspace.css). */
+const widest = 50;
+/** Its narrowest width in rem (as in workspace.css): the text still reads well in it. */
+const narrowest = 20;
 
-type Panel = keyof typeof panels;
-type Drag = { panel: Panel; start: number; size: number; span: number };
+/** The panels' width without the space around them; 0 where nothing is laid out. */
+function widthOf(grid: HTMLElement) {
+  const style = getComputedStyle(grid);
+  return (
+    grid.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight)
+  );
+}
 
+/**
+ * The editor's two columns: the task's description on the left, the project with its code (and the
+ * Run panel under it) on the right. The description opens as wide as this task reads best; the
+ * border between them can be dragged or moved with the arrow keys. A double click, and hiding the
+ * description and showing it again, bring the best width back.
+ */
 export function WorkspacePanels({
-  brief,
-  project,
+  brief: description,
   editor,
-  results,
-}: Record<Panel | 'editor', ReactNode>) {
-  const [sizes, setSizes] = useState({
-    brief: panels.brief.initial,
-    project: panels.project.initial,
-    results: panels.results.initial,
-  });
-  const drag = useRef<Drag | null>(null);
+  bestWidth,
+  task,
+  collapsed = false,
+}: {
+  brief: ReactNode;
+  editor: ReactNode;
+  /** The description's best width in rem, as in the preview in the task creator. */
+  bestWidth: number;
+  /** What the description is of: another one opens in its own best width. */
+  task: string;
+  /** The description is folded into a narrow strip; its border cannot be dragged then. */
+  collapsed?: boolean;
+}) {
+  /** The width the user dragged it to, in percent; null keeps the best one. */
+  const [dragged, setDragged] = useState<number | null>(null);
+  const [shown, setShown] = useState({ task, collapsed });
+  if (shown.task !== task || shown.collapsed !== collapsed) {
+    setShown({ task, collapsed });
+    if (shown.task !== task || !collapsed) setDragged(null);
+  }
+  /** The best and the narrowest width as shares of the window, for the border's own values. */
+  const [share, setShare] = useState({ best: 30, min: 18 });
+  const size =
+    dragged === null
+      ? share.best
+      : Math.min(widest, Math.max(share.min, dragged));
+  const drag = useRef<{ start: number; size: number; span: number } | null>(
+    null,
+  );
   const grid = useRef<HTMLDivElement>(null);
-  const sidebar = useRef<HTMLDivElement>(null);
 
-  function resize(panel: Panel, value: number) {
-    const { min, max } = panels[panel];
-    const size = Math.min(max, Math.max(min, value));
-    setSizes((current) => ({ ...current, [panel]: size }));
+  /** The description's share as it is on the screen, and the least it can have. */
+  function measure() {
+    const element = grid.current;
+    const panel = element?.firstElementChild;
+    const span = element ? widthOf(element) : 0;
+    if (!element || !panel || !span) return undefined;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return {
+      span,
+      now: (panel.getBoundingClientRect().width / span) * 100,
+      min: Math.min(widest, ((narrowest * rem) / span) * 100),
+    };
   }
 
-  function divider(panel: Panel) {
-    const { label, target, min, max, initial } = panels[panel];
-    const horizontal = panel === 'results';
-    return (
+  useLayoutEffect(() => {
+    if (collapsed || dragged !== null) return;
+    const update = () => {
+      const measured = measure();
+      if (!measured) return;
+      const best = Math.min(widest, Math.round(measured.now));
+      const min = Math.round(measured.min);
+      setShare((current) =>
+        current.best === best && current.min === min ? current : { best, min },
+      );
+    };
+    // The browser tells once it has laid the page out anyway: asked for here, with the whole
+    // editor just put on the page, it would have to do so at once and then again.
+    const element = grid.current;
+    const observer =
+      element && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            observer?.disconnect();
+            update();
+          })
+        : undefined;
+    if (observer) observer.observe(element!);
+    else update();
+    window.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [collapsed, bestWidth, dragged]);
+
+  return (
+    <div
+      ref={grid}
+      className="workspace-ide-layout"
+      data-brief-collapsed={collapsed || undefined}
+      style={
+        {
+          '--task-description-panel': `${bestWidth}rem`,
+          ...(dragged !== null && { '--workspace-brief-size': `${dragged}%` }),
+        } as CSSProperties
+      }
+    >
+      {description}
       <div
-        className={`workspace-divider workspace-divider--${panel}`}
+        className="workspace-divider workspace-divider--brief"
         role="separator"
-        tabIndex={0}
+        tabIndex={collapsed ? -1 : 0}
+        aria-hidden={collapsed || undefined}
         aria-label={label}
-        aria-orientation={horizontal ? 'horizontal' : 'vertical'}
-        aria-controls={target}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={Math.round(sizes[panel])}
-        aria-valuetext={`${Math.round(sizes[panel])}%`}
+        aria-orientation="vertical"
+        aria-controls="workspace-brief-panel"
+        aria-valuemin={share.min}
+        aria-valuemax={widest}
+        aria-valuenow={Math.round(size)}
+        aria-valuetext={`${Math.round(size)}%`}
         onPointerDown={(event) => {
-          const container = horizontal ? sidebar.current : grid.current;
-          if (event.button !== 0 || !container) return;
-          const bounds = container.getBoundingClientRect();
+          const measured = measure();
+          if (event.button !== 0 || !measured) return;
           drag.current = {
-            panel,
-            start: horizontal ? event.clientY : event.clientX,
-            size: sizes[panel],
-            span: horizontal ? bounds.height : bounds.width,
+            start: event.clientX,
+            size: measured.now,
+            span: measured.span,
           };
           event.currentTarget.setPointerCapture(event.pointerId);
           event.currentTarget.focus({ preventScroll: true });
         }}
         onPointerMove={(event) => {
           const active = drag.current;
-          if (active?.panel !== panel || !active.span) return;
-          const delta = horizontal
-            ? active.start - event.clientY
-            : event.clientX - active.start;
-          resize(panel, active.size + (delta / active.span) * 100);
+          if (!active || event.clientX === active.start) return;
+          const moved = ((event.clientX - active.start) / active.span) * 100;
+          setDragged(Math.min(widest, Math.max(0, active.size + moved)));
         }}
         onLostPointerCapture={() => {
           drag.current = null;
         }}
-        onDoubleClick={() => resize(panel, initial)}
+        onDoubleClick={() => setDragged(null)}
         onKeyDown={(event) => {
-          const increase = horizontal ? 'ArrowUp' : 'ArrowRight';
-          const decrease = horizontal ? 'ArrowDown' : 'ArrowLeft';
+          const { now, min } = measure() ?? { now: size, min: share.min };
           const targets: Record<string, number> = {
-            [increase]: sizes[panel] + 2,
-            [decrease]: sizes[panel] - 2,
+            ArrowRight: now + 2,
+            ArrowLeft: now - 2,
             Home: min,
-            End: max,
+            End: widest,
           };
           if (Object.hasOwn(targets, event.key)) {
             event.preventDefault();
-            resize(panel, targets[event.key]);
+            setDragged(Math.min(widest, Math.max(min, targets[event.key])));
           }
         }}
       />
-    );
-  }
-
-  const styles = {
-    '--workspace-brief-size': `${sizes.brief}%`,
-    '--workspace-project-size': `${sizes.project}%`,
-    '--workspace-results-size': `${sizes.results}%`,
-  } as CSSProperties;
-
-  return (
-    <div ref={grid} className="workspace-ide-layout" style={styles}>
-      <div ref={sidebar} className="workspace-sidebar">
-        {brief}
-        {divider('results')}
-        {results}
-      </div>
-      {divider('brief')}
-      {project}
-      {divider('project')}
       {editor}
     </div>
   );

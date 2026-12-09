@@ -16,6 +16,8 @@ import type {
   TextEdit,
 } from 'vscode-languageserver-types';
 import { isJavaSourcePath } from './javaSourcePath';
+import { acceptsJavaCompletion, completionText } from './javaCompletions';
+import type { RemoteCompletion } from './javaIntelligence';
 
 type Status = 'connecting' | 'ready' | 'unavailable';
 
@@ -67,14 +69,20 @@ function completionKind(kind: number | undefined) {
   );
 }
 
+/**
+ * Connects the workspace to JDT LS (development only): diagnostics, hover, formatting and
+ * signature help, and a completion source the editor's own engine merges with its items.
+ */
 export function connectJavaLanguageServer(
   models: Map<string, editor.ITextModel>,
   onStatus: (status: Status) => void,
+  allowRemote: boolean,
+  setRemoteCompletion: (remote: RemoteCompletion | undefined) => void,
 ) {
   const javaModels = new Map(
     [...models].filter(([path]) => isJavaSourcePath(path)),
   );
-  if (!import.meta.env.DEV || javaModels.size === 0) {
+  if (!allowRemote || !import.meta.env.DEV || javaModels.size === 0) {
     const status = window.setTimeout(() => onStatus('unavailable'), 0);
     return () => window.clearTimeout(status);
   }
@@ -89,6 +97,7 @@ export function connectJavaLanguageServer(
   const timeout = window.setTimeout(() => socket.close(), 45_000);
   function disconnect() {
     closed = true;
+    setRemoteCompletion(undefined);
     clearTimeout(timeout);
     socket.removeEventListener('close', unavailable);
     for (const disposable of disposables.splice(0).reverse())
@@ -181,7 +190,12 @@ export function connectJavaLanguageServer(
             textDocument: {
               synchronization: {},
               completion: {
-                completionItem: { snippetSupport: true },
+                completionItem: {
+                  snippetSupport: true,
+                  labelDetailsSupport: true,
+                  insertReplaceSupport: true,
+                  documentationFormat: ['markdown', 'plaintext'],
+                },
               },
               hover: { contentFormat: ['markdown', 'plaintext'] },
               signatureHelp: {
@@ -196,6 +210,9 @@ export function connectJavaLanguageServer(
           initializationOptions: {
             settings: {
               java: {
+                completion: {
+                  filteredTypes: ['com.sun.*', 'sun.*', 'jdk.internal.*'],
+                },
                 import: {
                   maven: { enabled: false },
                   gradle: { enabled: false },
@@ -238,86 +255,102 @@ export function connectJavaLanguageServer(
             }),
           );
         }
-        disposables.push(
-          languages.registerCompletionItemProvider('java', {
-            triggerCharacters: ['.'],
-            async provideCompletionItems(model, position, context, token) {
-              const uri = urisByModel.get(model);
-              if (!uri || token.isCancellationRequested) return;
-              const word = model.getWordUntilPosition(position);
-              const defaultRange = {
-                startLineNumber: position.lineNumber,
-                endLineNumber: position.lineNumber,
-                startColumn: word.startColumn,
-                endColumn: word.endColumn,
-              };
-              const version = model.getVersionId();
-              try {
-                const response = await connection.sendRequest<
-                  CompletionList | CompletionItem[] | null
-                >(
-                  'textDocument/completion',
-                  {
-                    textDocument: { uri },
-                    position: {
-                      line: position.lineNumber - 1,
-                      character: position.column - 1,
-                    },
-                    context: {
-                      triggerKind: context.triggerKind + 1,
-                      triggerCharacter: context.triggerCharacter,
-                    },
-                  },
-                  token,
-                );
-                if (
-                  token.isCancellationRequested ||
-                  model.isDisposed() ||
-                  version !== model.getVersionId()
-                )
-                  return;
-                const items = Array.isArray(response)
-                  ? response
-                  : (response?.items ?? []);
+        const remoteCompletion: RemoteCompletion = async (
+          model,
+          position,
+          context,
+          token,
+        ) => {
+          const uri = urisByModel.get(model);
+          if (!uri || token.isCancellationRequested) return;
+          const word = model.getWordUntilPosition(position);
+          const member = /(?:\.|::)\s*$/.test(
+            model
+              .getLineContent(position.lineNumber)
+              .slice(0, word.startColumn - 1),
+          );
+          const defaultRange = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endColumn: word.endColumn,
+          };
+          const version = model.getVersionId();
+          try {
+            const response = await connection.sendRequest<
+              CompletionList | CompletionItem[] | null
+            >(
+              'textDocument/completion',
+              {
+                textDocument: { uri },
+                position: {
+                  line: position.lineNumber - 1,
+                  character: position.column - 1,
+                },
+                context: {
+                  triggerKind: context.triggerKind + 1,
+                  triggerCharacter: context.triggerCharacter,
+                },
+              },
+              token,
+            );
+            if (
+              token.isCancellationRequested ||
+              model.isDisposed() ||
+              version !== model.getVersionId()
+            )
+              return;
+            const items = Array.isArray(response)
+              ? response
+              : (response?.items ?? []);
+            return items
+              .filter((item) => acceptsJavaCompletion(item, member))
+              .map((item) => {
+                const edit = item.textEdit;
+                const { name, packageName, signature } = completionText(item);
+                const matchPriority =
+                  name === word.word
+                    ? '0'
+                    : name.startsWith(word.word)
+                      ? '1'
+                      : '2';
                 return {
-                  incomplete:
-                    !Array.isArray(response) && response?.isIncomplete,
-                  suggestions: items.map((item) => {
-                    const edit = item.textEdit;
-                    return {
-                      label: item.label,
-                      detail: item.detail,
-                      kind: completionKind(item.kind),
-                      filterText: item.filterText,
-                      sortText: item.sortText,
-                      insertText:
-                        edit?.newText ?? item.insertText ?? item.label,
-                      range: edit
-                        ? editorRange(
-                            'range' in edit ? edit.range : edit.replace,
-                          )
-                        : defaultRange,
-                      insertTextRules:
-                        item.insertTextFormat === 2
-                          ? languages.CompletionItemInsertTextRule
-                              .InsertAsSnippet
-                          : undefined,
-                      additionalTextEdits: item.additionalTextEdits?.map(
-                        ({ range, newText }) => ({
-                          range: editorRange(range),
-                          text: newText,
-                        }),
-                      ),
-                    };
-                  }),
-                };
-              } catch {
-                // The standalone word suggestions remain available after a failed LSP request.
-                return;
-              }
-            },
-          }),
-        );
+                  label: {
+                    label: name,
+                    detail: signature,
+                    description: packageName,
+                  },
+                  detail: item.detail ?? item.label,
+                  documentation: documentation(item.documentation),
+                  kind: completionKind(item.kind),
+                  filterText: item.filterText ?? name,
+                  sortText: matchPriority + (item.sortText ?? name),
+                  insertText: edit?.newText ?? item.insertText ?? name,
+                  range: edit
+                    ? 'range' in edit
+                      ? editorRange(edit.range)
+                      : {
+                          insert: editorRange(edit.insert),
+                          replace: editorRange(edit.replace),
+                        }
+                    : defaultRange,
+                  insertTextRules:
+                    item.insertTextFormat === 2
+                      ? languages.CompletionItemInsertTextRule.InsertAsSnippet
+                      : undefined,
+                  additionalTextEdits: item.additionalTextEdits?.map(
+                    ({ range, newText }) => ({
+                      range: editorRange(range),
+                      text: newText,
+                    }),
+                  ),
+                } satisfies languages.CompletionItem;
+              });
+          } catch {
+            // The editor's own completion still answers.
+            return undefined;
+          }
+        };
         disposables.push(
           languages.registerSignatureHelpProvider('java', {
             signatureHelpTriggerCharacters: ['(', ','],
@@ -451,6 +484,7 @@ export function connectJavaLanguageServer(
           }
         }
         clearTimeout(timeout);
+        setRemoteCompletion(remoteCompletion);
         onStatus('ready');
       } catch (error) {
         if (closed) return;
