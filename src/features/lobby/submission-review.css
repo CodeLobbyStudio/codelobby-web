@@ -1,0 +1,360 @@
+/* Oddane rozwiązanie otwarte przez prowadzącego w edytorze, tylko do odczytu. */
+
+/*
+ * Ocena pod kodem. Trzy wiersze o tym samym układzie: po lewej nazwa i wynik grupy, po prawej jej
+ * testy. Pismo strony; pismem kodu są tylko wartości. Kolor dostaje to, co nie wyszło.
+ */
+.workspace-ide .workspace-report {
+  --grade-ink: #dfe1e5;
+  --grade-text: #bcbec4;
+  --grade-quiet: #8c9099;
+  --grade-failed: #ff9dbf;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0.4375rem 0.375rem 0.8125rem;
+  overflow: auto;
+  background: var(--editor-surface);
+  color: var(--grade-text);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  container: grade / inline-size;
+  scrollbar-color: auto;
+  scrollbar-gutter: stable;
+}
+
+/* Cienki pasek bez strzałek, jak przy treści zadania. */
+.workspace-report::-webkit-scrollbar {
+  width: 0.75rem;
+}
+
+.workspace-report::-webkit-scrollbar-track {
+  margin-block: 0.25rem 0.75rem;
+  background: transparent;
+}
+
+.workspace-report::-webkit-scrollbar-thumb {
+  border: 0.1875rem solid transparent;
+  border-radius: 100vmax;
+  background: #4a4c52 padding-box;
+}
+
+.workspace-report::-webkit-scrollbar-thumb:hover {
+  background-color: #63666d;
+}
+
+.workspace-report :is(h3, p, ul, dl, dd) {
+  margin: 0;
+}
+
+.grade-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Zieleń i róż z plakietki z werdyktem nad kodem. */
+.grade-mark[data-verdict='ACCEPTED'] path {
+  stroke: #02d16b;
+}
+
+.grade-mark:not([data-verdict='ACCEPTED'], [data-verdict='NOT_RUN']) path {
+  fill: #ff4286;
+}
+
+/* Test bez wyniku nie woła o uwagę: zdanie nad testami mówi, skąd to. */
+.grade-mark[data-verdict='NOT_RUN'] {
+  opacity: 0.45;
+}
+
+/* Wynik w nagłówku, zaraz za słowem „Ocena”. */
+.grade-score {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #bcbec4;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grade-score > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grade-note {
+  padding-block: 0.625rem;
+}
+
+.grade-note:not(.grade-quiet) {
+  color: var(--grade-ink);
+  text-wrap: pretty;
+}
+
+.grade-note[data-tone='failed'] {
+  color: var(--grade-failed);
+}
+
+.grade-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.grade-interrupted {
+  display: grid;
+  justify-items: start;
+}
+
+.grade-interrupted .codelobby-button {
+  min-height: 2rem;
+  padding: 0.25rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.grade-part {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.25rem 2rem;
+  padding-block: 0.625rem;
+}
+
+.grade-report > * + :is(.grade-part, .grade-note) {
+  border-block-start: 1px solid #ffffff12;
+}
+
+/* Liczby stoją jedna pod drugą, przy prawej krawędzi nazw. */
+.grade-part > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--grade-ink);
+  font-size: inherit;
+  font-weight: 550;
+  letter-spacing: normal;
+  line-height: inherit;
+  filter: none;
+}
+
+.grade-count {
+  color: var(--grade-quiet);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grade-count[data-tone='failed'] {
+  color: var(--grade-failed);
+}
+
+.grade-quiet {
+  color: var(--grade-quiet);
+}
+
+.grade-speed > span:first-child:not(.grade-quiet) {
+  margin-inline-end: 0.5rem;
+  color: var(--grade-ink);
+}
+
+/*
+ * Kolumny na najdłuższą nazwę (ze znakiem przed nią i odstępem), te same w obu grupach, więc testy
+ * stoją jedne pod drugimi w całej ocenie.
+ */
+.grade-tests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grade-tests > li {
+  flex: 0 0 min(100%, var(--grade-name) * 0.45rem + 3.25rem);
+  min-width: 0;
+}
+
+.grade-tests > [data-open] {
+  flex-basis: 100%;
+}
+
+.grade-test {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.grade-test > .grade-mark {
+  align-self: start;
+  margin-block-start: 0.125rem;
+}
+
+.grade-test[data-tone='failed'] > .grade-name {
+  color: var(--grade-ink);
+}
+
+.grade-name {
+  min-width: 0;
+}
+
+/*
+ * Dane niezaliczonego testu pod jego nazwą: wejście, a obok niego oczekiwany i otrzymany wynik.
+ * Szerokości liczą się z najdłuższych wartości wszystkich testów, więc kolumny są wspólne, a gdy
+ * nie ma na nie miejsca, wynik przechodzi pod wejście.
+ */
+.grade-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.5rem;
+  padding: 0.25rem 0 0.5rem 1.375rem;
+}
+
+.grade-tests > li:last-child > .grade-data {
+  padding-block-end: 0;
+}
+
+.grade-data > div {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-content: start;
+  gap: 0 1rem;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.grade-input {
+  flex: 0 1 min(100%, var(--grade-input) * 0.45rem + 5rem);
+}
+
+.grade-result {
+  flex: 1 1 min(100%, var(--grade-result) * 0.45rem + 6.5rem);
+}
+
+.grade-data dt {
+  color: var(--grade-quiet);
+}
+
+.grade-data dd {
+  color: var(--grade-ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.grade-data .task-doc-whole {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.grade-data .grade-words {
+  color: var(--grade-quiet);
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Nazwy parametrów, znaki „=” i wartości w swoich kolumnach. */
+.grade-data dd:has(> .grade-argument) {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  gap: 0 1ch;
+  white-space: normal;
+}
+
+.grade-argument {
+  display: contents;
+}
+
+.grade-argument > span:not(:last-child) {
+  color: var(--grade-quiet);
+}
+
+/* Bardzo długa wartość przewija się w sobie, zamiast odsuwać resztę oceny. */
+.grade-argument > span:last-child {
+  max-height: 6lh;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4c52 transparent;
+  white-space: pre-wrap;
+}
+
+/* To, czym wynik różni się od oczekiwanego. */
+.grade-data mark {
+  border-radius: 0.1875rem;
+  background: #ff42863d;
+  box-shadow: 0 0 0 0.125rem #ff42863d;
+  color: #ffc2d8;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.grade-data mark span {
+  color: inherit;
+}
+
+/* Wąsko: nazwa grupy nad jej testami, etykieta nad wartością. */
+@container grade (max-width: 38rem) {
+  .grade-part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grade-part > h3 {
+    justify-content: start;
+  }
+}
+
+@container grade (max-width: 26rem) {
+  .grade-data {
+    padding-inline-start: 0;
+  }
+
+  .grade-data > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grade-data dd + dt {
+    margin-block-start: 0.25rem;
+  }
+}
+
+/*
+ * Rozwiązanie otwarte inaczej niż z wyników (adres, odświeżenie, wolne łącze): góra i karty
+ * pojawiają się spokojnie, lekko się unosząc, jak inne strony. Z wyników wejściem jest otwierający
+ * się wiersz (lobby-showcase.css), więc to się wtedy nie odtwarza (useMorphEntrance).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-ide[data-review] > .workspace-toolbar,
+  .workspace-ide[data-review] > .workspace-ide-layout {
+    animation: review-rise 520ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+
+  .workspace-ide[data-review] > .workspace-ide-layout {
+    animation-delay: 70ms;
+  }
+
+  /* Powrót czeka na wyniki: strzałka spokojnie to pokazuje. */
+  .workspace-back-pill[data-opening] svg {
+    animation: review-returning 700ms ease-in-out 250ms infinite alternate;
+  }
+}
+
+@keyframes review-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes review-returning {
+  to {
+    transform: translateX(-4px);
+  }
+}

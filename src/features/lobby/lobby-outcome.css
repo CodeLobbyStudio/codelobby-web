@@ -1,0 +1,1796 @@
+/*
+ * Wyniki sesji, z tych samych części co reszta lobby: karta z pierścieniem jak w trwającej sesji
+ * (lobby-clock), kafelek z numerem jak na liście zadań, kółka z inicjałami jak u uczestników,
+ * miękkie szare wiersze i białe pigułki.
+ *
+ * Kolor mówi zawsze to samo: fiolet to akcje, to, co w toku, i wzorzec 100%, zieleń zaliczone, róż
+ * niezaliczone, czerwone paski wzorce, a złoto, srebro i brąz tylko pierwsze trzy miejsca.
+ */
+.lobby-room-panel .outcome {
+  --o-ink: #18181b;
+  --o-text: #3f3f46;
+  --o-muted: #66666f;
+  --o-line: #e6e6ea;
+  --o-soft: var(--soft);
+  --o-violet: #5a4fe0;
+  --o-violet-soft: #efeefd;
+  --o-pink-ink: #be185d;
+  --o-green: #22c55e;
+  --o-green-ink: #15803d;
+  --o-green-soft: #dcfce7;
+  --o-fail: #fda4af;
+  --o-fail-soft: #fecdd3;
+  --o-fail-ink: #9f1239;
+  --o-wait: #c4b5fd;
+  --o-ref: #fda4a0;
+  --o-ref-stripes: repeating-linear-gradient(
+    135deg,
+    #ffd0cd 0 5px,
+    #fff0ef 5px 10px
+  );
+  --o-ref-stripes-small: repeating-linear-gradient(
+    135deg,
+    #ffc7c3 0 2px,
+    #fff0ef 2px 4px
+  );
+  --o-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Układ zależy od szerokości samej sekcji, nie okna. */
+  container: outcome / inline-size;
+  display: grid;
+  gap: 2.25rem;
+  min-width: 0;
+  color: var(--o-ink);
+}
+
+.lobby-room-panel .outcome :is(h2, h3, h4, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nagłówki jak „Zadania” i „Uczestnicy”: tytuł i jedno zdanie pod nim. */
+.lobby-room-panel .outcome :is(h2, h3, h4) {
+  color: #09090b;
+  font-size: 1.0625rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  filter: none;
+}
+
+.lobby-room-panel .outcome p {
+  color: var(--o-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.lobby-room-panel .outcome h2.lobby-clock-left {
+  font-size: 1.1875rem;
+}
+
+/* Karta stanu to karta trwającej sesji (lobby-clock); tu tylko to, czego tamta nie ma. */
+.lobby-room-panel .outcome-status[data-stage='finished'] {
+  --clock: #71717a;
+  --clock-soft: #e4e4e7;
+}
+
+.lobby-room-panel .outcome-status[data-stage='finished'] h2 {
+  color: var(--o-muted);
+}
+
+.lobby-room-panel .outcome-status[data-stage='pending'] h2 {
+  color: var(--o-violet);
+}
+
+.lobby-room-panel .outcome-status[data-stage='pending'] {
+  --clock: var(--o-violet);
+  --clock-soft: #e3e0fb;
+}
+
+.lobby-room-panel
+  .outcome-status:not([data-stage='pending'])
+  .lobby-clock-dot::after {
+  content: none;
+}
+
+.lobby-room-panel .outcome-status-text {
+  color: var(--o-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.lobby-room-panel .outcome .lobby-clock-minutes small {
+  color: var(--o-muted);
+}
+
+/* Ikona w środku pierścienia nie jest jego częścią: nie obraca się i ma własne linie. */
+.lobby-room-panel .outcome .lobby-clock-minutes .icon {
+  position: static;
+  display: block;
+  rotate: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--clock);
+}
+
+.lobby-room-panel .outcome .lobby-clock-minutes .icon circle {
+  stroke-width: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-room-panel .lobby-clock-ring[data-turning] > svg {
+    animation: outcome-turn 1.8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-room-panel .outcome .lobby-clock-arc {
+    transition: none;
+  }
+}
+
+@keyframes outcome-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.lobby-room-panel .outcome .lobby-clock-bars > [data-part='failed'],
+.lobby-room-panel .outcome .lobby-clock-legend > [data-part='failed']::before {
+  background: var(--o-fail);
+}
+
+/* Ocena przerwana: ani zaliczone, ani nie. */
+.lobby-room-panel .outcome .lobby-clock-bars > [data-part='unjudged'],
+.lobby-room-panel
+  .outcome
+  .lobby-clock-legend
+  > [data-part='unjudged']::before {
+  background: #a1a1aa;
+}
+
+.lobby-room-panel .outcome .lobby-clock-bars > [data-part='checking'],
+.lobby-room-panel
+  .outcome
+  .lobby-clock-legend
+  > [data-part='checking']::before {
+  background: var(--o-wait);
+}
+
+/* Pod paskiem: co ile razy wyszło, a na końcu linii „Uruchom testy ponownie”, bo tego dotyczy. */
+.lobby-room-panel .outcome-legend-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+  padding-block-start: 0.1875rem;
+}
+
+/*
+ * Przyciski wyników. Jeden główny z boku karty i jeden mniejszy, szary, przy liczbach. Po
+ * najechaniu ikona robi to, co znaczy (samolocik rusza, strzałka robi
+ * obrót), a po kliknięciu zmieniają się tylko słowa, w miejscu, więc nic obok się nie przesuwa.
+ */
+.lobby-room-panel .lobby-room .codelobby-button.outcome-main {
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
+  box-shadow: 0 1px 2px rgb(90 79 224 / 20%);
+  font-size: 0.875rem;
+  font-weight: 580;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 260ms var(--o-ease),
+    transform 260ms var(--o-ease);
+}
+
+.lobby-room-panel
+  .lobby-room
+  .codelobby-button.outcome-main:hover:not(:disabled) {
+  box-shadow: 0 0.5rem 1.25rem -0.375rem rgb(90 79 224 / 45%);
+}
+
+.lobby-room-panel .outcome .outcome-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.8125rem 0.3125rem 0.6875rem;
+  border: 0;
+  border-radius: 100vmax;
+  /* Wyraźnie ciemniejszy od karty, na której leży: widać, że to przycisk, a nie podpis. */
+  background: #e4e4e8;
+  color: var(--o-ink);
+  font-size: 0.8125rem;
+  font-weight: 560;
+  line-height: 1.25rem;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    opacity 200ms ease,
+    transform 260ms var(--o-ease);
+}
+
+.lobby-room-panel .outcome .outcome-again:hover:not(:disabled) {
+  background: #d8d8de;
+}
+
+.lobby-room-panel .outcome :is(.outcome-main, .outcome-again):focus-visible {
+  outline: 2px solid var(--o-violet);
+  outline-offset: 2px;
+}
+
+.lobby-room-panel .outcome :is(.outcome-main, .outcome-again) .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.lobby-room-panel .outcome .outcome-again .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Oba napisy stoją w tym samym miejscu, więc przycisk ma cały czas jedną szerokość. */
+.lobby-room-panel .outcome-button-words {
+  display: grid;
+  overflow: clip;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.lobby-room-panel .outcome-button-words > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms ease,
+    transform 320ms var(--o-ease);
+}
+
+.lobby-room-panel .outcome-button-words > [aria-hidden] {
+  opacity: 0;
+}
+
+/* Klikany zostaje sobą, dopóki pracuje; drugi w tym czasie przygasa. */
+.lobby-room-panel
+  .lobby-room
+  .codelobby-button.outcome-main:disabled[aria-busy='true'] {
+  border-color: var(--o-violet);
+  background: var(--o-violet);
+  color: #fff;
+}
+
+.lobby-room-panel .outcome .outcome-again:disabled {
+  opacity: 0.45;
+}
+
+.lobby-room-panel .outcome .outcome-again:disabled[aria-busy='true'] {
+  background: #e4e4e8;
+  color: var(--o-violet);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-room-panel .outcome-button-words > [aria-hidden]:first-child {
+    transform: translateY(-70%);
+  }
+
+  .lobby-room-panel .outcome-button-words > [aria-hidden]:last-child {
+    transform: translateY(70%);
+  }
+
+  .lobby-room-panel
+    .lobby-room
+    .codelobby-button.outcome-main:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .lobby-room-panel
+    .lobby-room
+    .outcome
+    :is(.outcome-main, .outcome-again):active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 90ms;
+  }
+
+  .lobby-room-panel .outcome [data-icon] > .icon {
+    transition: transform 380ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  .lobby-room-panel .outcome [data-icon='send']:hover:not(:disabled) > .icon,
+  .lobby-room-panel .outcome [data-icon='play']:hover:not(:disabled) > .icon {
+    transform: translateX(0.1875rem);
+  }
+
+  /* Cały obrót po najechaniu; po zjechaniu ikona już stoi tak samo, więc nie wraca. */
+  .lobby-room-panel .outcome [data-icon='rerun'] > .icon {
+    transition: none;
+  }
+
+  .lobby-room-panel .outcome [data-icon='rerun']:hover > .icon {
+    transform: rotate(1turn);
+    transition: transform 700ms var(--o-ease);
+  }
+
+  .lobby-room-panel .outcome [data-icon='rerun'][aria-busy='true'] > .icon {
+    animation: outcome-turn 900ms linear infinite;
+  }
+
+  /* Wysyłane: samolocik odlatuje i nadlatuje, póki wyniki się udostępniają. */
+  .lobby-room-panel .outcome [data-icon='send'][aria-busy='true'] > .icon {
+    animation: outcome-fly 900ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  /* Karta mówi coś nowego (po uruchomieniu testów, po udostępnieniu): słowa wchodzą łagodnie. */
+  .lobby-room-panel
+    .outcome-status[data-changed]
+    :is(.lobby-clock-left, .outcome-status-text, .lobby-clock-progress),
+  .lobby-room-panel .outcome-status[data-changed] > .outcome-steps {
+    animation: outcome-new-words 360ms var(--o-ease) backwards;
+  }
+}
+
+@keyframes outcome-fly {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+
+  45% {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+
+  46% {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes outcome-new-words {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+.lobby-room-panel .outcome-status > .outcome-steps {
+  grid-column: 1 / -1;
+  /* Karta ma z prawej trochę więcej miejsca (na przycisk); kroki stoją w niej równo. */
+  margin-inline-end: -0.25rem;
+}
+
+@container outcome (max-width: 42rem) {
+  .lobby-room-panel .outcome :is(.outcome-status, .outcome-mine) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .lobby-room-panel .outcome-action {
+    grid-column: 1 / -1;
+  }
+
+  .lobby-room-panel .outcome-action > .outcome-main {
+    width: 100%;
+  }
+}
+
+/* Na telefonie pasek, liczby i „Uruchom testy ponownie” mają całą szerokość karty, pod pierścieniem. */
+@container outcome (max-width: 26rem) {
+  .lobby-room-panel .outcome .outcome-status {
+    gap: 0.375rem 1.125rem;
+    padding: 1.25rem;
+  }
+
+  .lobby-room-panel .outcome-status > .lobby-clock-body {
+    display: contents;
+  }
+
+  .lobby-room-panel .outcome-status > .lobby-clock-ring {
+    grid-row: 1 / span 3;
+  }
+
+  .lobby-room-panel .outcome-status .lobby-clock-left {
+    align-self: end;
+  }
+
+  .lobby-room-panel .outcome-status .outcome-status-text {
+    align-self: start;
+  }
+
+  .lobby-room-panel .outcome-status .lobby-clock-progress {
+    grid-column: 1 / -1;
+    margin-block-start: 0.875rem;
+  }
+
+  .lobby-room-panel .outcome-status > :is(.outcome-action, .outcome-steps) {
+    margin: 0.625rem 0 0;
+  }
+
+  .lobby-room-panel .outcome .outcome-again {
+    justify-content: center;
+    width: 100%;
+    min-height: 2.5rem;
+    margin-block-start: 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Najwęższy telefon: obok mniejszego pierścienia sam stan, opis pod nimi na całą szerokość. */
+@container outcome (max-width: 18rem) {
+  .lobby-room-panel .outcome .outcome-status {
+    column-gap: 0.875rem;
+    padding: 1rem;
+  }
+
+  .lobby-room-panel .outcome-status > .lobby-clock-ring {
+    grid-row: 1 / span 2;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .lobby-room-panel .outcome-status .outcome-status-text {
+    grid-column: 1 / -1;
+    margin-block-start: 0.5rem;
+  }
+}
+
+/* Kroki po sesji: zrobione, w toku, następne. */
+.lobby-room-panel .outcome-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 0.625rem;
+}
+
+.lobby-room-panel .outcome-steps > li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.lobby-room-panel .outcome-step-mark {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--o-soft);
+  color: var(--o-muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-room-panel .outcome-step-mark .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.lobby-room-panel [data-state='active'] > .outcome-step-mark {
+  background: var(--o-violet-soft);
+  color: var(--o-violet);
+}
+
+.lobby-room-panel [data-state='done'] > .outcome-step-mark {
+  background: var(--o-green-soft);
+  color: var(--o-green-ink);
+}
+
+.lobby-room-panel .outcome-step-body {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  min-width: 0;
+  padding-top: 0.1875rem;
+}
+
+.lobby-room-panel .outcome-step-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.lobby-room-panel .outcome-step-line strong {
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lobby-room-panel .outcome-step-line span {
+  color: var(--o-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-room-panel .outcome-step-body small {
+  color: var(--o-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.lobby-room-panel .outcome-meter {
+  display: block;
+  overflow: hidden;
+  height: 0.375rem;
+  border-radius: 100vmax;
+  background: var(--o-line);
+}
+
+.lobby-room-panel .outcome-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--o-violet);
+  transition: width 400ms ease;
+}
+
+.lobby-room-panel .outcome-meter[data-running] > span {
+  width: 100%;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-room-panel .outcome-meter[data-running] > span {
+    width: 35%;
+    opacity: 1;
+    animation: outcome-flow 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes outcome-flow {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(290%);
+  }
+}
+
+/* Zadanie: numer na kafelku jak na liście zadań, tytuł, ranking i ci bez miejsca. */
+.lobby-room-panel .outcome-task {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.lobby-room-panel .outcome-task-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lobby-room-panel .outcome .outcome-task-head h3 {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.lobby-room-panel :is(.outcome-task-number, .outcome-place) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: var(--tone);
+  color: #27272a;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-room-panel .outcome .outcome-note {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--o-soft);
+  color: var(--o-text);
+  font-size: 0.875rem;
+}
+
+/* Uczestnik: najpierw jego wynik, na tej samej karcie co stan sesji. */
+.lobby-room-panel .outcome-mine {
+  --clock: #ec4899;
+  --clock-soft: #fce7f3;
+}
+
+.lobby-room-panel .outcome-mine-label {
+  color: var(--o-pink-ink);
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+
+.lobby-room-panel .outcome-mine .lobby-clock-left .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-inline-end: 0.375rem;
+  stroke-width: 2;
+  vertical-align: -0.125em;
+}
+
+.lobby-room-panel .outcome-mine-speed {
+  display: grid;
+  justify-items: end;
+  color: var(--o-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-room-panel .outcome-mine-speed strong {
+  color: #09090b;
+  font-size: 1.625rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.lobby-room-panel .outcome-mine-speed small {
+  font-size: 0.8125rem;
+}
+
+@container outcome (max-width: 42rem) {
+  .lobby-room-panel .outcome-mine-speed {
+    grid-column: 2;
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+.lobby-room-panel .outcome-part {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.lobby-room-panel .outcome-part + .outcome-part {
+  margin-top: 1rem;
+}
+
+/*
+ * Zestawienie: jedna osoba w wierszu, zadania w kolumnach. Znak mówi, jak poszło, liczby to zaliczone testy;
+ * komórka z rozwiązaniem otwiera jego kod.
+ */
+.lobby-room-panel .outcome-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.lobby-room-panel .outcome-summary .lobby-progress-scroll {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.lobby-room-panel .outcome-summary .lobby-progress-table tr > :first-child {
+  padding-inline-start: 0;
+}
+
+.lobby-room-panel .outcome-summary .lobby-progress-table tr > :last-child {
+  padding-inline-end: 0;
+}
+
+.lobby-room-panel .outcome-summary .outcome-summary-task {
+  inline-size: 1%;
+  min-inline-size: 5.25rem;
+}
+
+/* Nazwisko w jednym wierszu; przy wielu zadaniach tabela przewija się w bok, a nazwiska stoją. */
+.lobby-room-panel .outcome-summary .lobby-people-table tr > :first-child {
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: 0;
+  inline-size: auto;
+  max-inline-size: 18rem;
+  background: #fff;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 40rem) {
+  .lobby-room-panel .outcome-summary .lobby-people-table tr > :first-child {
+    max-inline-size: 9.5rem;
+    padding-inline-end: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* Miejsce na nazwisko: inicjały są tu powtórzeniem. */
+  .lobby-room-panel .outcome-summary .lobby-avatar {
+    display: none;
+  }
+}
+
+.lobby-room-panel .outcome-summary thead th {
+  white-space: nowrap;
+}
+
+.lobby-room-panel .outcome-summary .outcome-summary-total {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.lobby-room-panel .outcome-summary tbody .outcome-summary-total {
+  font-weight: 600;
+}
+
+.lobby-room-panel .outcome-summary-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin: -0.25rem -0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--o-text);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.lobby-room-panel a.outcome-summary-cell:hover {
+  background: #efeff2;
+}
+
+.lobby-room-panel a.outcome-summary-cell:focus-visible {
+  outline: 2px solid var(--o-violet);
+  outline-offset: 0;
+}
+
+.lobby-room-panel .outcome-summary-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.375rem;
+  background: #e4e4e7;
+  color: var(--o-muted);
+}
+
+.lobby-room-panel .outcome-summary-mark[data-mark='passed'] {
+  background: #bbf7d0;
+  color: #166534;
+}
+
+.lobby-room-panel .outcome-summary-mark[data-mark='failed'] {
+  background: var(--o-fail-soft);
+  color: var(--o-fail-ink);
+}
+
+.lobby-room-panel .outcome-summary-mark .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 2.5;
+}
+
+/* Kto nic nie oddał: nazwiska w jednej linii, bez wiersza dla każdego. */
+.lobby-room-panel .outcome-without {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--o-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lobby-room-panel .outcome-without > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0 1rem;
+}
+
+.lobby-room-panel .outcome-without dt {
+  color: var(--o-muted);
+}
+
+@media (max-width: 40rem) {
+  .lobby-room-panel .outcome-without > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Wykres: wyższy słupek to szybsze rozwiązanie, przerywana linia to wzorzec (100%). Osoby z tym
+ * samym miejscem stoją razem, spięte podpisem miejsca; wzorce osobno, na końcu.
+ */
+.lobby-room-panel .outcome-chart {
+  --gap: 0.875rem;
+  --tall: 14rem;
+
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  margin: 0;
+  padding: 1.25rem 1.25rem 1rem 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--o-soft);
+}
+
+.lobby-room-panel .outcome-chart[data-dense] {
+  --gap: 0.375rem;
+}
+
+.lobby-room-panel .outcome-chart-axis {
+  position: relative;
+  height: var(--tall);
+  color: var(--o-violet);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.lobby-room-panel .outcome-chart-hundred {
+  position: absolute;
+  right: 0.5rem;
+  bottom: calc(var(--anchor) * 90%);
+  translate: 0 50%;
+}
+
+.lobby-room-panel .outcome-chart-faster {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--o-muted);
+  font-weight: 500;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+/* Gdy ktoś jest wiele razy szybszy, linia 100% leży nisko: napis przechodzi na górę. */
+.lobby-room-panel .outcome-chart-axis[data-low] .outcome-chart-faster {
+  top: 0;
+  bottom: auto;
+}
+
+.lobby-room-panel .outcome-chart-faster .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  rotate: 180deg;
+}
+
+.lobby-room-panel .outcome-chart-groups {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--gap) * 2);
+}
+
+.lobby-room-panel .outcome-chart-line {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--tall) - var(--tall) * 0.9 * var(--anchor));
+  right: 0;
+  left: 0;
+  border-top: 1.5px dashed rgb(90 79 224 / 0.38);
+  pointer-events: none;
+}
+
+.lobby-room-panel .outcome-chart-group {
+  display: grid;
+  flex: var(--n) 1 0;
+  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.625rem;
+  min-width: 0;
+  max-width: calc(var(--n) * 6.5rem);
+}
+
+.lobby-room-panel .outcome-chart-bars {
+  display: flex;
+  gap: var(--gap);
+}
+
+.lobby-room-panel .outcome-chart-column {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.lobby-room-panel .outcome-chart-space {
+  position: relative;
+  height: var(--tall);
+}
+
+/* Podstawa słupków: linia pod każdą grupą. */
+.lobby-room-panel .outcome-chart-space::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--gap) / -2);
+  bottom: 0;
+  left: calc(var(--gap) / -2);
+  border-bottom: 1px solid #dcdce1;
+}
+
+/* 90% wysokości na słupki, reszta na liczbę nad najwyższym. */
+.lobby-room-panel .outcome-chart-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: min(100%, 3.5rem);
+  height: calc(var(--h) * 0.9);
+  min-height: 3px;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--tone) 74%, white),
+    color-mix(in oklab, var(--tone) 30%, white)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 80%, white);
+  cursor: default;
+  transition:
+    opacity 240ms ease,
+    scale 300ms var(--o-ease),
+    box-shadow 240ms ease;
+}
+
+.lobby-room-panel .outcome-chart-bar[data-link] {
+  cursor: pointer;
+}
+
+.lobby-room-panel [data-kind='reference'] .outcome-chart-bar {
+  background: var(--o-ref-stripes);
+  box-shadow: inset 0 0 0 1px var(--o-ref);
+}
+
+.lobby-room-panel [data-over] .outcome-chart-bar {
+  mask-image: linear-gradient(to top, #000 80%, transparent);
+}
+
+.lobby-room-panel .outcome-chart-bar:focus-visible {
+  outline: 2px solid var(--o-violet);
+  outline-offset: 2px;
+}
+
+/* Reaguje cała kolumna, więc niski słupek też łatwo trafić. */
+.lobby-room-panel .outcome-chart-bar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(100% + var(--gap));
+  height: var(--tall);
+  translate: -50% 0;
+}
+
+.lobby-room-panel .outcome-chart-value {
+  position: absolute;
+  bottom: calc(var(--h) * 0.9 + 0.1875rem);
+  left: 50%;
+  z-index: 2;
+  padding-inline: 0.25rem;
+  /* Tło wykresu, żeby linia 100% nie przecinała liczby. */
+  background: var(--o-soft);
+  color: var(--o-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  translate: -50% 0;
+  transition: opacity 240ms ease;
+}
+
+.lobby-room-panel [data-kind='reference'] .outcome-chart-value {
+  color: var(--o-muted);
+}
+
+.lobby-room-panel .outcome-chart-name {
+  overflow: hidden;
+  margin-inline: calc(var(--gap) / -2 + 0.125rem);
+  color: var(--o-text);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 240ms ease;
+}
+
+.lobby-room-panel [data-kind='reference'] .outcome-chart-name {
+  color: var(--o-muted);
+}
+
+.lobby-room-panel [data-mine] .outcome-chart-name {
+  color: var(--o-pink-ink);
+  font-weight: 700;
+}
+
+/* Kto dzieli miejsce, stoi nad jedną białą pigułką z jego nazwą. */
+.lobby-room-panel .outcome-chart-place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: 0.3125rem;
+  width: 100%;
+  min-width: max-content;
+  padding: 0.3125rem 0.5rem;
+  border-radius: 100vmax;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #ececef;
+  color: var(--o-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.lobby-room-panel .outcome-chart-place .icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 2;
+}
+
+.lobby-room-panel .outcome-chart-group[data-kind] .outcome-chart-place {
+  color: var(--o-muted);
+  font-weight: 500;
+}
+
+.lobby-room-panel [data-dense] .outcome-chart-place {
+  gap: 0.125rem;
+  padding-inline: 0.25rem;
+}
+
+.lobby-room-panel [data-dense] :is(.outcome-chart-value, .outcome-chart-name) {
+  font-size: 0.75rem;
+}
+
+.lobby-room-panel [data-dense] .outcome-chart-value {
+  padding-inline: 0;
+}
+
+/* Inicjały są krótsze niż odstęp między słupkami: wystają poza wąski słupek, nic ich nie ucina. */
+.lobby-room-panel [data-dense] .outcome-chart-name {
+  display: flex;
+  overflow: visible;
+  justify-content: center;
+}
+
+/*
+ * Od 10 słupków podpisy są krótsze: „Ucz. 3” zamiast „Uczestnik 3”, „1.” zamiast „1. miejsce”.
+ * Pełne stoją w tabeli niżej.
+ */
+.lobby-room-panel [data-many] .outcome-chart-word {
+  display: none;
+}
+
+.lobby-room-panel [data-many]:not([data-dense]) .outcome-chart-name {
+  font-size: 0.75rem;
+}
+
+.lobby-room-panel [data-many] .outcome-chart-name[data-short] {
+  font-size: 0;
+}
+
+.lobby-room-panel [data-many] .outcome-chart-name[data-short]::before {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  content: attr(data-short);
+}
+
+.lobby-room-panel [data-medal='gold'] .icon {
+  color: #f5b70a;
+}
+
+.lobby-room-panel [data-medal='silver'] .icon {
+  color: #a1a8b3;
+}
+
+.lobby-room-panel [data-medal='bronze'] .icon {
+  color: #d0874f;
+}
+
+/* Najechanie: słupek lekko się poszerza i świeci swoim kolorem, reszta łagodnie przygasa. */
+.lobby-room-panel .outcome-chart-column[data-active] {
+  z-index: 3;
+}
+
+.lobby-room-panel .outcome-chart-column[data-active] .outcome-chart-bar {
+  scale: 1.08 1;
+  box-shadow:
+    0 12px 24px -12px var(--tone),
+    inset 0 0 0 1px color-mix(in oklab, var(--tone) 80%, white);
+}
+
+.lobby-room-panel
+  .outcome-chart-column[data-active][data-kind='reference']
+  .outcome-chart-bar {
+  box-shadow:
+    0 12px 24px -12px var(--tone),
+    inset 0 0 0 1px var(--o-ref);
+}
+
+.lobby-room-panel
+  .outcome-chart-groups[data-active]
+  .outcome-chart-column:not([data-active])
+  :is(.outcome-chart-bar, .outcome-chart-value, .outcome-chart-name) {
+  opacity: 0.4;
+}
+
+.lobby-room-panel .outcome-tip {
+  position: absolute;
+  bottom: calc(var(--h) * 0.9 + 1.75rem);
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: 21rem;
+  padding: 0.625rem 0.8125rem;
+  border: 1px solid var(--o-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 14px 34px -10px rgb(24 24 27 / 0.28);
+  color: var(--o-text);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+/* Przy brzegach wykresu dymek trzyma się jego krawędzi. */
+.lobby-room-panel
+  .outcome-chart-line
+  + .outcome-chart-group
+  .outcome-chart-column:first-child
+  .outcome-tip {
+  left: -0.5rem;
+  translate: none;
+}
+
+.lobby-room-panel
+  .outcome-chart-group:last-child
+  .outcome-chart-column:last-child
+  .outcome-tip {
+  right: -0.5rem;
+  left: auto;
+  translate: none;
+}
+
+.lobby-room-panel .outcome-tip strong {
+  color: var(--o-ink);
+  font-size: 0.875rem;
+}
+
+.lobby-room-panel .outcome-tip-main {
+  color: var(--o-ink);
+  font-weight: 600;
+}
+
+.lobby-room-panel .outcome-tip small {
+  color: var(--o-muted);
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-room-panel .outcome-tip {
+    animation: outcome-tip 240ms var(--o-ease);
+  }
+
+  .lobby-room-panel .outcome-chart-bar {
+    transform-origin: bottom;
+    animation: outcome-rise 700ms var(--o-ease) backwards;
+    animation-delay: calc(80ms + var(--i) * 30ms);
+  }
+
+  .lobby-room-panel .outcome-chart-value {
+    animation: outcome-appear 300ms ease backwards;
+    animation-delay: calc(480ms + var(--i) * 30ms);
+  }
+}
+
+/* Po powrocie z rozwiązania wyniki stoją tak, jak się je zostawiło. */
+.lobby-room-panel
+  .outcome-board[data-returned]
+  :is(.outcome-chart-bar, .outcome-chart-value) {
+  animation: none;
+}
+
+@keyframes outcome-tip {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+@keyframes outcome-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes outcome-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-room-panel .outcome-chart-column[data-active] .outcome-chart-bar {
+    scale: none;
+  }
+}
+
+/*
+ * Obie listy to te same wiersze na tej samej siatce: miejsce (albo znak, co się stało), kółko
+ * osoby w kolorze jej słupka, nazwisko, słowa (albo testy), liczba (albo wynik), strzałka. Każde
+ * miejsce to jedna miękka karta: kto je dzieli, stoi na niej razem.
+ */
+.lobby-room-panel .outcome-rows {
+  display: grid;
+  min-width: 0;
+}
+
+.lobby-room-panel .outcome-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem 2rem minmax(0, 1fr) 13rem 11rem 1rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.4375rem 1rem;
+  background: var(--o-soft);
+  font-size: 0.875rem;
+  transition: background-color 140ms ease;
+}
+
+.lobby-room-panel .outcome-row > * {
+  grid-row: 1;
+}
+
+.lobby-room-panel .outcome-row[data-first] {
+  border-start-start-radius: 1rem;
+  border-start-end-radius: 1rem;
+}
+
+.lobby-room-panel .outcome-row + .outcome-row[data-first] {
+  margin-top: 0.5rem;
+}
+
+.lobby-room-panel .outcome-row[data-last] {
+  border-end-start-radius: 1rem;
+  border-end-end-radius: 1rem;
+}
+
+/* Na wspólnej karcie osoby dzieli cienka linia od nazwiska. */
+.lobby-room-panel .outcome-row:not([data-first])::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  left: 6.25rem;
+  height: 1px;
+  background: var(--o-line);
+}
+
+.lobby-room-panel .outcome-place {
+  --tone: #fff;
+
+  grid-column: 1;
+}
+
+.lobby-room-panel .outcome-place:not([data-medal], [data-mark]) {
+  box-shadow: inset 0 0 0 1px #e4e4e7;
+}
+
+.lobby-room-panel .outcome-place[data-medal='gold'] {
+  --tone: #fde68a;
+
+  color: #713f12;
+}
+
+.lobby-room-panel .outcome-place[data-medal='silver'] {
+  --tone: #dde1e8;
+
+  color: #3f4754;
+}
+
+.lobby-room-panel .outcome-place[data-medal='bronze'] {
+  --tone: #eed0bb;
+
+  color: #6b3517;
+}
+
+.lobby-room-panel .outcome-place[data-mark] {
+  --tone: #e4e4e7;
+
+  color: var(--o-muted);
+}
+
+.lobby-room-panel .outcome-place[data-mark='passed'] {
+  --tone: #bbf7d0;
+
+  color: #166534;
+}
+
+.lobby-room-panel .outcome-place[data-mark='failed'] {
+  --tone: var(--o-fail-soft);
+
+  color: var(--o-fail-ink);
+}
+
+.lobby-room-panel .outcome-place[data-mark='pending'] {
+  --tone: #ddd6fe;
+
+  color: #4c1d95;
+}
+
+.lobby-room-panel .outcome-place .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.lobby-room-panel .outcome-avatar {
+  display: grid;
+  grid-column: 2;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--tone, #a1a1aa) 55%, white);
+  color: #27272a;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lobby-room-panel [data-kind='outside'] > .outcome-avatar {
+  background: #e4e4e7;
+}
+
+.lobby-room-panel [data-kind='reference'] > .outcome-avatar {
+  background: var(--o-ref-stripes-small);
+  box-shadow: inset 0 0 0 1px var(--o-ref);
+}
+
+.lobby-room-panel .outcome .outcome-who {
+  display: grid;
+  grid-column: 3;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lobby-room-panel .outcome-who > * {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.lobby-room-panel .outcome-who strong {
+  color: #09090b;
+  font-size: 0.9375rem;
+  font-weight: 590;
+}
+
+.lobby-room-panel .outcome-row small {
+  color: var(--o-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-room-panel .outcome-row[data-link] .outcome-who::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.lobby-room-panel .outcome .outcome-who:focus-visible {
+  outline: none;
+}
+
+.lobby-room-panel .outcome-words {
+  grid-column: 4;
+  color: var(--o-muted);
+}
+
+/* Procenty i czasy kończą się na jednej linii, cyfra pod cyfrą. */
+.lobby-room-panel .outcome-pace {
+  display: grid;
+  grid-column: 5;
+  justify-items: end;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-room-panel .outcome-pace strong {
+  color: #09090b;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.lobby-room-panel .outcome-tested {
+  display: grid;
+  grid-column: 4;
+  gap: 0.3125rem;
+}
+
+.lobby-room-panel .outcome-verdict {
+  grid-column: 5;
+  color: var(--o-text);
+  font-weight: 500;
+  text-align: right;
+}
+
+.lobby-room-panel .outcome-bar {
+  display: none;
+  width: var(--w);
+  height: 0.5rem;
+  border-radius: 100vmax;
+  background: color-mix(in oklab, var(--tone) 62%, white);
+}
+
+.lobby-room-panel [data-kind='reference'] > .outcome-bar {
+  background: var(--o-ref-stripes-small);
+}
+
+/* Jedno pole na test; maska wycina odstępy, więc liczba testów może być dowolna. */
+.lobby-room-panel .outcome-tests {
+  --cell: calc((100% + 2px) / var(--total));
+
+  height: 0.5rem;
+  border-radius: 100vmax;
+  background: linear-gradient(var(--o-green) 0 0) 0 0 /
+    calc(var(--cell) * var(--passed)) 100% no-repeat var(--o-fail-soft);
+  mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 /
+    var(--cell) 100%;
+}
+
+.lobby-room-panel .outcome-tests[data-many] {
+  mask: none;
+}
+
+.lobby-room-panel .outcome-go {
+  grid-column: 6;
+  width: 1rem;
+  height: 1rem;
+  color: var(--o-violet);
+  transition: transform 140ms ease;
+}
+
+.lobby-room-panel .outcome-row[data-link]:hover,
+.lobby-room-panel .outcome-row[data-opening] {
+  background: var(--soft-hover);
+}
+
+.lobby-room-panel .outcome-row[data-link]:hover .outcome-go {
+  transform: translateX(2px);
+}
+
+.lobby-room-panel .outcome-row[data-mine] {
+  background: #fdf2f8;
+}
+
+.lobby-room-panel .outcome-row:has(.outcome-who:focus-visible) {
+  outline: 2px solid var(--o-violet);
+  outline-offset: -2px;
+}
+
+/* Po powrocie z kodu jego wiersz, już na swoim miejscu, na chwilę się zapala; nie na stałe. */
+.lobby-room-panel .outcome-row[data-recent] {
+  animation: outcome-recent 2.8s ease-out;
+}
+
+@keyframes outcome-recent {
+  22%,
+  42% {
+    background: #e3e0fb;
+  }
+}
+
+/* Kliknięty wiersz czeka na swoje rozwiązanie: strzałka spokojnie pokazuje, że się otwiera. */
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-room-panel .outcome-row[data-opening] .outcome-go {
+    animation: outcome-opening 700ms ease-in-out 250ms infinite alternate;
+  }
+}
+
+@keyframes outcome-opening {
+  from {
+    transform: translateX(2px);
+  }
+
+  to {
+    transform: translateX(-4px);
+  }
+}
+
+/* „Jak to mierzymy?”: zwinięte, bo do czytania rankingu nie jest potrzebne. */
+.lobby-room-panel .outcome-explain {
+  border-radius: 1rem;
+  background: var(--o-soft);
+}
+
+.lobby-room-panel .outcome-explain > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--o-text);
+  font-size: 0.875rem;
+  font-weight: 560;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.lobby-room-panel .outcome-explain > button:hover {
+  background: var(--soft-hover);
+  color: var(--o-ink);
+}
+
+.lobby-room-panel .outcome-explain > button:focus-visible {
+  outline: 2px solid var(--o-violet);
+  outline-offset: 2px;
+}
+
+.lobby-room-panel .outcome-explain > button .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--o-muted);
+  transition: rotate 360ms cubic-bezier(0.3, 0, 0.15, 1);
+}
+
+.lobby-room-panel .outcome-explain > button[aria-expanded='true'] .icon {
+  rotate: 180deg;
+}
+
+.lobby-room-panel .outcome-explain dl {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.125rem 1rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.lobby-room-panel .outcome-explain dl > div {
+  display: grid;
+  grid-template-columns: 9.875rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.lobby-room-panel .outcome-explain dt {
+  color: var(--o-ink);
+  font-weight: 600;
+}
+
+.lobby-room-panel .outcome-explain dd {
+  max-width: 40rem;
+  color: var(--o-text);
+}
+
+/* Kto chce wiedzieć dokładnie: do opisu metody na stronie „Jak mierzymy szybkość”. */
+.lobby-room-panel .outcome .outcome-method-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 1rem 1rem;
+  border-radius: 0.25rem;
+  color: var(--o-violet);
+  font-size: 0.875rem;
+  font-weight: 560;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 200ms ease;
+}
+
+.lobby-room-panel .outcome .outcome-method-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.lobby-room-panel .outcome .outcome-method-link:focus-visible {
+  outline: 2px solid var(--o-violet);
+  outline-offset: 2px;
+}
+
+.lobby-room-panel .outcome-method-link .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  transition: transform 260ms var(--o-ease);
+}
+
+.lobby-room-panel .outcome-method-link:hover .icon {
+  transform: translateX(0.1875rem);
+}
+
+.lobby-room-panel .outcome .outcome-footnote {
+  max-width: 48rem;
+}
+
+@container outcome (max-width: 52rem) {
+  .lobby-room-panel
+    [data-dense]
+    :is(.outcome-chart-value, .outcome-chart-name, .outcome-chart-place) {
+    font-size: 0.6875rem;
+  }
+
+  .lobby-room-panel .outcome-chart:not([data-dense]) .outcome-chart-name {
+    font-size: 0.75rem;
+  }
+
+  /* W węższym oknie krótsze podpisy już przy kilku słupkach. */
+  .lobby-room-panel .outcome-chart-word {
+    display: none;
+  }
+
+  .lobby-room-panel
+    .outcome-chart:not([data-dense])
+    .outcome-chart-name[data-short] {
+    font-size: 0;
+  }
+
+  .lobby-room-panel .outcome-chart-name[data-short]::before {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    content: attr(data-short);
+  }
+
+  .lobby-room-panel .outcome-row {
+    grid-template-columns: 1.75rem 2rem minmax(0, 1fr) 9.5rem 10.5rem 1rem;
+  }
+
+  .lobby-room-panel .outcome-explain dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/*
+ * Wąsko: nazwisko i liczba w pierwszej linii, a pod nimi słowa (albo testy i wynik). Od 10 słupków
+ * wykres się tu nie mieści, a na telefonie żaden: każdy wiersz ma wtedy swój pasek na wspólnej skali.
+ */
+@container outcome (max-width: 44rem) {
+  .lobby-room-panel .outcome-row {
+    grid-template-columns: 1.75rem 2rem minmax(0, 1fr) auto 1rem;
+    row-gap: 0.375rem;
+    padding-block: 0.75rem;
+  }
+
+  .lobby-room-panel .outcome-pace {
+    grid-column: 4;
+  }
+
+  .lobby-room-panel .outcome-go {
+    grid-column: 5;
+  }
+
+  .lobby-room-panel .outcome-bar {
+    grid-row: 2;
+    grid-column: 3 / -1;
+  }
+
+  .lobby-room-panel .outcome-words {
+    grid-row: 2;
+    grid-column: 3 / -1;
+    font-size: 0.8125rem;
+  }
+
+  .lobby-room-panel .outcome-tested {
+    display: contents;
+  }
+
+  .lobby-room-panel .outcome-tests {
+    grid-row: 2;
+    grid-column: 3 / -1;
+  }
+
+  .lobby-room-panel .outcome-tested small {
+    grid-row: 3;
+    grid-column: 4 / -1;
+    justify-self: end;
+  }
+
+  .lobby-room-panel .outcome-verdict {
+    grid-row: 3;
+    grid-column: 3;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .lobby-room-panel .outcome-who + .outcome-verdict {
+    grid-row: 2;
+  }
+
+  .lobby-room-panel .outcome-chart[data-many] {
+    display: none;
+  }
+
+  .lobby-room-panel .outcome-chart[data-many] + .outcome-rows .outcome-bar {
+    display: block;
+  }
+
+  .lobby-room-panel .outcome-chart[data-many] + .outcome-rows .outcome-words {
+    grid-row: 3;
+  }
+}
+
+@container outcome (max-width: 34rem) {
+  .lobby-room-panel .outcome-chart {
+    display: none;
+  }
+
+  .lobby-room-panel .outcome-row {
+    grid-template-columns: 1.75rem 2rem minmax(0, 1fr) auto;
+    column-gap: 0.625rem;
+    padding-inline: 0.75rem;
+  }
+
+  .lobby-room-panel .outcome-row:not([data-first])::before {
+    right: 0.75rem;
+    left: 5.75rem;
+  }
+
+  .lobby-room-panel :is(.outcome-go, .outcome-tested small > span) {
+    display: none;
+  }
+
+  .lobby-room-panel .outcome-bar {
+    display: block;
+  }
+
+  .lobby-room-panel .outcome-words {
+    grid-row: 3;
+  }
+}
+
+/* Tryb wysokiego kontrastu: tła słupków znikają, więc słupki mają obrys (wzorce przerywany). */
+@media (forced-colors: active) {
+  .lobby-room-panel :is(.outcome-chart-bar, .outcome-bar) {
+    border: 1px solid CanvasText;
+  }
+
+  .lobby-room-panel .outcome-chart-bar {
+    border-bottom: 0;
+  }
+
+  .lobby-room-panel
+    [data-kind='reference']
+    :is(.outcome-chart-bar, .outcome-bar) {
+    border-style: dashed;
+  }
+}
+
+/* Bardzo mało miejsca (powiększone pismo na telefonie): testy pod słowem o wyniku, pierścień nad napisem. */
+@media (max-width: 19rem) {
+  .lobby-room-panel .outcome-tested small {
+    grid-row: 4;
+    grid-column: 3 / -1;
+    justify-self: start;
+  }
+
+  .lobby-room-panel .outcome .outcome-status {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lobby-room-panel .outcome-status > .lobby-clock-ring {
+    grid-row: auto;
+    justify-self: start;
+  }
+}
