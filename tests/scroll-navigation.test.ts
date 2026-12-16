@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { scrollToSection } from '../src/app/scrollToSection';
+import { glideEase, scrollToSection } from '../src/app/scrollToSection';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -40,12 +40,14 @@ describe('section scroll animation', () => {
     scrollToSection(section, true);
     advance(0);
     expect(scroll).toHaveBeenLastCalledWith({ top: 0, behavior: 'instant' });
+    // The longer the way, the longer it takes.
+    const takes = 460 + target / 5;
     advance(250);
     expect(scroll).toHaveBeenLastCalledWith({
-      top: target / 2,
+      top: target * glideEase(250 / takes),
       behavior: 'instant',
     });
-    advance(500);
+    advance(takes);
     expect(scroll).toHaveBeenLastCalledWith({
       top: target,
       behavior: 'instant',
@@ -68,7 +70,7 @@ describe('section scroll animation', () => {
     );
     scrollToSection(section, true);
     advance(0);
-    advance(500);
+    advance(900);
     expect(scroll).toHaveBeenLastCalledWith({ top: 1000, behavior: 'instant' });
   });
 });
