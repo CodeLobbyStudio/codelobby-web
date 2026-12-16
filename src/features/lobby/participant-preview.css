@@ -1,0 +1,201 @@
+/*
+ * „Podgląd uczestnika”: strona edytora (TaskWorkspace) jako okno w kreatorze. Wygląd bierze się
+ * z workspace.css, tu jest tylko to, czym okno różni się od całej strony: rogi, wysokość
+ * i kolory strony, które biały panel kreatora zmienił dla siebie. Ogólne reguły lobby
+ * i kreatora (.lobby-page h2, .lobby-create .codelobby-button…) omijają to, co jest
+ * w [data-preview].
+ */
+.participant-preview {
+  container: participant-preview / inline-size;
+  position: relative;
+  min-width: 0;
+}
+
+.workspace-ide[data-preview] {
+  --ink: #e9ebee;
+  --secondary-ink: #c6cbd4;
+  --muted: #8a8f98;
+  --accent: #aca8f6;
+  --accent-soft: #25243b;
+  --border: #23252a;
+  --border-strong: #34343a;
+  --hairline: #ffffff14;
+  --hover-surface: #ffffff0d;
+  --surface: #0f1011;
+  --editor-surface: #141516;
+  --raised: #191a1b;
+  --workspace-edge: 0.75rem;
+  overflow: clip;
+  min-height: 0;
+  border-radius: 1.75rem;
+  color: var(--ink);
+  color-scheme: dark;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Obok siebie, jak na całej stronie: okno mieści się na ekranie, a treść i kod przewijają się w nim. */
+@media (min-width: 58.001rem) and (min-height: 34rem) {
+  .workspace-ide[data-preview] {
+    height: clamp(30rem, 100dvh - 11rem, 46rem);
+  }
+
+  /*
+   * Na małym laptopie okno kreatora jest węższe od okna przeglądarki. Treść zostaje tak szeroka
+   * jak u uczestnika (te same wiersze), miejsca na kod przybywa z drzewa projektu.
+   */
+  @container participant-preview (max-width: 60rem) {
+    .workspace-ide[data-preview] .workspace-editing {
+      --workspace-tree-width: 11rem;
+    }
+  }
+}
+
+/*
+ * Telefon: okno bliżej krawędzi panelu i kart, żeby wiersze i sygnatura łamały się tak jak
+ * u uczestnika, a zegar nie wchodził pod „Oddaj rozwiązanie”.
+ */
+@media (max-width: 40rem) {
+  .participant-preview {
+    margin-inline: -0.75rem;
+  }
+
+  .workspace-ide[data-preview] {
+    --workspace-edge: 0.5rem;
+  }
+}
+
+/*
+ * Nazwy przejść między stronami należą do prawdziwej strony edytora: tu ta sama nazwa padłaby
+ * drugi raz (nagłówek strony) i przeglądarka odwołałaby całe przejście.
+ */
+.workspace-ide[data-preview]
+  :is(
+    .workspace-toolbar,
+    .workspace-submit,
+    .header-label,
+    .workspace-brief,
+    .workspace-main
+  ) {
+  view-transition-name: none !important;
+}
+
+/* Zadanie jeszcze bez tytułu: słowa w jego miejscu to nie tytuł. */
+.participant-preview[data-untitled] .workspace-brief-title {
+  color: #71717a;
+}
+
+.participant-preview-waiting {
+  display: grid;
+  place-items: center;
+  min-height: 30rem;
+  padding: 1rem;
+  border-radius: 1.75rem;
+  background: var(--page);
+  color: #8a8f98;
+  font-size: 0.875rem;
+}
+
+/*
+ * Pisanie w kodzie podglądu albo „Run”, „Oddaj rozwiązanie”, „Wyjdź do lobby”: u dołu okna wjeżdża
+ * jasna notka, że to podgląd. Trzyma się dołu ekranu, gdy okno jest od niego wyższe (telefon).
+ * Wjeżdża miękko, znika szybciej; sama po 4 s (nie, gdy kursor jest na niej), po × albo Esc.
+ */
+.participant-preview-foot {
+  position: sticky;
+  bottom: 1.25rem;
+  z-index: 3;
+  height: 0;
+}
+
+.participant-preview-note {
+  position: absolute;
+  inset-block-end: 1.5rem;
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 2.5rem);
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #18181b14,
+    0 12px 28px -10px #000000a6;
+  color: #3f3f46;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 0.75rem) scale(0.97);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 180ms ease-in,
+    transform 200ms ease-in,
+    visibility 0s linear 200ms;
+}
+
+.participant-preview-note[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+  transition:
+    opacity 240ms ease-out,
+    transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s;
+}
+
+.participant-preview-note .wizard-undo {
+  white-space: nowrap;
+}
+
+.participant-preview-note-close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: #71717a;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.participant-preview-note-close:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.participant-preview-note-close:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 1px;
+}
+
+.participant-preview-note-close .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+@media (max-width: 40rem) {
+  .participant-preview-note {
+    flex-wrap: wrap;
+  }
+
+  .participant-preview-note > span {
+    flex: 1 1 0;
+    min-width: 12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .participant-preview-note,
+  .participant-preview-note[data-shown='true'] {
+    transform: translate(-50%, 0);
+  }
+}
