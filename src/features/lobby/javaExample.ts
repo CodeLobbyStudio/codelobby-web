@@ -1,9 +1,31 @@
-import type { JavaTaskInput } from './lobbyApi';
+import type { TaskDescriptionSections } from '../workspace/formatTaskDescription';
+import type { JavaMethod, JavaTaskInput } from './lobbyApi';
 
-export const javaExample: JavaTaskInput = {
-  title: 'Count lowercase vowels',
+const method: JavaMethod = {
+  className: 'Solution',
+  methodName: 'countVowels',
+  parameterTypes: ['String'],
+  returnType: 'int',
+};
+
+function suite(className: string, id: string, result: number, input: string) {
+  return `import codelobby.testing.Cases;
+
+public class ${className} {
+    public static void main(String[] args) throws Exception {
+        try (var tests = new Cases()) {
+            tests.equal("${id}", ${result}, "${input}");
+        }
+    }
+}
+`;
+}
+
+export const javaExample = {
+  title: 'Policz małe samogłoski',
+  // Written the way the wizard advises: the goal first, then the rules in points.
   description:
-    'Implement Solution.countVowels(String text). Count the lowercase vowels a, e, i, o and u.',
+    'Uzupełnij metodę `countVowels`: ma zwrócić, ile małych samogłosek jest w napisie `text`.\n\n- Samogłoski to `a`, `e`, `i`, `o` i `u`.\n- Wielkich liter nie licz.',
   difficulty: 'EASY',
   languages: [
     {
@@ -32,21 +54,45 @@ export const javaExample: JavaTaskInput = {
         {
           path: 'tests/PublicTests.java',
           type: 'VISIBLE_TEST',
-          content: `import java.nio.file.Files;
-import java.nio.file.Path;
-public class PublicTests {
-    public static void main(String[] args) throws Exception {
-        int actual = Solution.countVowels("codelobby");
-        String status = actual == 3 ? "ACCEPTED" : "WRONG_ANSWER";
-        String record = "{\\"testId\\":\\"public-1\\",\\"status\\":\\"" + status
-            + "\\",\\"input\\":{\\"text\\":\\"codelobby\\"},\\"expectedOutput\\":3,\\"actualOutput\\":" + actual + "}\\n";
-        Files.writeString(Path.of(System.getenv("CODELOBBY_REPORT_PATH")), record);
-    }
-}
-`,
+          content: suite('PublicTests', 'public-1', 3, 'codelobby'),
+        },
+        {
+          path: 'tests/HiddenTests.java',
+          type: 'HIDDEN_TEST',
+          content: suite('HiddenTests', 'hidden-1', 5, 'aeiou'),
         },
       ],
-      javaPublicTests: { mainClass: 'PublicTests', testIds: ['public-1'] },
+      javaPublicTests: {
+        mainClass: 'PublicTests',
+        testIds: ['public-1'],
+        method,
+      },
+      javaHiddenTests: {
+        mainClass: 'HiddenTests',
+        testIds: ['hidden-1'],
+        method,
+      },
+    },
+  ],
+} satisfies JavaTaskInput;
+
+/** The rest of the example's text: what the parameter and the result mean, and one example. */
+export const javaExampleSections: TaskDescriptionSections = {
+  parameters: [
+    {
+      id: 1,
+      name: 'text',
+      type: 'String',
+      description: 'Dowolny napis, może być pusty.',
+    },
+  ],
+  output: 'Liczba małych samogłosek, dla pustego napisu 0.',
+  examples: [
+    {
+      id: 1,
+      input: '"codelobby"',
+      output: '3',
+      explanation: 'Samogłoski w tym napisie to o, e, o.',
     },
   ],
 };
