@@ -1,0 +1,367 @@
+/*
+ * The look of the editor's popups. A stylesheet of its own, imported by JavaEditor after Monaco's
+ * own: these rules weigh as much as Monaco's (one class each) and win only by standing behind
+ * them, so they must come to the page with the editor's code and never before it. In a sheet that
+ * another page loads first (the wizard's form), Monaco's rules would come last and win: square
+ * popups with bold matches, and the popup layer no longer lying at the page's corner.
+ */
+/* What the Tab key does, in the code's corner (JavaEditor: explainTabKey); as .ide-tooltip. */
+.java-editor-key-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  z-index: 10;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #323438;
+  box-shadow: 0 2px 12px #00000040;
+  color: #f0f1f2;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+/*
+ * The completion popup as in IntelliJ IDEA's New UI (Dark): JetBrains Mono rows of 24px,
+ * a rounded selection inset by 3px, matched letters in blue, keywords and the qualifier's
+ * own members in bold, gray parameters and types, outlined letter icons and a tip footer.
+ * The editor puts its popups in .java-editor-widgets, a layer at the end of the page.
+ */
+.java-editor-widgets {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: none;
+}
+.java-editor-widgets .suggest-widget {
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 40%);
+  overflow: hidden;
+}
+.java-editor-widgets .suggest-widget .monaco-list .monaco-list-row {
+  padding: 0 3px;
+  border-radius: 0;
+  color: #b4b8bf;
+}
+.java-editor-widgets .suggest-widget .monaco-list .monaco-list-row.focused {
+  outline: none;
+}
+.java-editor-widgets .suggest-widget .monaco-list .monaco-list-row > .contents {
+  padding: 0 10px 0 9px;
+  border-radius: 3px;
+}
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row.focused
+  > .contents {
+  background: #393b40;
+}
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row:not(.focused)
+  > .contents
+  > .main
+  .monaco-icon-label,
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row.focused
+  > .contents
+  > .main
+  .monaco-icon-label {
+  color: #b4b8bf;
+}
+.java-editor-widgets .suggest-widget .monaco-highlighted-label .highlight,
+.java-editor-widgets
+  .suggest-widget:not(.frozen)
+  .monaco-highlighted-label
+  .highlight {
+  color: #548af7;
+  font-weight: inherit;
+}
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row
+  > .contents
+  > .main
+  > .left
+  > .signature-label,
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row
+  > .contents
+  > .main
+  > .right
+  > .details-label {
+  color: #6f737a;
+  opacity: 1;
+}
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row
+  > .contents
+  > .main
+  > .right
+  > .details-label {
+  margin-left: 2.5em;
+  font-size: 100%;
+}
+.java-editor-widgets .suggest-widget a,
+.java-editor-widgets .suggest-widget a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+/* Bold: keywords, and members declared in the qualifier's (or current) class. */
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list-row:has(.codicon-symbol-keyword)
+  .label-name,
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list-row:has(.codicon-symbol-method)
+  .label-name,
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list-row:has(.codicon-symbol-field)
+  .label-name,
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list-row:has(.codicon-symbol-constant)
+  .label-name,
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list-row:has(.codicon-symbol-enum-member)
+  .label-name {
+  font-weight: 700;
+}
+
+/* Icons: a 14px circle outlined in the kind's color, its letter in the same color. */
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row
+  .suggest-icon {
+  box-sizing: border-box;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin: auto 5px auto 0;
+  border: 1px solid var(--stroke, transparent);
+  border-radius: 50%;
+  background-color: var(--fill, transparent);
+  color: var(--stroke, currentColor);
+  font-family:
+    'Inter Variable', 'Inter Variable All', Inter, 'Segoe UI', sans-serif;
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 12px;
+}
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row.focused
+  .suggest-icon {
+  color: var(--stroke);
+}
+.java-editor-widgets .suggest-widget .suggest-icon::before {
+  font: inherit;
+  content: '';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(
+    .codicon-symbol-method,
+    .codicon-symbol-function,
+    .codicon-symbol-constructor
+  ) {
+  --fill: #402929;
+  --stroke: #db5c5c;
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(
+    .codicon-symbol-method,
+    .codicon-symbol-function,
+    .codicon-symbol-constructor
+  )::before {
+  content: 'm';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(
+    .codicon-symbol-field,
+    .codicon-symbol-value,
+    .codicon-symbol-constant,
+    .codicon-symbol-operator,
+    .codicon-symbol-enum-member
+  ) {
+  --fill: #3d3223;
+  --stroke: #d6ae58;
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(
+    .codicon-symbol-field,
+    .codicon-symbol-value,
+    .codicon-symbol-constant,
+    .codicon-symbol-operator,
+    .codicon-symbol-enum-member
+  )::before {
+  content: 'f';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(.codicon-symbol-variable, .codicon-symbol-property) {
+  --fill: #2f2936;
+  --stroke: #a571e6;
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon.codicon-symbol-variable::before {
+  content: 'v';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon.codicon-symbol-property::before {
+  content: 'p';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(
+    .codicon-symbol-class,
+    .codicon-symbol-struct,
+    .codicon-symbol-reference
+  ) {
+  --fill: #25324d;
+  --stroke: #548af7;
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(.codicon-symbol-class, .codicon-symbol-struct)::before {
+  content: 'C';
+}
+.java-editor-widgets
+  .suggest-widget
+  .monaco-list
+  .monaco-list-row
+  .suggest-icon.codicon-symbol-struct {
+  border-style: dashed;
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon.codicon-symbol-reference::before {
+  content: 'R';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(.codicon-symbol-interface, .codicon-symbol-event) {
+  --fill: #253627;
+  --stroke: #5fb865;
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon.codicon-symbol-interface::before {
+  content: 'I';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon.codicon-symbol-event::before {
+  content: '@';
+}
+.java-editor-widgets .suggest-widget .suggest-icon.codicon-symbol-enum {
+  --fill: #3d3223;
+  --stroke: #d6ae58;
+}
+.java-editor-widgets .suggest-widget .suggest-icon.codicon-symbol-enum::before {
+  content: 'E';
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon.codicon-symbol-type-parameter {
+  --fill: #1e3533;
+  --stroke: #2aacb8;
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon.codicon-symbol-type-parameter::before {
+  content: 'T';
+}
+/* Live and postfix templates: IntelliJ's stamp; packages: a folder. */
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(
+    .codicon-symbol-snippet,
+    .codicon-symbol-unit,
+    .codicon-symbol-module
+  ) {
+  border: 0;
+  border-radius: 0;
+  background: center / 14px 14px no-repeat border-box
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23CED0D6'%3E%3Cpath d='M6.5 7.5V5.2a1.7 1.7 0 0 1-1-1.6 2.5 2.5 0 0 1 5 0 1.7 1.7 0 0 1-1 1.6v2.3'/%3E%3Cpath d='M1.5 9.5v-1a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z'/%3E%3Cpath d='M3 12.5h10'/%3E%3C/svg%3E");
+}
+.java-editor-widgets .suggest-widget .suggest-icon.codicon-symbol-module {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23CED0D6'%3E%3Cpath d='M1.5 4a1 1 0 0 1 1-1h3.6l1.5 1.5h5.9a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z'/%3E%3C/svg%3E");
+}
+.java-editor-widgets
+  .suggest-widget
+  .suggest-icon:is(.codicon-symbol-keyword, .codicon-symbol-text) {
+  border-color: transparent;
+  background: none;
+}
+
+/* Footer with a tip, as IntelliJ shows under the list. */
+.java-editor-widgets .suggest-widget.with-status-bar .suggest-status-bar {
+  align-items: center;
+  padding: 0 12px;
+  border-top: 0;
+  background: #26282b;
+  color: #6f737a;
+  font-family:
+    'Inter Variable', 'Inter Variable All', Inter, 'Segoe UI', sans-serif;
+  font-size: 12px;
+}
+.java-editor-widgets
+  .suggest-widget.with-status-bar
+  .suggest-status-bar
+  .actions-container,
+.java-editor-widgets
+  .suggest-widget.with-status-bar
+  .suggest-status-bar
+  .monaco-action-bar {
+  display: none;
+}
+.java-editor-widgets
+  .suggest-widget.with-status-bar
+  .suggest-status-bar::before {
+  overflow: hidden;
+  content: 'Ctrl+. wybiera zaznaczoną (lub pierwszą) podpowiedź i wstawia po niej kropkę';
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.java-editor-widgets .parameter-hints-widget {
+  border-radius: 6px;
+  font-size: 13px;
+}
+.java-editor-widgets .parameter-hints-widget .parameter.active {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/*
+ * iPhone przybliża całą stronę, gdy pole pod palcem ma pismo mniejsze niż 16 px. Pole, do którego
+ * pisze się w edytorze, jest niewidoczne, więc jego pismo niczego w kodzie nie zmienia (poza
+ * chwilą składania znaku, gdy je widać).
+ */
+@supports (-webkit-touch-callout: none) {
+  .monaco-editor .inputarea:not(.ime-input) {
+    font-size: 16px !important;
+  }
+}
