@@ -1,0 +1,2702 @@
+/*
+ * Strona główna: jedna scena od góry do dołu. Jasną mgłę (LivingBackground) zamalowuje
+ * ciemność, w ciemności leżą edytor i pomiar, a noc przechodzi w malowany dzień, na którym strona
+ * się kończy (TwoDays). Bez ramek w ramkach: linie i światło zamiast kolejnych kart.
+ */
+.home {
+  position: relative;
+  width: auto;
+  padding-block-end: 0;
+  /*
+   * Jedna siatka na całą stronę: z lewej linia logo, nagłówków i okien, z prawej kolumna tekstu (ta
+   * sama przy haśle, przy sekcjach, pod wynikiem zakładu i w stopce).
+   */
+  --home-side: clamp(18rem, min(36vw, var(--content-width) * 0.367), 27.5rem);
+  --home-between: clamp(2rem, 4.5vw, 4rem);
+  --home-gap: clamp(6rem, 11vw, 10rem);
+  /* Między edytorem a rankingiem, gdzie w połowie leży maźnięcie pędzla: tyle samo oddechu nad nim i pod nim. */
+  --home-stroke-gap: clamp(9.5rem, 15vw, 16rem);
+  --home-line: rgb(255 255 255 / 12%);
+  --home-soft: #a3a5b2;
+  /* Pasek serwisu leży na jasnej części, nie nad nią. */
+  --home-bar: var(--sticky-header-height, 4rem);
+}
+
+/* styles.css gasi kolory nagłówków; tu mają swoje (kafelki kodu na końcu). */
+.home :is(h1, h2, h3) {
+  filter: none;
+}
+
+/*
+ * Osiem kolorów kodu lobby: jedna wstęga od błękitu przez fiolet serwisu do różu, w tej kolejności
+ * co mgła na górze strony. Znak w ciemnym tonie tej samej barwy (kontrast co najmniej 5,9:1).
+ */
+.home [data-tone='0'] {
+  --tone: #a9ddfa;
+  --tone-ink: #0a4a68;
+}
+.home [data-tone='1'] {
+  --tone: #a9cdfd;
+  --tone-ink: #173f86;
+}
+.home [data-tone='2'] {
+  --tone: #b3bcfd;
+  --tone-ink: #262c8f;
+}
+.home [data-tone='3'] {
+  --tone: #c3b5fd;
+  --tone-ink: #3b2399;
+}
+.home [data-tone='4'] {
+  --tone: #d6b4fb;
+  --tone-ink: #541a8c;
+}
+.home [data-tone='5'] {
+  --tone: #e9b6f5;
+  --tone-ink: #701378;
+}
+.home [data-tone='6'] {
+  --tone: #f8b8e0;
+  --tone-ink: #851253;
+}
+.home [data-tone='7'] {
+  --tone: #fbbdcf;
+  --tone-ink: #8a113c;
+}
+
+/* ---- Początek ---- */
+/* Jasna część: od krawędzi do krawędzi okna i aż pod pasek serwisu (styles.css: data-bar). */
+.home-opening {
+  position: relative;
+  isolation: isolate;
+  margin-block-start: calc(-1 * var(--home-bar));
+  /* Pod filmami: miejsce, w którym jasność zamalowuje zmierzch. */
+  padding: calc(var(--home-bar) + clamp(2.75rem, 5vw, 4.75rem)) var(--gutter)
+    clamp(10rem, 20vw, 21rem);
+  overflow: clip;
+  /* To samo co mgła, zanim się narysuje (i zamiast niej, gdzie nie ma WebGL). */
+  background:
+    /* Pod końcem zmierzchu już ciemno: na ułamkach piksela prześwitywała tam jasna kreska. */
+    linear-gradient(var(--page), var(--page)) 0 100% / 100% 3rem no-repeat,
+    radial-gradient(55rem 34rem at 10% 0, #cfe3ff, transparent) no-repeat,
+    radial-gradient(60rem 38rem at 92% 0, #c6c5fb, transparent) no-repeat,
+    radial-gradient(50rem 32rem at 52% 0, #dcd3fb, transparent) no-repeat,
+    #fdfcff;
+  color: #0b0b12;
+}
+
+/* Zmierzch: te same pociągnięcia pędzla, którymi na końcu strony robi się świt. */
+.home-dusk {
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline: -1%;
+  z-index: -1;
+  width: 102%;
+  /* Od 1800 px szerokości już nie rośnie, tylko ciągnie się na boki, jak wszystko, co tu malowane. */
+  height: clamp(16rem, 33vw, 37.125rem);
+  object-fit: cover;
+  object-position: 50% 100%;
+  pointer-events: none;
+}
+
+/* Mgła sięga trochę poniżej pierwszego ekranu i sama gaśnie do tła pod sobą (cloth.ts: shownShader). */
+.home-cloth {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: calc(clamp(37.5rem, 100svh, 56.25rem) + 16rem);
+  opacity: 0;
+}
+
+.home-cloth[data-drawn] {
+  opacity: 1;
+}
+
+.home-cloth > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.home .home-words h1 {
+  margin: 0;
+  color: inherit;
+  /* Na telefonie tyle, żeby każde z dwóch zdań miało całą linię: łamie się tam, gdzie sens. */
+  font-family: var(--display);
+  font-feature-settings: normal;
+  font-size: min(7.7vw, 2.75rem);
+  font-weight: 640;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.home-words h1 > span {
+  display: block;
+}
+
+@media (min-width: 40rem) {
+  .home .home-words h1 {
+    font-size: clamp(2.75rem, 5.3vw, 4.75rem);
+  }
+}
+
+.home-words > p {
+  max-width: 33rem;
+  margin: 1.25rem 0 0;
+  color: #3a3a47;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.home-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-block-start: 1.875rem;
+}
+
+@media (min-width: 56rem) {
+  .home-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--home-side);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'title description'
+      'title actions';
+    align-items: start;
+    gap: 1.25rem var(--home-between);
+    width: min(100%, var(--content-width));
+    margin-inline: auto;
+    text-align: start;
+  }
+
+  .home .home-words h1 {
+    grid-area: title;
+    /* Z kolumną, nie z oknem: hasło ma w niej zawsze to samo miejsce. */
+    font-size: clamp(
+      2.375rem,
+      min(4vw, var(--content-width) * 0.0483),
+      3.625rem
+    );
+    line-height: 1.02;
+  }
+
+  .home-words > p {
+    grid-area: description;
+    margin: 0;
+  }
+
+  .home-words > .home-ways {
+    grid-area: actions;
+    justify-content: flex-start;
+    margin-block-start: 0;
+  }
+}
+
+/*
+ * Hasło, tekst i przyciski gasną, dojeżdżając do paska, na ostatnich 2,5 rem przed nim: pasek dopiero
+ * robi się tam biały i ich litery przebijałyby spod jego napisów. Każdy wiersz gaśnie, gdy sam jest
+ * blisko, a prowadzi go samo przewijanie, więc wracając, tak samo się zapala.
+ * Animacja trwa od samej góry strony (przez pierwsze 20 rem nic nie zmienia): zaczęta dopiero przy
+ * pasku, przy szarpnięciu kółkiem spóźniała się o klatkę i litery zdążyły pod nim mignąć.
+ */
+@supports (animation-timeline: view()) {
+  .home-words :is(h1 > span, p, .home-ways) {
+    animation: home-goes-under linear both;
+    animation-timeline: view(
+      block calc(var(--home-bar) + 2.5rem - var(--header-tucks, 0px)) 0px
+    );
+    animation-range: exit -20rem exit 2.5rem;
+  }
+}
+
+@keyframes home-goes-under {
+  0%,
+  88.9% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.home-way {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8125rem 1.375rem;
+  border-radius: 100vmax;
+  background: #fff;
+  color: #18181b;
+  font-size: 1rem;
+  font-weight: 590;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 0.0625rem 0.125rem rgb(24 24 27 / 12%);
+  transition:
+    background-color 160ms ease,
+    box-shadow 200ms ease,
+    transform 160ms ease;
+}
+
+.home-way:hover {
+  color: #18181b;
+  box-shadow: 0 0.5rem 1.25rem -0.5rem rgb(49 46 129 / 35%);
+}
+
+.home-way-main,
+.home-way-main:hover {
+  background: var(--showcase-violet);
+  color: #fff;
+}
+
+.home-way-main:hover {
+  background: var(--showcase-violet-hover);
+}
+
+.home-way:active {
+  transform: scale(0.98);
+}
+
+.home-way .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  transition: translate 200ms var(--showcase-ease);
+}
+
+.home-way:hover .icon {
+  translate: 0.1875rem 0;
+}
+
+/*
+ * Przyciski na górze. Pod kursorem przycisk lekko się rozrasta i unosi: rosną tylko jego tło i cień
+ * pod spodem, więc napis stoi i zostaje ostry, a gotowe warstwy przesuwa sama karta graficzna.
+ * Odpowiada szybko, uspokaja się wolniej, więc przy przejściu z jednego na drugi jeden gaśnie,
+ * gdy drugi się zapala. Wciśnięcie widać od razu.
+ */
+.home-words .home-way {
+  --rim: transparent;
+  position: relative;
+  isolation: isolate;
+  box-shadow: none;
+  transition:
+    background-color 320ms ease-out,
+    transform 320ms var(--showcase-ease);
+}
+
+.home-words .home-way::before,
+.home-words .home-way::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition:
+    scale 320ms var(--showcase-ease),
+    opacity 320ms ease-out;
+}
+
+/* Cień uniesionego przycisku, zawsze gotowy. */
+.home-words .home-way::before {
+  box-shadow: 0 0.75rem 1.5rem -0.5rem rgb(70 58 190 / 48%);
+  opacity: 0;
+}
+
+.home-words .home-way::after {
+  background: inherit;
+  box-shadow:
+    0 0 0 0.0625rem var(--rim),
+    0 0.125rem 0.375rem -0.125rem rgb(49 46 129 / 22%);
+}
+
+/* Cienki brzeg: biały przycisk nie ginie tam, gdzie mgła jest prawie biała. */
+.home-words .home-way:not(.home-way-main) {
+  --rim: rgb(24 24 27 / 10%);
+}
+
+.home-words .home-way .icon {
+  transition: translate 320ms var(--showcase-ease);
+}
+
+@media (hover: hover) {
+  .home-words .home-way:hover {
+    transition-duration: 150ms;
+  }
+
+  .home-words .home-way:hover::before,
+  .home-words .home-way:hover::after {
+    scale: 1.03 1.09;
+    transition-duration: 200ms;
+  }
+
+  .home-words .home-way:hover::before {
+    opacity: 1;
+  }
+
+  .home-words .home-way:not(.home-way-main):hover {
+    background: #f6f4ff;
+  }
+
+  .home-words .home-way:hover .icon {
+    translate: 0.25rem 0;
+    transition-duration: 200ms;
+  }
+}
+
+/* Wciśnięty siada na tle, bez cienia, i tak czeka na swoją stronę (data-opening). */
+.home-words .home-way:is(:active, [data-opening]) {
+  transform: scale(0.96);
+  transition-duration: 70ms;
+}
+
+.home-words .home-way:is(:active, [data-opening])::before,
+.home-words .home-way:is(:active, [data-opening])::after {
+  scale: 1;
+  transition-duration: 70ms;
+}
+
+.home-words .home-way:is(:active, [data-opening])::before {
+  opacity: 0;
+}
+
+.home :focus-visible {
+  outline: 0.125rem solid var(--showcase-violet);
+  outline-offset: 0.1875rem;
+}
+
+.home section:focus,
+.home-films:focus {
+  outline: none;
+}
+
+/*
+ * Wejście (Night.tsx): świt. Jedna miękka zasłona nocy zsuwa się ze strony w dół, więc światło
+ * najpierw dociera do nagłówka. Zasłona tylko się przesuwa (robi to sama karta graficzna), a jej
+ * brzeg ma prawie całą wysokość ekranu: nie widać krawędzi, która jedzie, tylko że się rozjaśnia.
+ */
+.home-night {
+  position: absolute;
+  inset: -0.125rem -0.125rem 0;
+  z-index: 4;
+  overflow: clip;
+  /* Zgaś zasłonę przed dolną krawędzią malowanego tła. */
+  mask-image: linear-gradient(#000 calc(100% - min(12rem, 18%)), transparent);
+  pointer-events: none;
+}
+
+/* Ciemność stoi w oknie, tylko w obrębie jasnej części; pasek serwisu leży na niej. */
+.home-night-sky {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100vh;
+  overflow: clip;
+}
+
+/* Od czerni strony przez granat i fiolet do różu, jak zmierzch na dole jasnej części. */
+.home-night-sky > i {
+  position: absolute;
+  inset-block-start: -150vh;
+  inset-inline: 0;
+  height: 250vh;
+  background: radial-gradient(
+    130% 60% at 50% 0,
+    rgb(255 190 205 / 0%) 40%,
+    rgb(221 162 204 / 2.8%) 46%,
+    rgb(186 134 202 / 10.4%) 52%,
+    rgb(152 105 201 / 21.6%) 58%,
+    rgb(120 83 181 / 35.2%) 64%,
+    rgb(91 64 152 / 50%) 70%,
+    rgb(62 45 123 / 64.8%) 76%,
+    rgb(39 30 95 / 78.4%) 82%,
+    rgb(28 23 66 / 89.6%) 88%,
+    rgb(18 16 38 / 97.2%) 94%,
+    rgb(8 9 10 / 100%) 100%
+  );
+  animation: home-night-off 1600ms cubic-bezier(0.3, 0.12, 0.35, 1) forwards;
+}
+
+/* Z innej podstrony ten sam świt jest krótszy i zaczyna się od razu od brzegu światła. */
+.home-night[data-quick] i {
+  translate: 0 19%;
+  animation-duration: 1300ms;
+  animation-timing-function: cubic-bezier(0.35, 0.2, 0.35, 1);
+}
+
+/* Ranking leży na początku następnego obrazu (home-scene), więc jego przyciski są na wierzchu. */
+#ranking {
+  position: relative;
+  z-index: 1;
+  margin-block-start: var(--home-stroke-gap);
+}
+
+.home-part :focus-visible {
+  outline-color: #a5a1ff;
+}
+
+/* Dolne części dochodzą tuż po pierwszym obrazie: do tego czasu stopka nie wchodzi na ekran. */
+/*
+ * Zastępuje części strony, które dopiero powstają. Nie wolno się go trzymać przy przewijaniu: gdy na ekranie
+ * był tylko on, przeglądarka po wstawieniu nad nim każdej części przesuwała stronę o jej wysokość i
+ * kto przewijał zaraz po wejściu, lądował prawie na samym dole.
+ */
+.home-coming {
+  height: 200vh;
+  overflow-anchor: none;
+}
+
+/* ---- Części: hasło z lewej, zdanie z prawej, na jednej linii ---- */
+.home-part {
+  width: min(calc(100% - 2 * var(--gutter)), var(--content-width));
+  margin: var(--home-gap) auto 0;
+}
+
+/* Koniec zmierzchu jest już czarny, więc nagłówek stoi na nim, zamiast czekać, aż się skończy. */
+.home-part-editor {
+  position: relative;
+  margin-block-start: calc(-1 * clamp(0.5rem, 2.5vw, 2.625rem));
+}
+
+.home-part[id] {
+  scroll-margin-block-start: 5.5rem;
+}
+
+/*
+ * Maźnięcie pędzla przez całą szerokość, w połowie przerwy między edytorem a pomiarem: nie zajmuje
+ * miejsca, więc niczego nie przesuwa. Faluje i rwie się na końcu, bo prosta linia od brzegu do
+ * brzegu wygląda jak koniec strony. Farba idzie od lewej, a jej brzeg jest miękki.
+ */
+.home-stroke {
+  position: absolute;
+  inset-inline: 0;
+  width: 100%;
+  height: clamp(2.75rem, 4.6vw, 5.175rem);
+  @media (max-width: 40rem) {
+    height: clamp(2.5rem, 11.3vw, 3.5rem);
+  }
+  margin-block-start: calc(var(--home-stroke-gap) * 0.5);
+  translate: 0 -50%;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.home-stroke img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Pędzel odsłania się spod czerni strony, która zjeżdża w prawo miękkim brzegiem. To zwykłe przesunięcie
+ * gotowego obrazka (czerń --page, z lewej przezroczysta). Maska ani gradient nie: przy pierwszym w tej
+ * przeglądarce karta graficzna dopiero układa do nich program i przewijanie staje na ok. 0,18 s.
+ */
+.home-stroke::after {
+  content: '';
+  position: absolute;
+  /* Wyższa i dłuższa niż pędzel: rozciągnięty obrazek jaśnieje przy samych brzegach. */
+  inset: -50% -1% -50% -30%;
+  background: url('./stroke-edge.png') 0 0 / 100% 100% no-repeat;
+  transform: translateX(100%);
+}
+
+.home-stroke[data-waits]::after {
+  transform: none;
+}
+
+.home-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--home-side);
+  /* Od góry: pierwsza linia tekstu stoi na wysokości pierwszej linii nagłówka, choćby był dłuższy. */
+  align-items: start;
+  gap: 1.25rem var(--home-between);
+  margin-block-end: 2.5rem;
+}
+
+.home .home-head h2,
+.home .home-scene > h2 {
+  margin: 0;
+  color: #fff;
+  /* Mniejsze niż główne hasło (home-words h1): ono jest największym napisem na stronie. */
+  font-family: var(--display);
+  font-feature-settings: normal;
+  font-size: clamp(
+    1.75rem,
+    min(3.15vw, var(--content-width) * 0.0367),
+    2.75rem
+  );
+  font-weight: 620;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* „ł” ma kreskę po obu stronach: bez dodatkowego miejsca skleja się z „w” i „n”. */
+.home-l {
+  letter-spacing: 0;
+}
+
+.home .home-head h2 {
+  max-width: 11.5em;
+}
+
+.home-head p {
+  margin: 0;
+  text-wrap: pretty;
+  color: var(--home-soft);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.home-head p + p {
+  margin-block-start: 0.625rem;
+  font-size: 0.9375rem;
+}
+
+/* ---- Kod w kolorach edytora ---- */
+.home-code {
+  display: block;
+  color: #bcbec4;
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', ui-monospace,
+    Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.home-code-line {
+  display: block;
+  min-height: 1.6em;
+  white-space: pre;
+}
+
+.home-code [data-token='keyword'] {
+  color: #cf8e6d;
+}
+.home-code [data-token='number'] {
+  color: #2aacb8;
+}
+.home-code [data-token='string'] {
+  color: #6aab73;
+}
+.home-code :is([data-token='declared'], [data-token='method']) {
+  color: #56a8f5;
+}
+/* W prawdziwym edytorze niebieska jest tylko nazwa tam, gdzie metoda powstaje. */
+.home-try-still .home-code [data-token='method'] {
+  color: inherit;
+}
+.home-code [data-token='comment'] {
+  color: #7a7e85;
+}
+
+/* ---- Edytor do spróbowania ---- */
+.home-try {
+  overflow: clip;
+  border-radius: 1.125rem;
+  background: #1e1f22;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 9%);
+}
+
+.home-try-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.8125rem 1.25rem;
+  border-block-end: 1px solid rgb(255 255 255 / 8%);
+  color: #dfe1e5;
+  font-size: 0.8125rem;
+  font-weight: 510;
+}
+
+.home-try-file .icon {
+  width: 1rem;
+  height: 1rem;
+  color: #a5a1ff;
+}
+
+.home-try-file > span {
+  margin-inline-start: auto;
+  color: #8c8f94;
+  font-weight: 400;
+}
+
+.home-try-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20.5rem;
+  /* Tyle, żeby w panelu obok stało w całości sześć zmiennych, a pod ostatnią linią kodu został oddech. */
+  height: 31rem;
+}
+
+/* Wyjaśnienie błędu kończy się przed panelem obok, zamiast go zasłaniać. */
+.has-home :is(.monaco-resizable-hover, .monaco-hover, .monaco-hover-content) {
+  max-width: clamp(19rem, 100vw - 49.5rem, 30.5rem) !important;
+}
+
+.home-try-code {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.home-try-live {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.home-try-live > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Edytor pisze sam, bez zabierania klawiatury stronie, więc swój kursor by schował. */
+.home-try-live[data-shows] .cursors-layer > .cursor {
+  visibility: inherit !important;
+}
+
+/*
+ * Dopóki pisze, nie miga: pół słowa to zawsze błąd, a linia więcej wysuwałaby na chwilę suwak.
+ * Błędy pokazują się, gdy skończy.
+ */
+.home-try-live[data-shows] .squiggly-error {
+  transition: opacity 200ms ease;
+}
+
+.home-try-live[data-shows][data-writes]
+  :is(.squiggly-error, .decorationsOverviewRuler),
+.home-try-live[data-shows] .scrollbar {
+  opacity: 0 !important;
+}
+
+.home-try-live[data-shows][data-writes] .workspace-editor .java-unresolved {
+  color: inherit !important;
+}
+
+.home-try-live[data-shows] .workspace-editor .java-missing-token {
+  background: none;
+  text-decoration: none;
+}
+
+/* Kursor nadąża za literami, a do dalszego miejsca przejeżdża spokojnie. */
+.home-try-live[data-shows]
+  .cursors-layer.cursor-smooth-caret-animation
+  > .cursor {
+  transition: top 280ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.home-try-live[data-shows][data-glides]
+  .cursors-layer.cursor-smooth-caret-animation
+  > .cursor {
+  transition:
+    left 150ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    top 280ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* Okienko edytora, którego linijka wyjechała nad ekran: znika razem z nią i z nią wraca. */
+.java-editor-widgets[data-away] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* To, co edytor dopisał sam, na chwilę jaśnieje, żeby wzrok tam trafił. */
+.home-try-light {
+  position: absolute;
+  z-index: 1;
+  background: rgb(165 161 255 / 15%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Obraz edytora, zanim będzie prawdziwy: te same miejsca liter i numerów linii co do piksela. */
+.home-try-still {
+  padding: 0.5rem 1rem 0 3.875rem;
+  overflow: hidden;
+  counter-reset: line;
+}
+
+.home-try-live > .home-try-still {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #1e1f22;
+  pointer-events: none;
+}
+
+.home-try-still[data-leaves] {
+  display: none;
+}
+
+.home-try-still .home-code {
+  font-feature-settings:
+    'calt' 0,
+    'liga' 0;
+  line-height: 1.375rem;
+  letter-spacing: 0.2px;
+  text-rendering: auto;
+}
+
+.home-try-still .home-code-line {
+  position: relative;
+  min-height: 1.375rem;
+  counter-increment: line;
+}
+
+.home-try-still .home-code-line::before {
+  content: counter(line);
+  position: absolute;
+  inset-inline-end: calc(100% + 1.875rem);
+  color: #4b5059;
+}
+
+/* Pod kodem jednym zdaniem: na co teraz patrzeć. */
+.home-try-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 0.875rem 0.875rem 1.25rem;
+  border-block-start: 1px solid rgb(255 255 255 / 8%);
+}
+
+.home-try-foot p {
+  flex: 1;
+  margin: 0;
+  color: #b9bbc4;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.home-try-foot strong {
+  display: block;
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 560;
+  line-height: 1.35;
+}
+
+/* Stare słowa gasną w tym samym miejscu, w którym pojawiają się nowe. */
+.home-turn {
+  position: relative;
+  display: block;
+}
+
+.home-turn > * {
+  display: block;
+}
+
+.home-turn > [aria-hidden] {
+  display: none;
+}
+
+/* Która z czterech rzeczy jest teraz pokazywana; kliknięta pokazuje się od razu. */
+.home-try-dots {
+  display: flex;
+}
+
+.home-try-dots button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  /* Razem z kreską: sąsiednie kropki rozsuwają się, zamiast przeskoczyć. */
+  transition: width 260ms cubic-bezier(0.3, 0.1, 0.1, 1);
+}
+
+.home-try-dots button::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 100vmax;
+  background: rgb(255 255 255 / 40%);
+  transition:
+    width 260ms cubic-bezier(0.3, 0.1, 0.1, 1),
+    background-color 260ms ease;
+  content: '';
+}
+
+.home-try-dots button:hover::before {
+  background: #fff;
+}
+
+.home-try-dots button[aria-current] {
+  width: 2.75rem;
+}
+
+.home-try-dots button[aria-current]::before {
+  width: 2rem;
+}
+
+/* Kreska wypełnia się przez cały ten fragment: widać, że pokaz idzie i kiedy pójdzie dalej. */
+.home-try-dots i {
+  position: absolute;
+  inset: calc(50% - 0.25rem) 0.375rem;
+  overflow: hidden;
+  border-radius: 100vmax;
+}
+
+.home-try-dots i::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 100vmax;
+  background: #a5a1ff;
+  content: '';
+}
+
+:is(.home-try-own, .home-try-play) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: rgb(255 255 255 / 9%);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  transition: background-color 180ms ease;
+}
+
+:is(.home-try-own, .home-try-play):hover {
+  background: rgb(255 255 255 / 16%);
+}
+
+.home-try-own {
+  margin-inline-start: 0.75rem;
+  padding-inline: 1rem;
+}
+
+.home-try-play {
+  width: 2.5rem;
+}
+
+.home-try-foot .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Obok kodu: co silnik o nim wie. */
+.home-engine {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border-inline-start: 1px solid rgb(255 255 255 / 8%);
+  background: #191a1c;
+  color: #a3a5b2;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.home-engine-names,
+.home-engine-facts {
+  font-size: 0.875rem;
+}
+
+.home-engine :is(p, dl, dd) {
+  margin: 0;
+}
+
+.home-engine-title {
+  color: #dfe1e5;
+  font-weight: 560;
+}
+
+/* Wiersz widać w całości albo wcale: ten, który się nie mieści, zawija się do kolumny za krawędzią. */
+.home-engine-names {
+  display: flex;
+  flex: 1;
+  flex-flow: column wrap;
+  min-height: 0;
+  margin-block-start: 0.75rem !important;
+  overflow: hidden;
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', ui-monospace,
+    Consolas, monospace;
+}
+
+.home-engine-names > div {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.home-engine-names > [data-earlier] :is(dt, dd) {
+  color: #8c8f94;
+}
+
+.home-engine-names > div,
+.home-engine-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.375rem;
+}
+
+/* Podświetlona nowa zmienna ma po bokach zapas, choć lista ucina to, co się nie mieści. */
+.home-engine .home-engine-names {
+  margin-inline: -0.625rem;
+  padding-inline: 0.625rem;
+}
+
+.home-engine-names > [data-new] {
+  border-radius: 0.125rem;
+}
+
+.home-engine-names > div + div {
+  border-block-start: 1px solid rgb(255 255 255 / 5%);
+}
+
+.home-engine-names[data-empty]::before {
+  content: 'Tu nie ma żadnych zmiennych.';
+  color: #7d808a;
+}
+
+.home-engine-names dt {
+  color: #dfe1e5;
+}
+
+.home-engine-names dd {
+  overflow: hidden;
+  color: #a5a1ff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-engine-facts {
+  padding-block: 0.5rem;
+  border-block: 1px solid rgb(255 255 255 / 8%);
+}
+
+.home-engine-facts > div {
+  padding-block: 0.25rem;
+}
+
+.home-engine-facts dd {
+  color: #dfe1e5;
+}
+
+.home-engine-facts [data-wrong] dd {
+  color: #ff8a80;
+}
+
+/* Całe zdanie stoi od początku, zmienia się tylko liczba, więc nic nad nim się nie przesuwa. */
+.home-engine-time {
+  min-height: 7.375rem;
+  padding-block-start: 1rem;
+}
+
+.home-engine-time strong {
+  display: block;
+  margin-block-end: 0.25rem;
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.home-engine-time small {
+  margin-inline-start: 0.3125rem;
+  color: #9a9da6;
+  font-size: 1rem;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+/* ---- Ranking: dwa kody i osiem rund ---- */
+.home-guess {
+  --left: #a5a1ff;
+  --right: #ff9ecb;
+}
+
+.home-guess [data-side='left'],
+.home-guess [data-won='left'] {
+  --side: var(--left);
+}
+
+.home-guess [data-side='right'],
+.home-guess [data-won='right'] {
+  --side: var(--right);
+}
+
+.home-guess-codes:focus {
+  outline: none;
+}
+
+.home-guess-codes {
+  position: relative;
+  scroll-margin-block-start: 6rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--home-line);
+}
+
+/* Cała połowa jest przyciskiem: stawia się na kod, nie na podpis obok jego nazwy. */
+.home-guess figure {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  margin: 0;
+  /* Na dole tyle, żeby „Będzie remis” nie dotykało ostatniej linii kodu. */
+  padding: 1.75rem 2rem 2.75rem;
+  transition: opacity 300ms ease;
+}
+
+/* Teksty stoją równo z nagłówkiem i linią nad nimi, więc przy zewnętrznych brzegach nie ma odstępu. */
+.home-guess figure:first-child {
+  --fade: to right;
+  padding-inline-start: 0;
+  border-inline-end: 1px solid var(--home-line);
+}
+
+.home-guess figure:nth-child(2) {
+  --fade: to left;
+  padding-inline-end: 0;
+}
+
+/* Podświetlenie wskazanej połowy gaśnie przy tym brzegu, zamiast ucinać się na literach. */
+.home-guess figure::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  transition: background-color 200ms ease;
+  pointer-events: none;
+  mask-image: linear-gradient(var(--fade), transparent, #000 40%);
+}
+
+.home-guess figcaption {
+  display: flex;
+  align-items: center;
+  align-self: baseline;
+  gap: 0.625rem;
+  margin-block-end: 1.125rem;
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+.home-guess figcaption::before {
+  content: '';
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--side);
+}
+
+/* Miejsca jest zawsze na dziewięć linii, więc druga para niczego niżej nie przesuwa. */
+.home-guess pre {
+  grid-area: 2 / 1 / auto / -1;
+  min-height: calc(9 * 1.65 * 0.9375rem);
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  container-type: inline-size;
+}
+
+/* Kod leży pod przyciskiem i nie da się go przewinąć w bok: w wąskiej kolumnie jest mniejszy, a najdłuższa linia (42 znaki) mieści się cała. */
+.home-guess .home-code {
+  font-size: min(0.9375rem, 100cqi / 25.5);
+  line-height: 1.65;
+}
+
+.home-guess-codes button {
+  border: 0;
+  background: none;
+  color: var(--side);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 200ms ease;
+}
+
+/* Bez własnego „position”: jego ::after ma leżeć na całej połowie, a nie na samym napisie. */
+.home-guess figure button {
+  grid-area: 1 / 2;
+  align-self: baseline;
+  padding: 0;
+}
+
+/* Napis jest niski, ale trafić w niego palcem ma być łatwo. */
+.home-head a::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.625rem;
+}
+
+/* Stary napis gaśnie przy tej samej prawej krawędzi, choć nowy jest krótszy. */
+.home-guess figure .home-turn > [aria-hidden] {
+  inset-inline-start: auto;
+}
+
+.home-guess figure button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.home-guess:not([data-picked]) figure:has(button:hover)::before {
+  background: color-mix(in srgb, var(--side) 9%, transparent);
+}
+
+.home-guess figure:has(button:focus-visible) {
+  outline: 0.125rem solid var(--side);
+  outline-offset: -0.125rem;
+}
+
+.home .home-guess figure button:focus-visible {
+  outline: none;
+}
+
+.home-guess figure[data-mine]::before {
+  background: color-mix(in srgb, var(--side) 9%, transparent);
+}
+
+.home-guess button:disabled {
+  cursor: default;
+  opacity: 0;
+}
+
+/*
+ * „Będzie remis” siedzi tam, gdzie spotykają się linie: między jednym a drugim, środkiem dokładnie
+ * na środku dolnej linii (ma 1 px), jakiej wysokości by nie był.
+ */
+.home-guess .home-guess-same {
+  position: absolute;
+  inset-block-end: -0.5px;
+  inset-inline-start: 50%;
+  padding: 0.5625rem 1.25rem;
+  border-radius: 100vmax;
+  background: #1f1f25;
+  color: #f1f1f5;
+  translate: -50% 50%;
+}
+
+.home-guess .home-guess-same:hover:not(:disabled, [aria-pressed='true']) {
+  background: #2d2d36;
+}
+
+.home-guess .home-guess-same[aria-pressed='true'] {
+  background: #f1f1f5;
+  color: #18181b;
+}
+
+.home-guess-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--home-side);
+  gap: 2rem var(--home-between);
+  /* Tyle, ile zajmie wynik: po ostatniej rundzie nic niżej się nie przesuwa. */
+  min-height: 24rem;
+  padding-block-start: 4rem;
+}
+
+.home-rounds-plot {
+  position: relative;
+  display: grid;
+  height: 15rem;
+  padding-block: 0.375rem;
+  border-block-end: 1px solid var(--home-line);
+}
+
+.home-rounds-tick {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: rgb(255 255 255 / 7%);
+}
+
+.home-rounds-tick small {
+  position: absolute;
+  inset-block-start: calc(100% + 0.625rem);
+  color: #8f919c;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity 400ms ease;
+}
+
+.home-rounds[data-played] .home-rounds-tick small {
+  opacity: 1;
+}
+
+.home-rounds-middle {
+  position: absolute;
+  inset-block: 0;
+  width: 0.125rem;
+  margin-inline-start: -0.0625rem;
+  background: color-mix(in srgb, var(--side) 55%, transparent);
+}
+
+.home-rounds-middle small {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  padding-block-end: 0.375rem;
+  color: #8f919c;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.home-round {
+  position: relative;
+  align-self: center;
+  height: 1px;
+  background: rgb(255 255 255 / 6%);
+}
+
+.home-round i {
+  position: absolute;
+  inset-block-start: -0.0625rem;
+  height: 0.1875rem;
+  border-radius: 1rem;
+  background: var(--side);
+  opacity: 0;
+  transform-origin: 0 50%;
+}
+
+.home-round b {
+  position: absolute;
+  inset-block-start: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: -0.4375rem;
+  border: 0.125rem solid var(--side);
+  border-radius: 50%;
+  background: #07080a;
+  opacity: 0;
+}
+
+/* Pełna kropka: szybsza w tej rundzie. */
+.home-round b[data-first] {
+  background: var(--side);
+}
+
+.home-round[data-shown] i {
+  opacity: 0.4;
+}
+
+.home-round[data-shown] b {
+  opacity: 1;
+}
+
+.home-guess-side {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 4.5rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.home-score span {
+  color: var(--side);
+}
+
+.home-score i {
+  color: #5b5d68;
+  font-style: normal;
+}
+
+.home-guess:not([data-picked]) .home-score span {
+  color: #62646f;
+}
+
+/* Zdania pod wynikiem stoją w jednym miejscu: widać to, na które przyszła pora. */
+.home-guess-words {
+  display: grid;
+  align-items: start;
+}
+
+.home-guess-words > * {
+  grid-area: 1 / 1;
+}
+
+.home-guess-note {
+  margin: 0;
+  color: var(--home-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.home-guess-note:not([data-now]) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.home-guess-note span {
+  display: inline-block;
+}
+
+.home-guess-codes .home-turn {
+  white-space: nowrap;
+}
+
+.home .home-guess-why h3 {
+  margin: 0;
+  text-wrap: balance;
+  color: #fff;
+  font-size: 1.1875rem;
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.home-guess-why p {
+  margin: 0.5rem 0 0;
+  color: var(--home-soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.home-guess-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-block-start: 1.25rem;
+}
+
+.home-guess-next button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.5625rem 1.125rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: #f1f1f5;
+  color: #18181b;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  transition: background-color 160ms ease;
+}
+
+.home-guess-next button:hover {
+  background: #fff;
+}
+
+.home-guess-next .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.home-guess-next a {
+  color: #a5a1ff;
+  font-size: 0.9375rem;
+  font-weight: 510;
+  text-decoration: none;
+}
+
+.home-guess-next a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ---- Dwa dni: noc przechodzi w malowany dzień ---- */
+/* Gdzie stoi krawędź: prowadzi ją przewijanie albo ręka (useSplit.ts). */
+.home-scene {
+  /* Miejsca na obrazie, od jego góry: tytuł, okno, początek uchwytu; od dołu: jego koniec i przyciski. */
+  --day-title: clamp(13rem, 21.5vw, 24.1875rem);
+  --day-window: clamp(21.5rem, 31.5vw, 35.4375rem);
+  --day-grip: clamp(10rem, 16.5vw, 18.5625rem);
+  --day-grip-end: clamp(17rem, 18.5vw, 20.8125rem);
+  --day-bank: clamp(7rem, 9.5vw, 10.6875rem);
+  position: relative;
+  /* Obraz zaczyna się czystą czernią: część z niej leży pod rankingiem, zamiast robić pustkę. */
+  margin-block-start: calc(-1 * clamp(6rem, 11vw, 13.5rem));
+  overflow: clip;
+  scroll-margin-block-start: calc(-1 * min(11vw, 13.5rem));
+}
+
+.home .home-scene > h2 {
+  position: absolute;
+  inset-block-start: var(--day-title);
+  inset-inline: var(--gutter);
+  z-index: 2;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.home-days {
+  position: relative;
+  height: clamp(76rem, 95vw, 106.875rem);
+  overflow: clip;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+/*
+ * Krawędź między dniami stoi najpierw na 88% szerokości (useSplit.ts: first). Od pierwszego ruchu
+ * useSplit.ts przesuwa wprost cztery gotowe warstwy: obie połowy szarego dnia, kreskę i uchwyt, więc
+ * reszta sceny nic o tym nie wie.
+ */
+.home-day,
+.home-day-picture {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * Szary dzień leży na jasnym i zasłania go do krawędzi. Odsuwa się jego ramka, a obraz w niej
+ * o tyle samo w drugą stronę, więc stoi: karta graficzna przesuwa dwa gotowe obrazy, a przeglądarka
+ * niczego nie maluje od nowa.
+ */
+.home-day[data-kind='grey'] {
+  overflow: clip;
+  translate: -12%;
+  will-change: translate;
+}
+
+.home-day[data-kind='grey'] > .home-day-picture {
+  translate: 12%;
+  will-change: translate;
+}
+
+/* Zanim obraz się pobierze: te same plamy barw z pliku na kilkaset bajtów, zamiast czarnej dziury. */
+.home-day-picture {
+  background: url('./day-far.webp') 60% 0 / cover;
+}
+
+.home-day[data-kind='grey'] > .home-day-picture {
+  background-image: url('./grey-far.webp');
+}
+
+.home-day img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 0;
+}
+
+/* Okno wisi na niebie: góra i brzeg rzeki pod nim muszą być widać na każdym ekranie. */
+.home-day-window {
+  position: absolute;
+  inset-block-start: var(--day-window);
+  inset-inline: 0;
+  width: min(100% - 2 * var(--gutter), 48rem);
+  margin-inline: auto;
+}
+
+.home-day-name {
+  display: block;
+  margin-block-end: 0.875rem;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 1.5rem rgb(20 24 70 / 45%);
+}
+
+.home-day[data-kind='day'] .home-day-name {
+  text-align: end;
+}
+
+/* To samo okno w tym samym miejscu: raz poczta, raz wyniki lobby. */
+.home-window {
+  overflow: clip;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #18181b;
+  font-size: 0.9375rem;
+  box-shadow: 0 2.5rem 5rem -2rem rgb(24 26 80 / 55%);
+}
+
+.home-window-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.125rem 1.5rem 1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.home-window-title > span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3125rem;
+  color: #71717a;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+.home-window-title > b {
+  font-weight: inherit;
+}
+
+.home-window-title .icon {
+  align-self: center;
+  width: 1rem;
+  height: 1rem;
+  color: #16a34a;
+  stroke-width: 2.4;
+}
+
+.home-window ul {
+  margin: 0;
+  padding: 0 0.5rem 0.625rem;
+  list-style: none;
+}
+
+.home-window li {
+  display: grid;
+  grid-template-columns: 1.75rem 9.5rem minmax(0, 1fr) auto 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.8125rem;
+  padding-inline: 1rem;
+  border-block-start: 1px solid #f0f0f2;
+}
+
+.home-window li > strong {
+  overflow: hidden;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Który to już mail od tej osoby, jak w skrzynce. */
+.home-window em {
+  margin-inline-start: 0.375rem;
+  color: #a5a3a8;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 450;
+}
+
+/* Mail i odpowiedź na niego stoją w tym samym miejscu: suwak podmienia jedno na drugie. */
+.home-window-words {
+  position: relative;
+  top: -0.0625rem;
+  overflow: hidden;
+  color: #71717a;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-window-words > .home-turn > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-window-clip {
+  display: grid;
+  width: 1rem;
+  color: #a5a3a8;
+}
+
+.home-window-clip .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.home-window li > b {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: #f1f1f4;
+  color: #6b6b75;
+  font-size: 0.875rem;
+  font-weight: 620;
+}
+
+.home-window li > b[data-place='1'] {
+  background: var(--showcase-violet);
+  color: #fff;
+}
+
+.home-window small {
+  color: #52525c;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.home-window-tests {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.home-window-tests i {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.3125rem;
+  background: #fbd5d5;
+}
+
+.home-window-tests [data-passed] {
+  background: #7ed3a3;
+}
+
+.home-window[data-kind='grey'] {
+  background: #3b3a40;
+  color: #d9d7d9;
+  box-shadow: 0 2.5rem 5rem -2rem rgb(0 0 0 / 60%);
+}
+
+.home-window[data-kind='grey'] li {
+  border-color: rgb(255 255 255 / 7%);
+}
+
+.home-window[data-kind='grey'] :is(small, .home-window-title > span) {
+  color: #a5a3a8;
+}
+
+.home-window[data-kind='grey'] .home-window-words {
+  top: 0;
+  color: #c4c2c6;
+  font-size: 0.9375rem;
+}
+
+.home-window[data-kind='grey'] li > i {
+  justify-self: center;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #a5a3a8;
+}
+
+/*
+ * Kreska i uchwyt liczą swoje miejsce w szerokościach obrazu (cqw), a same są tak wąskie, jak je widać:
+ * każde jest osobną warstwą karty graficznej, a ta na całą szerokość ekranu zajmowałaby jej pamięć.
+ */
+.home-days-handle {
+  position: absolute;
+  inset-block: var(--day-grip) 0;
+  inset-inline: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.home-days-line {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 0;
+  translate: 88cqw;
+  will-change: translate;
+}
+
+.home-days-line::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -0.0625rem;
+  width: 0.125rem;
+  /*
+   * Zaczyna się pod tytułem: biała kreska nie przecina mu liter (biel od 17% do 60%, gaśnie do 12% i 84%).
+   * Obrazek, a nie gradient, z tego samego powodu co przy pędzlu (home-stroke).
+   */
+  background: url('./split-line.png') 0 0 / 100% 100% no-repeat;
+}
+
+/*
+ * Uchwyt jedzie z krawędzią, ale nigdy nie chowa się za brzegiem obrazu, a w pionie trzyma się
+ * środka ekranu: od środka okna, w którym zaczyna, prawie do przycisków nad rzeką.
+ */
+.home-days-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 0;
+  box-sizing: border-box;
+  padding-block: calc(var(--day-window) - var(--day-grip) + 10.3125rem)
+    var(--day-grip-end);
+  translate: clamp(2.125rem, 88cqw, 100cqw - 2.125rem);
+  will-change: translate;
+}
+
+.home .home-days-handle:focus-visible {
+  outline: none;
+}
+
+.home-days-handle svg {
+  position: sticky;
+  inset-block-start: calc(50vh - 1.4375rem);
+  display: block;
+  box-sizing: content-box;
+  pointer-events: auto;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: #fff;
+  fill: none;
+  stroke: #18181b;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  translate: -50%;
+  box-shadow: 0 0.375rem 1.25rem rgb(24 24 27 / 35%);
+  transition: scale 200ms var(--showcase-ease);
+}
+
+.home-days:hover .home-days-handle svg {
+  scale: 1.08;
+}
+
+.home-days[data-held] .home-days-handle svg {
+  scale: 0.96;
+}
+
+/* Obwódka jest dla klawiatury: pod myszą i palcem widać, co jest trzymane. */
+.home-days:not([data-by-hand]) .home-days-handle:focus-visible svg {
+  /* Dwa kolory: jeden z nich widać zawsze, na burzy i na różowym niebie. */
+  outline: 0.1875rem solid #18181b;
+  outline-offset: 0.125rem;
+  box-shadow: 0 0 0 0.4375rem #fff;
+}
+
+/* ---- Zakończenie: dwa wyjścia stoją nad rzeką ---- */
+.home-meadow {
+  position: absolute;
+  inset-block-end: var(--day-bank);
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: auto;
+  pointer-events: none;
+}
+
+.home-meadow > * {
+  pointer-events: auto;
+}
+
+/* Jedna jasna podstawka pod oba przyciski: na obrazie czytają się razem, a drugi nie potrzebuje własnego tła. */
+.home-meadow .home-ways {
+  z-index: 1;
+  gap: 0.5rem;
+  max-width: calc(100% - 2 * var(--gutter));
+  margin: 0;
+  padding: 0.625rem;
+  border-radius: 2.25rem;
+  background: rgb(255 255 255 / 88%);
+  box-shadow:
+    inset 0 0 0 0.0625rem rgb(255 255 255 / 75%),
+    0 1.25rem 2.75rem -1rem rgb(22 18 66 / 60%);
+}
+
+/* Te same dwa przyciski co na górze strony. */
+.home-meadow .home-way {
+  white-space: nowrap;
+}
+
+.home-meadow .home-way:not(.home-way-main) {
+  box-shadow: inset 0 0 0 1px rgb(24 24 27 / 12%);
+}
+
+.home-meadow .home-way:not(.home-way-main):hover {
+  background: #f1efff;
+}
+
+/*
+ * Z góry strony do lobby (page-transition-unfold): nowa strona wchodzi sama, jak zawsze, z panelem
+ * rozwijanym z góry w dół (lobby-showcase.css), tylko żwawiej (taskMorph.ts). Jasna strona nie znika
+ * w jednej klatce, tylko gaśnie pod nią, zanim panel się rozwinie.
+ */
+html.page-transition.page-transition-unfold.has-lobby-showcase::view-transition-old(
+    root
+  ) {
+  animation: none;
+  opacity: 1;
+}
+
+html.page-transition.page-transition-unfold.has-lobby-showcase::view-transition-new(
+    root
+  ) {
+  animation: window-appear 200ms cubic-bezier(0.25, 0.2, 0.4, 1) both;
+}
+
+/*
+ * Z końca strony do lobby (page-transition-ways). Jasna podstawka spod przycisków otwiera się
+ * w biały panel wybranej strony, tak jak wiersz „Moich lobby” w swoje lobby (miejsce, rogi i cień:
+ * windowMorph.ts, warstwy: lobby-showcase.css). Obraz pod nią stoi i łagodnie ciemnieje, a góra
+ * nowej strony pojawia się dopiero w tej ciemności.
+ */
+.page-transition-ways .home-ways[data-opening] {
+  view-transition-name: window-row;
+}
+
+.page-transition-ways .lobby-showcase > .lobby-showcase-panel {
+  view-transition-name: window-card;
+}
+
+.page-transition-ways .lobby-showcase > .lobby-hero {
+  view-transition-name: window-hero;
+}
+
+/* Przyciski nie rosną razem z podstawką: gasną na jej środku, w swoim rozmiarze. */
+html.page-transition-ways::view-transition-old(window-row) {
+  inset-inline: 0;
+  inline-size: auto;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+/*
+ * Bez konta wybór prowadzi do logowania (page-transition-dusk). Ten ekran nie ma paska u góry, więc
+ * strona ciemnieje w jednym kawałku, razem z paskiem i przyciskami, a w tej ciemności rozwija się
+ * biały panel (sheet.css, data-late).
+ */
+/*
+ * Delikatne rozmycie stron (styles.css) dochodzi po ruchu: karta graficzna przygotowuje je przy
+ * pierwszym takim przejściu ok. 0,2 s i w tym czasie obraz stał.
+ */
+.page-transition.page-transition-dusk {
+  filter: none !important;
+}
+
+html.page-transition:is(
+    .page-transition-ways.has-lobby-showcase,
+    .page-transition-dusk
+  )::view-transition-old(root) {
+  animation: none;
+  opacity: 1;
+}
+
+html.page-transition:is(
+    .page-transition-ways.has-lobby-showcase,
+    .page-transition-dusk
+  )::view-transition-new(root) {
+  animation: window-appear 440ms cubic-bezier(0.4, 0, 0.3, 1) 40ms both;
+}
+
+html.page-transition-ways::view-transition-new(window-hero) {
+  animation: profile-morph-in 420ms cubic-bezier(0.2, 0, 0, 1) 260ms both;
+}
+
+/* Tylko podczas budowy strony: pod podstawką, żeby jej nie przesuwał. */
+.home-head a {
+  position: relative;
+  color: #a5a1ff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-head a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.home-tiles {
+  display: inline-flex;
+  gap: calc(var(--tile-size) * 0.1);
+}
+
+.home-tiles > span {
+  width: var(--tile-size);
+  aspect-ratio: 8 / 9;
+}
+
+.home-tiles > span:nth-child(5) {
+  margin-inline-start: calc(var(--tile-size) * 0.18);
+}
+
+.home-tiles > span > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: calc(var(--tile-size) * 0.22);
+  background: var(--tone);
+  color: var(--tone-ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', ui-monospace,
+    Consolas, monospace;
+  font-size: calc(var(--tile-size) * 0.5);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-stroke::after {
+    transition: transform 1400ms cubic-bezier(0.3, 0.55, 0.2, 1);
+  }
+
+  .home-engine-names > div,
+  .home-engine-names dd,
+  .home-engine-facts dd {
+    animation: home-appear 320ms ease;
+  }
+
+  .home-turn > * {
+    animation: home-turn-in 280ms cubic-bezier(0.22, 0.8, 0.24, 1) 100ms
+      backwards;
+  }
+
+  .home-turn > [aria-hidden] {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    animation: home-turn-out 110ms ease-in forwards;
+  }
+
+  .home-try-still[data-leaves] {
+    display: block;
+    animation: home-vanish 220ms ease-out forwards;
+  }
+
+  /* Nowy mail: kropka nadawcy błyska i gaśnie do zwykłej. */
+  .home-window li > i[data-new] {
+    animation: home-mail 1400ms ease-out backwards;
+  }
+
+  /* Mgła jest gotowa chwilę po stronie: wchodzi miękko na te same kolory pod nią. */
+  .home-cloth {
+    transition: opacity 400ms ease-out;
+  }
+
+  /*
+   * Wejście z innej strony (HomePage.tsx: entering), tym samym ruchem co na podstronach: hasło, tekst i
+   * przyciski unoszą się po kolei, a białe okno rozwija się z góry w dół. Samo światło przynosi zmiana
+   * strony. Wszystko to tylko przesuwa i rozjaśnia gotowe warstwy (translate, opacity), więc robi to sama
+   * karta graficzna. Przycinanie (clip-path) i cień malowałyby okno od nowa w każdej klatce.
+   */
+  .home[data-entering] .home-words :is(h1 > span, p, .home-ways) {
+    animation: home-rise 600ms cubic-bezier(0.25, 1, 0.5, 1) var(--comes, 140ms)
+      backwards;
+  }
+
+  /*
+   * Gaśnięcie pod paskiem (home-goes-under) trwa też podczas wejścia, tylko pod nim. Dołączane dopiero po
+   * wejściu zmieniało warstwy w ostatniej chwili i litery hasła drgały.
+   */
+  @supports (animation-timeline: view()) {
+    .home[data-entering] .home-words :is(h1 > span, p, .home-ways) {
+      animation:
+        home-goes-under linear both,
+        home-rise 600ms cubic-bezier(0.25, 1, 0.5, 1) var(--comes, 140ms)
+          backwards;
+      animation-timeline:
+        view(
+          block calc(var(--home-bar) + 2.5rem - var(--header-tucks, 0px)) 0px
+        ),
+        auto;
+      animation-range:
+        exit -20rem exit 2.5rem,
+        normal;
+    }
+  }
+
+  .home[data-entering] .home-words p {
+    --comes: 210ms;
+  }
+
+  .home[data-entering] .home-words .home-ways {
+    --comes: 280ms;
+  }
+
+  /*
+   * Białe okno rozwija się spod rzędu nazw filmów razem z tym, co w nim. Nic w środku się nie przesuwa,
+   * tylko się odsłania: film jest gotową, nieruchomą warstwą (films.css: film-inside), a zmienia się samo
+   * jej przycięcie. Przesuwany tam i z powrotem rysował się o ułamek piksela obok i na końcu doskakiwał, a
+   * pojawiający się po oknie mrugał bielą. Oba przycięcia liczą się w tej samej klatce, więc biały
+   * brzeg pod filmem jest zawsze równy.
+   */
+  .home[data-entering] .home-films-plate {
+    animation:
+      home-open-plate 760ms cubic-bezier(0.45, 0, 0.2, 1) 200ms backwards,
+      home-appear 160ms ease-out 200ms backwards;
+  }
+
+  /* Rozjaśnia się razem z białym oknem pod nim: inaczej najpierw było widać samą ciemną kreskę. */
+  .home[data-entering] .film-body {
+    animation:
+      home-open-film 760ms cubic-bezier(0.45, 0, 0.2, 1) 200ms backwards,
+      home-appear 160ms ease-out 200ms backwards;
+  }
+
+  .home[data-entering] .home-films-shade {
+    animation: home-appear 160ms ease-out 200ms backwards;
+  }
+
+  .home[data-entering] .home-films-shade > i {
+    animation: home-unfold 760ms cubic-bezier(0.45, 0, 0.2, 1) 200ms backwards;
+  }
+
+  .home[data-entering] .film-switch {
+    animation: home-appear 260ms ease-out 260ms backwards;
+  }
+
+  .home-try-dots i::before {
+    animation: home-fill var(--length) linear backwards paused;
+  }
+
+  .home-try-dots i[data-runs]::before {
+    animation-play-state: running;
+  }
+
+  .home-try-light {
+    animation: home-light 1700ms ease-out;
+  }
+
+  .home-try-live[data-shows][data-rests] .cursors-layer > .cursor {
+    animation: home-caret 1060ms steps(1) 480ms infinite;
+  }
+
+  /* Poza ekranem nie mruga: karta graficzna rysowałaby dla niego klatki przez cały czas na stronie. */
+  .home-try[data-away] .cursors-layer > .cursor {
+    animation-play-state: paused !important;
+  }
+
+  .java-editor-widgets[data-away] {
+    transition:
+      opacity 120ms ease-out,
+      visibility 0s 120ms;
+  }
+
+  /* Podpowiedzi i wyjaśnienie błędu, gdy edytor pokazuje sam. */
+  .has-home-show :is(.suggest-widget, .monaco-resizable-hover) {
+    animation: home-popup 190ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+
+  .home-engine-names > [data-new] {
+    animation: home-engine-new 1800ms ease-out;
+  }
+
+  /* Runda: kreska biegnie od szybszej kropki do wolniejszej, a licznik zmienia się razem z nią. */
+  .home-round[data-shown] i {
+    animation: home-round-line 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .home-round[data-shown] b {
+    animation: home-pop 260ms var(--showcase-ease) 160ms backwards;
+  }
+
+  .home-round[data-shown] b[data-first] {
+    animation-delay: 0ms;
+  }
+
+  .home-score span,
+  .home-guess-note span {
+    animation: home-count 320ms var(--showcase-ease);
+  }
+
+  .home-score span {
+    transition: color 320ms ease;
+  }
+
+  .home-rounds-middle {
+    transform-origin: 50% 0;
+    animation: home-middle 560ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards;
+  }
+
+  .home-rounds-middle small {
+    animation: home-appear 360ms ease 640ms backwards;
+  }
+
+  /* Zdanie gaśnie w miejscu, a następne podnosi się w to samo miejsce chwilę po nim. */
+  .home-guess-note {
+    transition:
+      opacity 320ms ease-out 140ms,
+      translate 420ms var(--showcase-ease) 140ms;
+  }
+
+  .home-guess-note:not([data-now]) {
+    translate: 0 0.375rem;
+    transition:
+      opacity 150ms ease-in,
+      translate 0s 150ms,
+      visibility 0s 150ms;
+  }
+
+  /* Wynik po kolei, tak jak się go czyta: kto wygrał, dlaczego i co dalej. */
+  .home-guess-why h3,
+  .home-guess-why p,
+  .home-guess-next {
+    animation: home-say 560ms var(--showcase-ease) 140ms backwards;
+  }
+
+  .home-guess-why p {
+    animation-delay: 300ms;
+  }
+
+  .home-guess-next {
+    animation-delay: 520ms;
+  }
+
+  /* Następna para: stara gaśnie w całości, nowa wchodzi od lewej do prawej. */
+  .home-guess[data-leaves]
+    :is(
+      figure > *,
+      .home-guess-same,
+      .home-round > *,
+      .home-rounds-middle,
+      .home-rounds-tick small,
+      .home-score span,
+      .home-guess-why,
+      .home-guess-next
+    ) {
+    opacity: 0;
+    transition: opacity 180ms ease-in;
+  }
+
+  .home-guess[data-leaves] figure[data-mine]::before {
+    background: transparent;
+  }
+
+  .home-guess figcaption,
+  .home-guess pre {
+    animation: home-say 480ms var(--showcase-ease) backwards;
+  }
+
+  .home-guess figure + figure > :is(figcaption, pre) {
+    animation-delay: 70ms;
+  }
+
+  .home-guess-codes button {
+    animation: home-appear 360ms ease-out 180ms backwards;
+  }
+
+  /* Ruch prowadzony przewijaniem: ani kroku, gdy strona stoi. */
+  @supports (animation-timeline: view()) {
+    .home-try {
+      /* Tylko „backwards”: po wejściu nic już nie trzyma okna (podpowiedzi edytora są „fixed”). */
+      animation: home-dock linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+/* Na początku widać sam rząd nazw filmów (3,375 rem). */
+@keyframes home-unfold {
+  from {
+    translate: 0 calc(3.375rem - 100%);
+  }
+}
+
+/*
+ * Przycięcia wychodzą o piksel poza to, co przycinają: na samej krawędzi zmiękczałyby ją i linia nad filmem
+ * zmieniałaby się w chwili, gdy przycięcie znika.
+ */
+@keyframes home-open-plate {
+  from {
+    clip-path: inset(-1px -1px calc(100% - 3.375rem) -1px round 1.5rem);
+  }
+
+  to {
+    clip-path: inset(-1px round 1.5rem);
+  }
+}
+
+@keyframes home-open-film {
+  from {
+    clip-path: inset(
+      -1px -1px calc(100% + 1px) -1px round 0 0 1.125rem 1.125rem
+    );
+  }
+
+  to {
+    clip-path: inset(-1px -1px -1px -1px round 0 0 1.125rem 1.125rem);
+  }
+}
+
+@keyframes home-night-off {
+  to {
+    translate: 0 94%;
+  }
+}
+
+@keyframes home-say {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes home-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes home-turn-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3125rem);
+  }
+}
+
+@keyframes home-turn-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@keyframes home-mail {
+  from {
+    background: #fff;
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 45%);
+    scale: 0.4;
+  }
+
+  25% {
+    background: #fff;
+    scale: 1.35;
+  }
+
+  to {
+    box-shadow: 0 0 0 0.625rem rgb(255 255 255 / 0%);
+  }
+}
+
+@keyframes home-fill {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes home-light {
+  15%,
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes home-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes home-popup {
+  from {
+    opacity: 0;
+    translate: 0 0.3125rem;
+  }
+}
+
+@keyframes home-vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes home-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@keyframes home-round-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes home-middle {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes home-count {
+  from {
+    opacity: 0.1;
+    translate: 0 0.25em;
+  }
+}
+
+@keyframes home-dock {
+  from {
+    transform: translateY(5rem) scale(0.95);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Nowa zmienna: silnik właśnie ją zobaczył. */
+@keyframes home-engine-new {
+  from {
+    background: rgb(165 161 255 / 34%);
+    box-shadow: 0 0 0 0.375rem rgb(165 161 255 / 34%);
+  }
+}
+
+@media (max-width: 60rem) {
+  .home-window-tests i {
+    width: 0.625rem;
+    height: 0.875rem;
+    border-radius: 0.1875rem;
+  }
+
+  .home-head {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-end: 2rem;
+  }
+
+  /* Zdanie o tym, co się dzieje, zostaje przy kodzie; panel silnika schodzi pod nie. */
+  .home-try {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-try-body {
+    display: contents;
+  }
+
+  .home-try-code {
+    height: 29.5rem;
+  }
+
+  .home-engine {
+    order: 1;
+  }
+
+  /* Miejsce na dwie linie zdania zawsze: pokaz niczego pod sobą nie przesuwa. */
+  .home-try-foot p {
+    min-height: calc(1.434375rem + 2lh);
+  }
+
+  .has-home :is(.monaco-resizable-hover, .monaco-hover, .monaco-hover-content) {
+    max-width: min(30.5rem, 92vw) !important;
+  }
+
+  .home-engine {
+    border-block-start: 1px solid rgb(255 255 255 / 8%);
+    border-inline-start: 0;
+  }
+
+  /* Miejsce na sześć wierszy, tyle ich najwyżej bywa: szósty niczego pod sobą nie spycha. */
+  .home-engine-names {
+    flex: none;
+    min-height: 12.5rem;
+  }
+
+  .home-guess-result {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    min-height: 0;
+  }
+
+  /* Miejsce na wyjaśnienie dopiero po wyborze: przedtem byłaby to tylko pusta przestrzeń. */
+  .home-guess[data-picked] .home-guess-side {
+    min-height: 17rem;
+  }
+}
+
+@media (min-width: 44.001rem) and (max-width: 60rem) {
+  .home-guess figure:first-child {
+    padding-inline-end: 1rem;
+  }
+
+  .home-guess figure:nth-child(2) {
+    padding-inline-start: 1rem;
+  }
+}
+
+/* Tyle miejsca zajmuje tu rozstrzygnięcie (pięć, sześć linii opisu): gdy przychodzi, nic pod nim nie zjeżdża. */
+@media (max-width: 34rem) {
+  .home-guess[data-picked] .home-guess-side {
+    min-height: 19rem;
+  }
+
+  .home-guess-result {
+    gap: 2.25rem;
+    min-height: 0;
+    padding-block-start: 2.5rem;
+  }
+
+  .home-score {
+    margin-block-end: 0.75rem;
+    font-size: 3.5rem;
+  }
+}
+
+/* Kropki i pauza w jednym rzędzie, „Napisz coś” pod nimi: razem się tu nie mieszczą. */
+@media (max-width: 21rem) {
+  .home-try-own {
+    order: 1;
+    flex: 1 0 100%;
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 44rem) {
+  /* Edytor od krawędzi do krawędzi, jak kod w telefonie: każdy znak szerokości jest dla kodu. */
+  .home-try {
+    margin-inline: calc(-1 * var(--gutter));
+    border-radius: 0;
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 9%),
+      inset 0 -1px rgb(255 255 255 / 9%);
+  }
+
+  /* Dwadzieścia trzy linie po 20 px: cały zapis programu, od importów do ostatniej klamry. */
+  .home-try-code {
+    height: 29.75rem;
+  }
+
+  /* Obraz kodu, zanim przyjdzie edytor: te same litery i te same miejsca (editorFont.ts, JavaEditor.tsx). */
+  .home-try-still {
+    padding-inline: 2rem 0;
+  }
+
+  .home-try-still .home-code {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+
+  .home-try-still .home-code-line {
+    min-height: 1.25rem;
+  }
+
+  .home-try-still .home-code-line::before {
+    inset-inline-end: calc(100% + 0.625rem);
+  }
+
+  .home-try-foot {
+    flex-wrap: wrap;
+    padding-inline: var(--gutter);
+  }
+
+  .home-try-file {
+    padding-inline: var(--gutter);
+  }
+
+  .home-try-foot p {
+    flex-basis: 100%;
+  }
+
+  .home-try-own {
+    margin-inline-start: 0.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .home-try-dots {
+    flex: 1;
+    margin-inline-start: -0.625rem;
+  }
+
+  .home-guess-codes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-guess figure,
+  .home-guess figure:is(:first-child, :nth-child(2)) {
+    padding: 1.25rem 0;
+  }
+
+  .home-guess figure:first-child {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--home-line);
+  }
+
+  .home-guess pre {
+    min-height: 0;
+  }
+
+  .home-guess .home-code {
+    font-size: min(0.8125rem, 100cqi / 25.5);
+  }
+
+  /* „Będzie remis” pod kodami, na całą szerokość. */
+  .home-guess .home-guess-same {
+    position: static;
+    margin-block: 0.25rem 1rem;
+    padding-block: 0.8125rem;
+    translate: none;
+  }
+
+  .home-days {
+    height: 75rem;
+  }
+
+  .home-day-name {
+    font-size: 1.0625rem;
+  }
+
+  .home-meadow .home-way {
+    padding-inline: 1.125rem;
+    font-size: 1rem;
+  }
+
+  .home-window {
+    font-size: 0.8125rem;
+  }
+
+  .home-window-title {
+    padding: 0.9375rem 1rem 0.8125rem;
+    font-size: 0.9375rem;
+  }
+
+  .home-window-title > span {
+    font-size: 0.8125rem;
+  }
+
+  /* W jednej linii, jak poczta obok: wiersze obu okien stoją równo. */
+  .home-window-title > b > span {
+    display: none;
+  }
+
+  .home-window ul {
+    padding-inline: 0;
+    padding-block-end: 0.375rem;
+  }
+
+  /* Wiersz ma dwie linie, żeby cały mail i cała odpowiedź się zmieściły. */
+  .home-window li {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto 2.875rem;
+    align-content: center;
+    gap: 0.125rem 0.5rem;
+    height: 3.375rem;
+  }
+
+  .home-window li > :first-child {
+    grid-row: 1 / 3;
+  }
+
+  .home-window-words,
+  .home-window[data-kind='grey'] .home-window-words {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    top: 0;
+    font-size: 0.8125rem;
+  }
+
+  .home-window-clip {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .home-window li > b {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .home-window small {
+    font-size: 0.8125rem;
+  }
+
+  .home-window-tests {
+    gap: 0.125rem;
+  }
+
+  .home-window-tests i {
+    width: 0.625rem;
+    height: 0.875rem;
+    border-radius: 0.1875rem;
+  }
+}
+
+/* Najwęższe telefony: oba przyciski w jednym rzędzie, a obok kwadracików całe imię i nazwisko. */
+@media (max-width: 23.5rem) {
+  .home-ways {
+    gap: 0.5rem;
+  }
+
+  .home-way {
+    padding-inline: 1rem;
+  }
+
+  .home-meadow .home-way {
+    padding-inline: 0.875rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .home-window-tests i {
+    width: 0.375rem;
+  }
+}
+
+/* Szeroki ekran widzi więcej jeziora z obu stron; środek obrazu jest ten sam (TwoDays.tsx). */
+@media (min-width: 112.5rem) {
+  .home-day img {
+    object-position: 50% 0;
+  }
+
+  .home-day-picture {
+    background-position: 50% 0;
+    background-size: auto 100%;
+  }
+}
+
+/* Telefon: wykres i wynik przychodzą dopiero z wyborem. Przedtem byłaby to pusta siatka na pół ekranu. */
+@media (max-width: 44rem) {
+  .home-guess:not([data-picked]) .home-guess-result {
+    display: none;
+  }
+}
+
+/* Najczęstsza szerokość telefonu, 360 px: rząd pod edytorem bez zawijania, a kod o pół piksela mniejszy (editorFont.ts). */
+@media (max-width: 24.5rem) {
+  .home-try-still .home-code {
+    font-size: 0.71875rem;
+  }
+
+  .home-try-dots button {
+    width: 1.375rem;
+  }
+
+  .home-try-dots button[aria-current] {
+    width: 2.5rem;
+  }
+
+  .home-try-dots {
+    margin-inline-start: -0.25rem;
+  }
+
+  .home-try-own {
+    padding-inline: 0.75rem;
+  }
+}
