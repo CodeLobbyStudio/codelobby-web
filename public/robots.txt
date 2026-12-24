@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /lobbies
+Disallow: /profile
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://codelobby.dev/sitemap.xml
