@@ -1,0 +1,24 @@
+/*
+ * Ekran kodu, zanim przyjdzie jego kod (WorkspaceLoading). Te reguły są w pierwszym arkuszu strony:
+ * własny arkusz ekranu (workspace.css) przychodzi dopiero z jego kodem, a bez nich napis stał goły
+ * w rogu okna i przeskakiwał na środek, gdy arkusz doszedł. Zerowa waga (:where), więc tamten arkusz
+ * zawsze ma ostatnie słowo; wartości są te same.
+ */
+:where(.workspace-ide--loading) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  min-width: 0;
+  background: var(--page);
+}
+:where(.workspace-ide--loading) > :where(.workspace-toolbar) {
+  min-height: 3.75rem;
+  padding: 0.75rem var(--workspace-edge, 1rem);
+}
+:where(.workspace-ide--loading) > :where(.workspace-loading) {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  color: var(--muted);
+}
