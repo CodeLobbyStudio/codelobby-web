@@ -1,0 +1,531 @@
+/*
+ * Pokój lobby w tym samym języku co „Utwórz lobby” i „Dołącz kodem”: ta sama
+ * szerokość, karty sekcji z nagłówkiem i cienką ramką, nasycone paski z palety
+ * kreatora (ciemniejące w prawo jak tam), nagłówki 15 px, opisy i przyciski 13 px.
+ */
+.lobby-page.lobby-room {
+  --room-ink: #171911;
+  --room-pink: #ff7cc8;
+  --room-blue: #5b9dff;
+  --room-lime: #d9f23a;
+  --room-peach: #ffa45c;
+  --room-mint: #2fe0b6;
+  --room-lilac: #a68bff;
+  --room-rose: #ff6e66;
+  /*
+   * Ciemnienie pasków jak w kreatorze: od nieco ponad połowy szerokości kolor
+   * płynnie (smoothstep) przechodzi w głęboki odcień siebie (28% koloru).
+   */
+  --room-bar-shade: linear-gradient(
+    to right,
+    transparent 55%,
+    rgb(0 0 0 / 0.031) 60.63%,
+    rgb(0 0 0 / 0.112) 66.25%,
+    rgb(0 0 0 / 0.228) 71.88%,
+    rgb(0 0 0 / 0.36) 77.5%,
+    rgb(0 0 0 / 0.492) 83.13%,
+    rgb(0 0 0 / 0.608) 88.75%,
+    rgb(0 0 0 / 0.689) 94.38%,
+    rgb(0 0 0 / 0.72) 100%
+  );
+  width: min(100%, 66rem);
+  gap: 1.1rem;
+}
+
+.lobby-room [data-tone='pink'] {
+  --tone: var(--room-pink);
+}
+.lobby-room [data-tone='blue'] {
+  --tone: var(--room-blue);
+}
+.lobby-room [data-tone='lime'] {
+  --tone: var(--room-lime);
+}
+.lobby-room [data-tone='peach'] {
+  --tone: var(--room-peach);
+}
+.lobby-room [data-tone='mint'] {
+  --tone: var(--room-mint);
+}
+.lobby-room [data-tone='lilac'] {
+  --tone: var(--room-lilac);
+}
+.lobby-room [data-tone='rose'] {
+  --tone: var(--room-rose);
+}
+
+/* Nagłówek strony: tytuł jak „Utwórz lobby”, status i rola drobniej. */
+.lobby-room .lobby-room-header h1 {
+  margin-block-end: 0.45rem;
+}
+.lobby-room .lobby-heading-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+}
+.lobby-room .lobby-back-link {
+  font-size: 0.8125rem;
+}
+
+/* Przyciski jak w formularzu tworzenia. */
+.lobby-room .codelobby-button {
+  min-height: 2rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 560;
+}
+.lobby-room .codelobby-button .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+/* Ustawienia lobby: pastelowy pasek jak pola, które je ustawiały. */
+.lobby-room .lobby-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+.lobby-room .lobby-metadata > div {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+.lobby-room .lobby-metadata dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  background-color: var(--tone);
+  background-image: var(--room-bar-shade);
+  color: var(--room-ink);
+  font-size: 0.8125rem;
+  font-weight: 690;
+}
+.lobby-room .lobby-metadata dt .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.lobby-room .lobby-metadata dd {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 620;
+}
+.lobby-room .lobby-metadata dd small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.lobby-room .lobby-language-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* Pasek sekcji jak nawigacja formularza tworzenia. */
+.lobby-room .lobby-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.35rem;
+  padding: 0.28rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+.lobby-room .lobby-section-nav a {
+  gap: 0.4rem;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  color: var(--secondary-ink);
+  font-size: 0.8125rem;
+  font-weight: 530;
+}
+.lobby-room .lobby-section-nav a .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--muted);
+}
+.lobby-room .lobby-section-nav a:hover {
+  background: var(--hover-surface);
+  color: var(--ink);
+}
+
+/* Karta sekcji: nagłówek na ciemniejszym tle, treść, opcjonalna stopka. */
+.lobby-room .lobby-card {
+  display: grid;
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  scroll-margin-top: calc(var(--sticky-header-height, 0px) + 0.75rem);
+  border: 1px solid var(--hairline);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  box-shadow: none;
+}
+.lobby-room .lobby-card:target {
+  border-color: var(--border-strong);
+}
+.lobby-room .lobby-card-header,
+.lobby-room .lobby-card-body,
+.lobby-room .lobby-card-footer {
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+}
+.lobby-room .lobby-card-header {
+  display: grid;
+  gap: 0.15rem;
+  border-radius: 0.65rem 0.65rem 0 0;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--editor-surface);
+}
+.lobby-room .lobby-card-header--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.lobby-room .lobby-card-header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 620;
+  letter-spacing: -0.014em;
+}
+.lobby-room .lobby-card-header p {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+/*
+ * Rytm nagłówka karty liczony od samych liter, nie od interlinii: pas ma tyle
+ * samo miejsca nad tytułem co pod opisem, a tytuł od opisu dzieli stały
+ * odstęp, także w nagłówku z licznikiem obok. Przeglądarki bez text-box-trim
+ * zostają przy odstępach liczonych od wysokości linii.
+ */
+@supports (text-box: trim-both cap alphabetic) {
+  .lobby-room .lobby-card-header {
+    gap: 0.6rem;
+    padding-block: 1.2rem;
+  }
+  .lobby-room .lobby-card-header--row > div {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .lobby-room .lobby-card-header :is(h2, p) {
+    text-box: trim-both cap alphabetic;
+  }
+}
+.lobby-room .lobby-card-body {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  min-width: 0;
+  margin: 0;
+}
+.lobby-room .lobby-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  border-top: 1px solid var(--hairline);
+}
+.lobby-room .lobby-card-footer .lobby-hint {
+  font-size: 0.8125rem;
+}
+/* Wskazówka i czas oceny po sesji jedna pod drugą, obok przycisku. */
+.lobby-room .lobby-footer-notes {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+/* Oceny czekające na serwerze: linia pod opisem nagłówka, jak sam opis. */
+.lobby-room .lobby-card-header .lobby-queue-hint {
+  font-variant-numeric: tabular-nums;
+}
+.lobby-room .lobby-empty {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.lobby-room .lobby-count-chip {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--secondary-ink);
+  font-size: 0.75rem;
+  font-weight: 590;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zaproszenie: kod w kafelkach jak w „Dołącz kodem”, większy, żeby dało się go podyktować. */
+.lobby-room .lobby-invite-tiles {
+  margin: 0;
+}
+.lobby-room .lobby-invite-tiles .lobby-code-tiles {
+  grid-template-columns: repeat(8, minmax(0, 3rem));
+  gap: 0.45rem;
+}
+.lobby-room .lobby-invite-tiles .lobby-code-tile {
+  font-size: 1.375rem;
+  animation: none;
+  user-select: all;
+}
+.lobby-room .lobby-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.lobby-room .lobby-invite-actions .lobby-hint {
+  margin-inline-start: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+/* Zadania: numer w kółku w kolorze zadania, wiersz jak w formularzu. */
+.lobby-room .lobby-link-list {
+  gap: 0.5rem;
+}
+.lobby-room .lobby-task-section .lobby-link-list > li {
+  min-width: 0;
+}
+.lobby-room .lobby-task-section :is(.lobby-task-title, .lobby-entry-link) {
+  justify-content: flex-start;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.45rem;
+  background: var(--editor-surface);
+  font-size: 0.8125rem;
+  font-weight: 590;
+}
+.lobby-room .lobby-entry-link > span:not(.lobby-task-number) {
+  flex: 1;
+  min-width: 0;
+}
+.lobby-room .lobby-entry-link strong {
+  font-weight: 620;
+}
+.lobby-room .lobby-entry-link small {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+/*
+ * Zadania bez ramki w ramce (jak „Uczestnicy”): wiersze wypełniają kartę od
+ * krawędzi do krawędzi, oddzielone liniami na całą szerokość, a numer zadania
+ * stoi równo z tytułem karty. Karta przycina tło wiersza na swoich rogach.
+ */
+.lobby-room .lobby-task-section {
+  --task-row-inline: clamp(0.75rem, 2vw, 1.1rem);
+  overflow: clip;
+}
+.lobby-room .lobby-task-section > .lobby-link-list.lobby-card-body {
+  gap: 0;
+  padding: 0;
+}
+.lobby-room .lobby-task-section > .lobby-link-list > li + li {
+  border-top: 1px solid var(--hairline);
+}
+.lobby-room
+  .lobby-task-section
+  > .lobby-link-list
+  :is(.lobby-task-title, .lobby-entry-link) {
+  padding: 0.7rem var(--task-row-inline);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.lobby-room
+  .lobby-task-section
+  > .lobby-link-list
+  :is(.lobby-entry-link):is(:hover, [data-opening]) {
+  background: var(--hover-surface);
+}
+/*
+ * Numer zadania w tej samej kolumnie co inicjały w „Uczestnicy”: kółko (1,375
+ * rem) na środku szerokości awatara (1,9 rem), a nazwa zadania zaczyna się tam,
+ * gdzie nazwisko (ten sam odstęp 0,6 rem).
+ */
+.lobby-room
+  .lobby-task-section
+  > .lobby-link-list
+  :is(.lobby-task-title, .lobby-entry-link) {
+  gap: 0.6rem;
+}
+.lobby-room .lobby-task-section .lobby-task-number {
+  margin-inline: calc((1.9rem - 1.375rem) / 2);
+}
+.lobby-room .lobby-task-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--tone, var(--room-lilac));
+  color: var(--room-ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ranking szybkości: zadanie jako wiersz ze stanem, edytor tylko przy braku wzorców. */
+.lobby-room .speed-ranking .speed-ranking-task {
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.5rem;
+  background: var(--editor-surface);
+}
+.lobby-room .speed-ranking .speed-ranking-task + .speed-ranking-task {
+  border-top: 1px solid var(--hairline);
+}
+.lobby-room .speed-ranking-task-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.lobby-room .speed-ranking-task-head h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: 620;
+}
+.lobby-room .speed-ranking-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+.lobby-room .speed-ranking-status[data-status='MISSING'] {
+  color: #f0c992;
+}
+
+/* Uczestnicy: inicjały w kolorowym kółku, nazwisko i identyfikator pod spodem. */
+.lobby-room .lobby-people-table {
+  font-size: 0.8125rem;
+}
+/*
+ * Bez ramki w ramce: tabela wypełnia kartę od krawędzi do krawędzi, wiersze
+ * oddzielone liniami na całą szerokość karty, a skrajne kolumny zaczynają się
+ * i kończą równo z nagłówkiem karty.
+ */
+.lobby-room .lobby-participants > .lobby-card-body {
+  padding: 0;
+}
+.lobby-room .lobby-participants .lobby-progress-scroll {
+  border: 0;
+  border-radius: 0 0 0.65rem 0.65rem;
+  background: none;
+}
+.lobby-room .lobby-participants .lobby-progress-scroll:focus-visible {
+  outline-offset: -2px;
+}
+.lobby-room .lobby-participants .lobby-progress-table tr > :first-child {
+  padding-inline-start: clamp(0.75rem, 2vw, 1.1rem);
+}
+.lobby-room .lobby-participants .lobby-progress-table tr > :last-child {
+  padding-inline-end: clamp(0.75rem, 2vw, 1.1rem);
+}
+.lobby-room .lobby-participants .lobby-progress-table tbody :is(th, td) {
+  border-top-color: var(--hairline);
+}
+.lobby-room .lobby-person {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.lobby-room .lobby-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--room-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.lobby-room .lobby-person-name {
+  display: grid;
+  min-width: 0;
+  font-weight: 600;
+}
+.lobby-room .lobby-progress-identifier {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+/*
+ * Kolumny zadań od lewej (z nagłówkiem), żeby znaki statusów stały jeden pod
+ * drugim; szerokość na najdłuższy status („Nie otwarto”).
+ */
+.lobby-room .lobby-people-table .lobby-progress-task {
+  min-inline-size: 7rem;
+  text-align: start;
+}
+/*
+ * Kolumna numeru indeksu bez minimalnej szerokości, z odstępem 2 rem od
+ * statusów zadań: między nazwiskami a statusami, bliżej statusów.
+ */
+.lobby-room .lobby-people-table .lobby-progress-index {
+  min-inline-size: 0;
+  padding-inline-end: 2rem;
+}
+.lobby-room .lobby-progress-number {
+  display: none;
+}
+/*
+ * Telefon: numer indeksu pod nazwiskiem zamiast osobnej kolumny (i zamiast początku adresu), więc
+ * nazwiska się nie łamią, a statusy widać bez przewijania tabeli w bok.
+ */
+@media (max-width: 40rem) {
+  .lobby-room .lobby-people-table .lobby-progress-index,
+  .lobby-room .lobby-people-table .lobby-progress-identifier[data-instead] {
+    display: none;
+  }
+  .lobby-room .lobby-people-table .lobby-progress-number {
+    display: block;
+  }
+  .lobby-room .lobby-people-table tr > :first-child {
+    inline-size: auto;
+    overflow-wrap: break-word;
+  }
+  .lobby-room .lobby-people-table .lobby-progress-task {
+    min-inline-size: 5.75rem;
+  }
+}
+/* Numer indeksu jak identyfikator: pismem edytora, mniejszy i spokojniejszy od nazwiska. */
+.lobby-room .lobby-people-table td.lobby-progress-index {
+  color: var(--secondary-ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 40rem) {
+  .lobby-room .lobby-invite-tiles .lobby-code-tiles {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .lobby-room .lobby-invite-tiles .lobby-code-tile {
+    font-size: 1.1rem;
+  }
+  .lobby-room .lobby-card-footer > .codelobby-button {
+    width: 100%;
+  }
+}
