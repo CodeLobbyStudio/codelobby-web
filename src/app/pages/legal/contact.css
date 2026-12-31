@@ -1,0 +1,549 @@
+/*
+ * Kontakt: na białym panelu lista spraw (nazwa, słowo o niej i „Napisz” na końcu wiersza), a pod nią, za
+ * cienką linią, pasek do pisania z własnej poczty: oba adresy z kopiowaniem i usługodawca.
+ */
+
+.contact-hero {
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
+  text-align: center;
+}
+
+.contact-hero .showcase-title {
+  max-width: 52rem;
+  text-wrap: balance;
+}
+
+.contact-lead {
+  max-width: 34rem;
+  margin: 0.875rem 0 0;
+  color: #9ca1aa;
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.contact-topics {
+  padding-block-end: var(--showcase-rhythm);
+}
+
+/* Sprawy jedna pod drugą, oddzielone cienką linią: nazwy i przyciski w równych kolumnach. */
+.contact-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-topic {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 2rem;
+  padding-block: 1.125rem;
+}
+
+.contact-list > li + li {
+  border-top: 1px solid var(--showcase-line);
+}
+
+.contact-list > li:first-child .contact-topic {
+  padding-block-start: 0;
+}
+
+.showcase .contact-topic h3 {
+  margin: 0;
+  color: #000;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  filter: none;
+}
+
+.contact-topic p {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--showcase-text);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.showcase-panel .contact-topic p a {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-color: #0000003d;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--ease-quick);
+}
+
+.showcase-panel .contact-topic p a:hover {
+  text-decoration-color: #000;
+}
+
+/* „Napisz” i jego lista, przypięta do prawej krawędzi przycisku, tuż pod nim. */
+.contact-write {
+  position: relative;
+  display: inline-flex;
+}
+
+.contact-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem 0 1rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  color: #18181b;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color var(--ease-quick);
+}
+
+.contact-cta:hover,
+.contact-cta[aria-expanded='true'] {
+  background: #e4e4e7;
+}
+
+.contact-cta:focus-visible {
+  outline: 2px solid var(--showcase-violet);
+  outline-offset: 2px;
+}
+
+.contact-write-chevron.icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: rotate 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.contact-cta[aria-expanded='true'] .contact-write-chevron {
+  rotate: 180deg;
+}
+
+/*
+ * Lista, gdzie napisać: jasna jak panel, pojawia się i znika w 160 ms (przezroczystość i 4 px
+ * w pionie, znika też dzięki przejściu display). Wybór zamyka ją od razu (data-instant).
+ */
+.mail-menu {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + 0.375rem);
+  inset-inline-end: 0;
+  display: grid;
+  /* Tak szeroka, jak jej najdłuższa pozycja (każda w swoich dwóch liniach), nie węższa od przycisku. */
+  inline-size: max-content;
+  min-inline-size: 100%;
+  margin: 0;
+  padding: 0.25rem 0;
+  overflow: hidden;
+  border: 1px solid var(--showcase-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow:
+    0 0.75rem 2rem #0000001f,
+    0 0.125rem 0.375rem #00000014;
+  list-style: none;
+  transition:
+    opacity 160ms ease-out,
+    translate 160ms ease-out,
+    display 160ms allow-discrete;
+}
+
+@starting-style {
+  .mail-menu {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Nad przyciskiem, gdy pod nim kończy się okno (ContactPage). */
+.mail-menu[data-above] {
+  inset-block: auto calc(100% + 0.375rem);
+}
+
+.mail-menu[hidden] {
+  display: none;
+  opacity: 0;
+  translate: 0 -4px;
+  pointer-events: none;
+}
+
+.contact-write[data-instant] .mail-menu {
+  transition: none;
+}
+
+/* Wiersz na całą szerokość listy (i tak podświetlany), 12 px od jej krawędzi do ikony, 10 px do tekstu. */
+.mail-menu a {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.625rem;
+  padding: 0.375rem 0.875rem 0.375rem 0.75rem;
+  color: #09090b;
+  font-size: 0.8125rem;
+  font-weight: 540;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--ease-quick);
+}
+
+.mail-menu a:is(:hover, :focus-visible) {
+  background: #f4f4f5;
+}
+
+.mail-menu a:focus-visible {
+  outline: 2px solid var(--showcase-violet);
+  outline-offset: -2px;
+}
+
+/* Trzy znaki w polu 20 × 20 px (każdy 20 × 15), na środku dwóch linii pozycji. */
+.mail-logo {
+  grid-row: span 2;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #3f3f46;
+}
+
+.mail-menu small {
+  grid-column: 2;
+  color: #71717a;
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+/*
+ * Stopka panelu: pisanie z własnej poczty. Cienka linia nad nią, w jednym rzędzie zachęta, oba
+ * adresy i usługodawca: szary podpis nad każdym, adres czarny z kopiowaniem obok.
+ */
+.contact-direct {
+  display: grid;
+  grid-template-columns: 13rem repeat(3, auto);
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-block-start: 2.5rem;
+  padding-block-start: 2rem;
+  border-top: 1px solid var(--showcase-line);
+}
+
+.showcase .contact-direct-intro h3 {
+  margin: 0;
+  color: #000;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  filter: none;
+}
+
+.contact-direct-intro p {
+  margin: 0.25rem 0 0;
+  color: var(--showcase-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.contact-direct-item {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.125rem;
+  min-width: 0;
+  font-size: 0.9375rem;
+}
+
+.contact-direct-label {
+  margin: 0 0 0.125rem;
+  color: #71717a;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Usługodawca: nazwisko pogrubione jak adresy, pod nim ulica i miasto na szaro, każde w jednej linii. */
+.contact-direct-text {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  color: var(--showcase-text);
+  line-height: 1.5;
+}
+
+.contact-direct-text strong {
+  color: #000;
+  font-weight: 600;
+}
+
+.contact-direct-text span {
+  white-space: nowrap;
+}
+
+/* Adres w pasku cały w jednej linii; gdy cztery kolumny są na to za wąskie, pasek ma dwie. */
+.contact-direct .contact-address {
+  white-space: nowrap;
+}
+
+/* Adres z małym przyciskiem kopiowania tuż obok. */
+.contact-address-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+
+.contact-address {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 540;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact-address:hover {
+  text-decoration: underline;
+  text-decoration-color: #ffffff4d;
+  text-underline-offset: 0.2em;
+}
+
+.showcase-panel .contact-address {
+  color: #000;
+  font-weight: 600;
+}
+
+.showcase-panel .contact-address:hover {
+  text-decoration-color: #0000004d;
+}
+
+/* Kopiowanie: mała ikona przy adresie, z podpowiedzią nad nią. */
+.contact-copy {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.contact-copy-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4375rem;
+  background: transparent;
+  color: var(--muted);
+  transition:
+    color var(--ease-quick),
+    background-color var(--ease-quick);
+}
+
+.contact-copy-button:hover {
+  background: var(--hover-surface);
+  color: var(--ink);
+}
+
+.showcase-panel .contact-copy-button {
+  color: #71717a;
+}
+
+.showcase-panel .contact-copy-button:hover {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+/*
+ * Po skopiowaniu ikona na chwilę (1,5 s) przechodzi w zielony znaczek: oba w tym samym miejscu i tej
+ * samej wielkości, przenikają się w 150 ms. Bez osobnego tła i obrysu.
+ */
+.contact-copy-button .icon {
+  grid-area: 1 / 1;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  transition: opacity 150ms ease;
+}
+
+.contact-copy-done.icon {
+  color: var(--success);
+  opacity: 0;
+}
+
+.showcase-panel .contact-copy-done.icon {
+  color: #16a34a;
+}
+
+.contact-copy-button[data-copied='yes'] .contact-copy-icon {
+  opacity: 0;
+}
+
+.contact-copy-button[data-copied='yes'] .contact-copy-done {
+  opacity: 1;
+}
+
+/* Łatwiej trafić: klikalne pole 40 × 40 px wokół ikony, która sama się nie powiększa (bez przesunięć). */
+.contact-copy-button::after {
+  content: '';
+  position: absolute;
+  inset: -0.375rem;
+  border-radius: 0.625rem;
+}
+
+/*
+ * Podpowiedź „Kopiuj adres”: po chwili pod kursorem, od razu przy fokusie z klawiatury; po kliknięciu
+ * znika, dopóki kursor (albo fokus) nie odejdzie. Zostaje tylko, gdy kopiowanie się nie udało.
+ */
+.contact-tip {
+  position: absolute;
+  z-index: 6;
+  inset-block-end: calc(100% + 0.375rem);
+  inset-inline-start: 50%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.375rem;
+  background: var(--raised);
+  box-shadow: 0 0.25rem 0.75rem #0008;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 510;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 2px;
+  transition:
+    opacity 120ms ease-out,
+    translate 120ms ease-out;
+}
+
+.contact-copy-button:hover:not([data-tip-off]) + .contact-tip {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 250ms;
+}
+
+.contact-copy-button:focus-visible:not([data-tip-off]) + .contact-tip,
+.contact-copy-button[data-copied='failed'] + .contact-tip {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0s;
+}
+
+/* Pasek: gdy adres z kopiowaniem nie mieści się w kolumnie, zachęta stoi nad dwiema szerszymi. */
+@media (max-width: 71.9375rem) {
+  .contact-direct {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-direct-intro {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Telefon: wszystko w jednej kolumnie. */
+@media (max-width: 47.9375rem) {
+  .contact-direct {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-topic {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.25rem;
+  }
+
+  .contact-topic .contact-write {
+    margin-block-start: 0.75rem;
+  }
+
+  .mail-menu {
+    inset-inline: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-cta,
+  .contact-write-chevron,
+  .mail-menu,
+  .mail-menu a,
+  .contact-copy-button,
+  .contact-copy-button .icon,
+  .contact-tip,
+  .showcase-panel .contact-topic p a {
+    transition: none;
+  }
+}
+
+/*
+ * Wejście na stronę (jak na profil, dokumenty i Zespół): hasło i wstęp pojawiają się po
+ * kolei (co 70 ms), unosząc się o 12 px (640 ms, łagodnie hamując). Biały panel się rozwija jak
+ * w profilu (showcase.css, .showcase-reveal: od 200 ms, 720 ms na zwykłym laptopie, na wyższym oknie
+ * szybciej), kafelki pojawiają się po kolei (co 60 ms), na końcu pasek z adresami i stopka. Przy
+ * ograniczonym ruchu wszystko od razu na miejscu.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .contact-hero > :is(.showcase-title, .contact-lead) {
+    animation: contact-rise 640ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+
+  .contact-hero > .contact-lead {
+    animation-delay: 70ms;
+  }
+
+  .contact-list > li {
+    animation: contact-rise 560ms cubic-bezier(0.25, 1, 0.5, 1) 380ms backwards;
+  }
+
+  .contact-list > li:nth-child(2) {
+    animation-delay: 420ms;
+  }
+
+  .contact-list > li:nth-child(3) {
+    animation-delay: 460ms;
+  }
+
+  .contact-list > li:nth-child(4) {
+    animation-delay: 500ms;
+  }
+
+  .contact-list > li:nth-child(n + 5) {
+    animation-delay: 540ms;
+  }
+
+  .contact-topics .contact-direct {
+    animation: contact-rise 560ms cubic-bezier(0.25, 1, 0.5, 1) 620ms backwards;
+  }
+
+  html.has-contact-page .site-footer {
+    animation: contact-fade 420ms ease-out 700ms backwards;
+  }
+}
+
+@keyframes contact-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes contact-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Z innej strony na Kontakt: zmiana strony nie przenika całego obrazu (stara strona znika od
+ * razu), bo strona wchodzi sama, kawałek po kawałku; inaczej oba ruchy nakładałyby się.
+ */
+html.page-transition.has-contact-page::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html.page-transition.has-contact-page::view-transition-new(root) {
+  animation: none;
+}

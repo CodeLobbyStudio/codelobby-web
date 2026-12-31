@@ -1,0 +1,398 @@
+/*
+ * Regulamin i Polityka prywatności w stylu stron Kontakt i Zespół (części wspólne: showcase.css),
+ * tak jak dokumenty pokazuje Positive Group: na środku plakietka, tytuł, szary wstęp i przełącznik
+ * dokumentów, a tekst na białym panelu. Na panelu z lewej przyklejony spis treści z zaznaczoną
+ * czytaną częścią, z prawej data obowiązywania i treść wygodna do czytania (ok. 85 znaków
+ * w wierszu). Na telefonie bez spisu.
+ */
+.legal-page {
+  padding-block-end: var(--showcase-rhythm);
+}
+
+/* Na dokumentach skok do kotwicy liczy się od samego nagłówka strony (do tego 24 px z nagłówka części). */
+html.has-legal-page {
+  scroll-padding-top: calc(
+    var(--sticky-header-height, 0px) - var(--header-tucks, 0px)
+  );
+}
+
+.legal-page :is(a[href], button:not(:disabled)) {
+  cursor: pointer;
+}
+
+.legal-hero {
+  display: grid;
+  justify-items: center;
+  /* Te same odstępy co na górze profilu (profile.css): plakietka, tytuł, wstęp, przełącznik, panel. */
+  padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
+  text-align: center;
+}
+
+.legal-hero-text {
+  display: grid;
+  justify-self: stretch;
+  justify-items: center;
+}
+
+/* Tytuły i wstępy obu dokumentów w jednym miejscu (wysokość z wyższego); widać otwarty, od góry: stały odstęp pod plakietką/osobą, zapas zostaje nad przełącznikiem. */
+.legal-hero-layer {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.legal-hero-layer[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.legal-hero .showcase-title {
+  max-width: 40rem;
+  text-wrap: balance;
+}
+
+.legal-lead {
+  max-width: 34rem;
+  margin: 0.875rem 0 0;
+  color: #9ca1aa;
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Przełącznik dokumentów pod wstępem (styl: showcase.css). */
+.legal-hero .showcase-switch {
+  margin-block-start: 1.3125rem;
+}
+
+/*
+ * Panel z tekstem: spis treści i treść razem na środku panelu. Panel zostaje przy zmianie
+ * dokumentu (zmienia tylko wysokość), wymienia się to, co w środku (.legal-panel-body).
+ */
+.showcase-panel.legal-panel {
+  padding-block: 3.5rem 4rem;
+}
+
+.legal-panel-body {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 44rem);
+  justify-content: center;
+  column-gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+/*
+ * Spis treści stoi w miejscu: przyklejony pod nagłówkiem strony, nie wyżej niż na górze panelu.
+ * Za długi przewija się sam (.legal-contents-list).
+ */
+.legal-aside {
+  position: sticky;
+  inset-block-start: calc(var(--sticky-header-height, 0px) + 2rem);
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(100dvh - var(--sticky-header-height, 0px) - 4rem);
+}
+
+.legal-contents {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.legal-contents p {
+  flex: none;
+  margin: 0 0 0.875rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.legal-contents-list {
+  position: relative;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #0000001f transparent;
+}
+
+/*
+ * Przewijany spis zatrzymuje kółko u siebie (na końcu listy strona nie rusza). Krótki, mieszczący
+ * się spis tego nie robi: nad nim kółko przewija stronę (LegalLayout ustawia data-scrolls).
+ */
+.legal-contents-list[data-scrolls] {
+  overscroll-behavior: contain;
+}
+
+/* Spis na cienkiej szynie; czytana część czarna, a znacznik na szynie stoi przy niej. */
+.legal-contents ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-inline-start: 1px solid var(--showcase-line);
+  list-style: none;
+}
+
+.legal-contents a {
+  display: block;
+  padding: 0.3rem 0.5rem 0.3rem 0.85rem;
+  border-radius: 0.25rem;
+  color: #71717a;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color 110ms ease-out;
+}
+
+.legal-contents a:hover {
+  color: #27272a;
+}
+
+/* Czytana część tylko ciemniejsza (bez pogrubienia: tekst spisu nie zmienia szerokości). */
+.legal-contents a[aria-current='true'] {
+  color: #000;
+}
+
+/* W przewijanej liście obrys fokusu do środka, żeby nie był ucięty. */
+.legal-contents a:focus-visible {
+  outline-color: var(--showcase-violet);
+  outline-offset: -2px;
+}
+
+/*
+ * Znacznik czytanej części: odcinek szyny wysoki jak nazwa części (jedna linia albo dwie), 2 px na
+ * szynie 1 px. Zmienia miejsce od razu, bez animacji.
+ */
+.legal-contents-mark {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -0.5px;
+  inline-size: 2px;
+  block-size: 1px;
+  background: #000;
+  transform: scaleY(0);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* Data obowiązywania nad tekstem, jak wersja dokumentu u wzorca. */
+.legal-meta {
+  display: inline-flex;
+  margin: 0 0 2.25rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  color: var(--showcase-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/*
+ * Jedna skala odstępów: przed nagłówkiem części, pod nagłówkiem, między akapitami (i listami,
+ * i wyróżnionymi akapitami) i między punktami listy.
+ */
+.legal-body {
+  --legal-part: 2.75rem;
+  --legal-under-heading: 0.75rem;
+  --legal-block: 0.875rem;
+  --legal-item: 0.5rem;
+  color: #3f3f46;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.legal-body h2 {
+  margin: var(--legal-part) 0 var(--legal-under-heading);
+  color: #000;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.35;
+  /* Przy skoku do części (spis, link z kotwicą) tytuł staje 24 px pod przyklejonym nagłówkiem. */
+  scroll-margin-block-start: 1.5rem;
+  filter: none;
+}
+
+/* Fokus trafia tu po wyborze części ze spisu (czytnik ekranu ją odczyta); bez obrysu. */
+.legal-body h2:focus {
+  outline: none;
+}
+
+.legal-body > section:first-child h2,
+.legal-body > :first-child {
+  margin-block-start: 0;
+}
+
+.legal-body p,
+.legal-body ul,
+.legal-body ol {
+  margin: 0 0 var(--legal-block);
+}
+
+.legal-body section > :last-child {
+  margin-block-end: 0;
+}
+
+.legal-body ul,
+.legal-body ol {
+  padding-inline-start: 1.25rem;
+}
+
+.legal-body li::marker {
+  color: #a1a1aa;
+}
+
+.legal-body li + li {
+  margin-block-start: var(--legal-item);
+}
+
+.legal-body strong {
+  color: #18181b;
+  font-weight: 600;
+}
+
+.legal-body :is(p, li) > a {
+  color: #000;
+  text-decoration-color: #00000040;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 110ms ease-out;
+}
+
+.legal-body :is(p, li) > a:hover {
+  text-decoration-color: currentColor;
+}
+
+.legal-body code {
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.3rem;
+  background: #f4f4f5;
+  color: #18181b;
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.85em;
+}
+
+/* Akapit, który przepisy każą podać osobno i wyraźnie (np. prawo sprzeciwu, art. 21 RODO). */
+.legal-body .legal-callout {
+  margin-block: 0 var(--legal-block);
+  padding: 0.85rem 1rem;
+  border-inline-start: 2px solid #d4d4d8;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: #fafafa;
+}
+
+.legal-missing {
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  background: #fef08a;
+  color: #713f12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-contents a,
+  .legal-body :is(p, li) > a {
+    transition: none;
+  }
+}
+
+/* Węziej: sam tekst na panelu, bez spisu treści (dokumenty przełącza pigułka nad panelem). */
+@media (max-width: 60rem) {
+  .showcase-panel.legal-panel {
+    padding-block: 2.5rem 3rem;
+  }
+
+  .legal-panel-body {
+    grid-template-columns: minmax(0, 44rem);
+  }
+
+  .legal-aside {
+    display: none;
+  }
+}
+
+@media (max-width: 47.9375rem) {
+  .showcase-panel.legal-panel {
+    padding-block: 2rem 2.5rem;
+  }
+}
+
+/*
+ * Wejście na dokument (jak na profil): plakietka, tytuł ze wstępem i przełącznik pojawiają się po
+ * kolei (co 70 ms), unosząc się o 12 px (640 ms, łagodnie hamując). Panel się rozwija: od razu
+ * biały, otwiera się z góry w dół (720 ms; do dołu okna, dalsza część jest i tak poza ekranem),
+ * jego treść pojawia się, gdy się otwiera, a stopka na końcu. Przy zmianie dokumentu te elementy
+ * zostają na ekranie (zmianę animuje usePanelSwitch).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .legal-hero > .legal-hero-text,
+  .legal-hero > .showcase-switch {
+    animation: legal-rise 640ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+
+  .legal-hero > .showcase-switch {
+    animation-delay: 70ms;
+  }
+
+  .legal-page > .legal-panel {
+    animation: legal-unfold 720ms cubic-bezier(0.45, 0, 0.2, 1) 200ms backwards;
+  }
+
+  .legal-panel > .legal-panel-body {
+    animation: legal-rise 520ms cubic-bezier(0.25, 1, 0.5, 1) 380ms backwards;
+  }
+
+  html.has-legal-page .site-footer {
+    animation: legal-fade 420ms ease-out 640ms backwards;
+  }
+}
+
+@keyframes legal-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes legal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes legal-unfold {
+  from {
+    clip-path: inset(0 0 calc(100% - 2.5rem) 0 round 1.25rem);
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  to {
+    /* Do dołu okna, a po przewinięciu w trakcie o tyle dalej (--unfold-scrolled, styles.css). */
+    clip-path: inset(
+      0 0 max(0px, calc(100% - 100vh - var(--unfold-scrolled, 0px))) 0 round
+        1.25rem
+    );
+    translate: 0 0;
+  }
+}
+
+/*
+ * Z innej strony na dokument: zmiana strony nie przenika całego obrazu (stara strona znika od
+ * razu), bo dokument wchodzi sam, kawałek po kawałku; inaczej oba ruchy nakładałyby się.
+ */
+html.page-transition.has-legal-page::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html.page-transition.has-legal-page::view-transition-new(root) {
+  animation: none;
+}

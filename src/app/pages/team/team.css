@@ -1,0 +1,516 @@
+/*
+ * „Zespół” w układzie strony zespołu Positive Group: hasło z opisem i przyciskiem obok, biały panel
+ * z kartami osób (miejsce na zdjęcie na górze, na czarnym dole imię i nazwisko, rola i przycisk
+ * LinkedIn). Części wspólne ze stroną Kontakt (kolumna, plakietka, hasło, panel): showcase.css.
+ */
+
+/* Otwarcie: hasło po lewej, opis i przycisk po prawej, dołem w jednej linii. */
+.team-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  padding-block: clamp(3rem, 5.4vw, 4.8rem) var(--showcase-rhythm);
+}
+
+.team-hero h1 {
+  max-width: 48rem;
+}
+
+.team-hero-aside p {
+  margin: 0 0 1.25rem;
+  color: #9ca1aa;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Biały panel z ludźmi. */
+.team-section {
+  padding-block-end: var(--showcase-rhythm);
+}
+
+/* Rzędy kart: najpierw dwie osoby, potem po trzy; 12 px między kartami. */
+.team-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 2.5rem;
+}
+
+.team-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/*
+ * Karta: zdjęcie na całą szerokość w proporcjach 23 : 20 (cała postać, bez przybliżania, jak na
+ * kartach wzorca), pod nim czarna część z imieniem i rolą. Rozwinięta (najechana myszą, otwarta
+ * strzałką na ekranie dotykowym albo z fokusem klawiatury na LinkedInie) wjeżdża na całą kartę
+ * w fiolecie: obok imienia wysuwa się okrągły awatar, pod nim pojawia się opis, przycisk zostaje
+ * na dole.
+ *
+ * Płynnie przy każdym obciążeniu: rozwijanie tylko przesuwa i przenika (translate, transform,
+ * opacity), bo te dwie rzeczy przeglądarka animuje sama na karcie graficznej, bez liczenia układu
+ * i bez malowania w każdej klatce (web.dev, „Stick to compositor-only properties”). Treść leży więc
+ * od początku tak jak w otwartej karcie, na całą jej wysokość, a w zamkniętej jest zsunięta w dół
+ * o wysokość zdjęcia; tekst nigdy nie zawija się od nowa w trakcie ruchu (dawniej rola przeskakiwała
+ * 1 → 3 → 2 wiersze). Imię z rolą zamkniętej karty (pełna szerokość) przenika się z imieniem obok
+ * awatara. Ruch 400 ms przy otwieraniu, 320 ms przy zamykaniu, mocno hamujący: większość drogi
+ * w pierwszej ćwiartce, więc karta reaguje od razu (NN/g: duże zmiany 200–400 ms, wyjście krócej).
+ */
+.team-card {
+  --team-card-rest: 12.5rem;
+  --team-card-pad-inline: 1.5rem;
+  --team-card-open: 400ms;
+  --team-card-close: 320ms;
+  --team-card-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Od lewej krawędzi imienia do imienia obok awatara: awatar i odstęp. */
+  --team-card-shift: 5.75rem;
+  position: relative;
+  width: calc((100% - 1.5rem) / 3);
+  padding-block-end: var(--team-card-rest);
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: #f4f4f5;
+  isolation: isolate;
+}
+
+.team-card-photo {
+  aspect-ratio: 23 / 20;
+}
+
+.team-card-photo img,
+.team-card-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * Treść na całą wysokość karty; zamknięta zsunięta o wysokość zdjęcia (100% − część dolna), o 1 px
+ * mniej: przesunięta warstwa trafia w ułamek piksela i bez tego między zdjęciem a czernią
+ * prześwitywała szara kreska tła karty.
+ */
+.team-card-content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2rem var(--team-card-pad-inline);
+  background: #000;
+  color: #fff;
+  translate: 0 calc(100% - var(--team-card-rest) - 1px);
+  transition: translate var(--team-card-close) var(--team-card-ease);
+  /* Własna warstwa od wejścia na stronę (pięć kart): pierwsze najechanie nie czeka na jej
+     utworzenie i odmalowanie. */
+  will-change: translate;
+}
+
+/* Z przyciskiem LinkedIn opis kończy się nad nim (przycisk 2,5 rem, 1,25 rem odstępu). */
+.team-card:has(.team-card-connect) .team-card-content {
+  padding-block-end: 5.75rem;
+}
+
+/* Fiolet otwartej karty: warstwa pod tekstem, która się pojawia (zamiast zmiany koloru tła). */
+.team-card-content::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--showcase-violet);
+  content: '';
+  opacity: 0;
+  transition: opacity var(--team-card-close) var(--team-card-ease);
+}
+
+.team-card-info {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.team-card-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  margin-inline-end: 0.75rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffffff29;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateX(-3rem) scale(0.9);
+  transition:
+    opacity 150ms ease-out,
+    transform var(--team-card-close) var(--team-card-ease);
+}
+
+/* Imię i rola obok awatara (otwarta karta); w zamkniętej ukryte, na miejscu imienia z etykiety. */
+.team-card-details {
+  min-width: 0;
+  opacity: 0;
+  translate: calc(-1 * var(--team-card-shift)) -1rem;
+  transition:
+    opacity 90ms ease-out,
+    translate var(--team-card-close) var(--team-card-ease);
+}
+
+/* Imię i rola zamkniętej karty: na górze czarnej części, na całą szerokość. */
+.team-card-label {
+  position: absolute;
+  inset: 0 0 auto;
+  transition:
+    opacity 180ms ease-out 70ms,
+    translate var(--team-card-close) var(--team-card-ease);
+}
+
+.team-page .team-card h3,
+.team-card-label .team-card-label-name {
+  margin: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  filter: none;
+}
+
+.team-card-details p,
+.team-card-label p:not(.team-card-label-name) {
+  margin: 0.25rem 0 0;
+  color: #fff;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* Opis: pod imieniem, w zamkniętej karcie przezroczysty i niedostępny; pojawia się, gdy karta już
+   prawie wjechała, a przy zamykaniu znika od razu. */
+.team-card-bio {
+  width: 100%;
+  margin-block-start: 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.5rem;
+  transition:
+    opacity 120ms ease-out,
+    translate var(--team-card-close) var(--team-card-ease),
+    visibility 0s linear 120ms;
+}
+
+.team-card-bio p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Przycisk LinkedIn: zawsze u dołu karty, nad treścią; nie rusza się, gdy karta się rozwija. */
+.team-page .team-card-connect {
+  position: absolute;
+  bottom: 2rem;
+  left: var(--team-card-pad-inline);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #000;
+  font-size: 0.9375rem;
+  font-weight: 590;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+.team-page a.team-card-connect:hover {
+  background: #e4e4e7;
+  color: #000;
+}
+
+.team-card-mark {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+/* Strzałka (u wzorca na telefonie, na środku nad imieniem); z myszą widać ją tylko z klawiatury. */
+.team-card-toggle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 1.875rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: #fff;
+  opacity: 0;
+  translate: -50% 0;
+}
+
+.team-card-toggle:focus-visible {
+  opacity: 1;
+  outline-offset: -2px;
+}
+
+.team-card-toggle svg {
+  width: 0.9375rem;
+  height: 0.75rem;
+  rotate: 180deg;
+  transition: rotate var(--team-card-close) var(--team-card-ease);
+}
+
+/*
+ * Rozwinięta karta (otwarta strzałką, z fokusem na LinkedInie, a z myszą najechana): treść
+ * wjeżdża na całą kartę, fiolet się pojawia, awatar wysuwa, imię przechodzi obok niego, opis
+ * pojawia się na końcu.
+ */
+.team-card:is([data-open], :has(.team-card-connect:focus-visible))
+  .team-card-content {
+  translate: 0 0;
+  transition-duration: var(--team-card-open);
+}
+
+.team-card:is([data-open], :has(.team-card-connect:focus-visible))
+  .team-card-content::before {
+  opacity: 1;
+  transition-duration: var(--team-card-open);
+}
+
+.team-card:is([data-open], :has(.team-card-connect:focus-visible))
+  .team-card-avatar {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms ease-out,
+    transform var(--team-card-open) var(--team-card-ease);
+}
+
+.team-card:is([data-open], :has(.team-card-connect:focus-visible))
+  .team-card-details {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 180ms ease-out 60ms,
+    translate var(--team-card-open) var(--team-card-ease);
+}
+
+.team-card:is([data-open], :has(.team-card-connect:focus-visible))
+  .team-card-label {
+  opacity: 0;
+  translate: var(--team-card-shift) 1rem;
+  transition:
+    opacity 90ms ease-out,
+    translate var(--team-card-open) var(--team-card-ease);
+}
+
+.team-card:is([data-open], :has(.team-card-connect:focus-visible))
+  .team-card-bio {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 260ms ease-out 160ms,
+    translate var(--team-card-open) var(--team-card-ease),
+    visibility 0s;
+}
+
+.team-card[data-open] .team-card-toggle svg {
+  rotate: 0deg;
+  transition-duration: var(--team-card-open);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .team-card:hover .team-card-content {
+    translate: 0 0;
+    transition-duration: var(--team-card-open);
+  }
+
+  .team-card:hover .team-card-content::before {
+    opacity: 1;
+    transition-duration: var(--team-card-open);
+  }
+
+  .team-card:hover .team-card-avatar {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 260ms ease-out,
+      transform var(--team-card-open) var(--team-card-ease);
+  }
+
+  .team-card:hover .team-card-details {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 180ms ease-out 60ms,
+      translate var(--team-card-open) var(--team-card-ease);
+  }
+
+  .team-card:hover .team-card-label {
+    opacity: 0;
+    translate: var(--team-card-shift) 1rem;
+    transition:
+      opacity 90ms ease-out,
+      translate var(--team-card-open) var(--team-card-ease);
+  }
+
+  .team-card:hover .team-card-bio {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 260ms ease-out 160ms,
+      translate var(--team-card-open) var(--team-card-ease),
+      visibility 0s;
+  }
+}
+
+/* Ekran dotykowy: strzałka widoczna, a stuknięcie w całą czarną część rozwija i zwija kartę. */
+@media (hover: none), (pointer: coarse) {
+  .team-card-toggle {
+    inset: 0;
+    place-items: start center;
+    width: auto;
+    height: auto;
+    padding-block-start: 0.625rem;
+    border-radius: 0;
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* Węziej: dwie karty w rzędzie, opis pod hasłem, ciaśniej w karcie (jak u wzorca do 991 px). */
+@media (max-width: 61.9375rem) {
+  .team-hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .team-card {
+    --team-card-pad-inline: 1rem;
+    width: calc((100% - 0.75rem) / 2);
+  }
+}
+
+/* Telefon: karty na całą szerokość, panel ciaśniej. */
+@media (max-width: 47.9375rem) {
+  .team-grid {
+    margin-block-start: 1.75rem;
+  }
+
+  .team-card {
+    --team-card-pad-inline: 1.25rem;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-page .team-card-content::before,
+  .team-page
+    :is(
+      .team-card-content,
+      .team-card-avatar,
+      .team-card-details,
+      .team-card-label,
+      .team-card-bio,
+      .team-card-toggle svg,
+      .team-card-connect
+    ) {
+    transition: none !important;
+  }
+}
+
+/*
+ * Wejście na stronę (jak na profil i dokumenty): plakietka, hasło i opis z przyciskiem pojawiają
+ * się po kolei (co 70 ms), unosząc się o 12 px (640 ms, łagodnie hamując). Biały panel się rozwija
+ * jak w profilu (showcase.css, .showcase-reveal: od 200 ms, 720 ms na zwykłym laptopie, na wyższym
+ * oknie szybciej), napis i tytuł panelu pojawiają się, gdy się otwiera, a karty po kolei (co
+ * 60 ms). Stopka na końcu. Przy ograniczonym ruchu wszystko od razu na miejscu.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .team-hero-main > .showcase-badge,
+  .team-hero-main > .showcase-title,
+  .team-hero-aside {
+    animation: team-rise 640ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+
+  .team-hero-main > .showcase-title {
+    animation-delay: 70ms;
+  }
+
+  .team-hero-aside {
+    animation-delay: 140ms;
+  }
+
+  .team-section .showcase-panel > :is(.showcase-eyebrow, h2) {
+    animation: team-rise 520ms cubic-bezier(0.25, 1, 0.5, 1) 380ms backwards;
+  }
+
+  .team-row > .team-card {
+    animation: team-rise 560ms cubic-bezier(0.25, 1, 0.5, 1) 440ms backwards;
+  }
+
+  .team-row > .team-card:nth-child(2) {
+    animation-delay: 500ms;
+  }
+
+  .team-row > .team-card:nth-child(3) {
+    animation-delay: 560ms;
+  }
+
+  .team-row + .team-row > .team-card {
+    animation-delay: 560ms;
+  }
+
+  .team-row + .team-row > .team-card:nth-child(2) {
+    animation-delay: 620ms;
+  }
+
+  .team-row + .team-row > .team-card:nth-child(n + 3) {
+    animation-delay: 680ms;
+  }
+
+  html.has-team-page .site-footer {
+    animation: team-fade 420ms ease-out 700ms backwards;
+  }
+}
+
+@keyframes team-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes team-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Z innej strony na Zespół: zmiana strony nie przenika całego obrazu (stara strona znika od razu),
+ * bo strona wchodzi sama, kawałek po kawałku; inaczej oba ruchy nakładałyby się.
+ */
+html.page-transition.has-team-page::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html.page-transition.has-team-page::view-transition-new(root) {
+  animation: none;
+}

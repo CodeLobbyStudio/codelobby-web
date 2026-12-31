@@ -1,0 +1,288 @@
+/*
+ * Strony w stylu Positive Group (Zespół, Kontakt, profil, lobby, strona główna): części wspólne.
+ * Kolumna treści od logo do prawej krawędzi przycisków nagłówka, plakietka nad hasłem, duże hasło,
+ * biały panel z nadtytułem i nagłówkiem.
+ */
+.showcase {
+  --showcase-coral: #ff5b49;
+  /* Akcent tych stron (u Positive ich fiolet): odcień naszego akcentu, ciemniejszy, by biały tekst
+     miał kontrast 5.8:1. */
+  --showcase-violet: #5a4fe0;
+  --showcase-violet-hover: #4c42d1;
+  --showcase-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --showcase-rhythm: clamp(3.6rem, 7.2vw, 5.6rem);
+  /* Na białym panelu: obrys kafelków i szary tekst. */
+  --showcase-line: #e4e4e7;
+  --showcase-text: #52525c;
+  width: min(calc(100% - 2 * var(--gutter)), var(--content-width));
+  margin-inline: auto;
+  color: var(--ink);
+}
+
+/* Plakietka: ciemna pigułka z koralową etykietą. */
+.showcase-badge {
+  display: inline-flex;
+  margin: 0 0 1.25rem;
+  padding: 0.375rem;
+  border-radius: 3rem;
+  background: #18181b;
+}
+
+.showcase-badge span {
+  padding: 0.375rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--showcase-coral);
+  color: #000;
+  font-size: 0.6875rem;
+  font-weight: 510;
+  line-height: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.showcase .showcase-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-feature-settings: normal;
+  font-size: 2.75rem;
+  font-weight: 620;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  filter: none;
+}
+
+/* Druga część hasła, przygaszona (jak u wzorca). */
+.showcase-title-muted {
+  color: var(--muted);
+}
+
+.showcase-panel {
+  padding: 3rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #000;
+}
+
+.showcase-eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--showcase-coral);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Nagłówek samego panelu (nie nagłówki w jego treści, np. części dokumentu). */
+.showcase .showcase-panel > h2 {
+  margin: 0;
+  color: #000;
+  font-size: clamp(1.625rem, 3.1vw, 2rem);
+  font-weight: 590;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  filter: none;
+}
+
+/* Pierwsze słowo nagłówka na panelu, szare. */
+.showcase-muted {
+  color: var(--showcase-text);
+}
+
+@media (max-width: 47.9375rem) {
+  .showcase .showcase-title {
+    font-size: 2.125rem;
+  }
+
+  .showcase-panel {
+    padding: 2rem 1.25rem;
+  }
+}
+
+/*
+ * Przełącznik stron obok siebie (SegmentedSwitch: Regulamin | Polityka prywatności, kategorie
+ * profilu): ciemna pigułka jak plakietka, a w niej biała pod otwartą stroną. Przy zmianie strony
+ * rusza się tylko ona: przesuwa się pod nową i dopasowuje szerokość, łagodnie hamując; krok do
+ * sąsiedniej strony ok. 240 ms, skok przez kilka do ok. 420 ms (czas ustawia SegmentedSwitch), przy
+ * szybkim klikaniu od miejsca, w którym akurat jest. Nazwy są rysowane w trybie „różnica”: każda
+ * litera jest ciemna dokładnie tam, gdzie leży biała pigułka, i jasna obok, w każdej chwili ruchu
+ * (także nad stronami, nad którymi pigułka tylko przelatuje). Za wąski rząd przewija się w bok.
+ */
+.showcase-switch {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  max-width: 100%;
+  gap: 0.25rem;
+  padding: 0.3125rem;
+  overflow-x: auto;
+  border-radius: 100vmax;
+  background: #18181b;
+  scrollbar-width: none;
+}
+
+.showcase-switch::-webkit-scrollbar {
+  display: none;
+}
+
+.showcase-switch-thumb {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-radius: 100vmax;
+  background: #fff;
+  pointer-events: none;
+}
+
+.showcase-switch-thumb[data-placed] {
+  transition-duration: 260ms;
+  transition-property: transform, width, height;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.showcase-switch a {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.4375rem 0.9375rem;
+  border-radius: 100vmax;
+  color: #a3a3a3;
+  font-size: 0.875rem;
+  font-weight: 510;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 110ms ease-out;
+}
+
+/*
+ * Ikona na wysokości wielkich liter (od ich góry do linii bazowej), a nie na środku wiersza: tam
+ * wypadała 1 px za nisko i wystawała pod linię bazową.
+ */
+.showcase-switch a .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  translate: 0 -0.0625rem;
+}
+
+.showcase-switch a:hover {
+  color: #d4d4d4;
+}
+
+/* Otwarta strona najjaśniejsza: w trybie „różnica” nad białą pigułką wychodzi prawie czarna. */
+.showcase-switch a[aria-current='page'] {
+  color: #f6f6f6;
+}
+
+.showcase-switch-text {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  mix-blend-mode: difference;
+}
+
+/* „i” idzie zawsze z następnym słowem (BoundWords). */
+.bound-words {
+  white-space: nowrap;
+}
+
+/* Fokus z klawiatury od razu: wyraźna obwódka, widoczna i na ciemnym, i na białej pigułce. */
+.showcase-switch a:focus-visible {
+  outline: 2px solid #a5a1ff;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-switch-thumb[data-placed],
+  .showcase-switch a {
+    transition: none;
+  }
+}
+
+/*
+ * Biały panel rozwija się przy wejściu na stronę (Zespół, Kontakt) jak w profilu: od razu biały,
+ * otwiera się z góry w dół, miękko ruszając i hamując, 720 ms od 200 ms, z nim treść panelu, każda
+ * swoim ruchem.
+ *
+ * Do dołu okna, który liczy ShowcaseReveal przy otwarciu strony (--showcase-reveal-to: od górnej
+ * krawędzi panelu do dolnej krawędzi okna), a nie do „100vh poniżej panelu” jak w profilu: panel
+ * profilu jest krótki i cały na ekranie, więc odsłanianie widać przez całe 720 ms; tu panel jest
+ * wysoki, więc krawędź mijała dół okna w połowie ruchu, a resztę jechała już poza ekranem (pomiar:
+ * na laptopie i monitorze widoczna część odsłonięta ok. 250 ms wcześniej niż w profilu, wyglądało to
+ * na mignięcie). Teraz krawędź dojeżdża do dołu okna dokładnie na końcu ruchu, na każdym ekranie;
+ * na wyższym w tym samym czasie odsłania więcej, czyli jedzie szybciej.
+ *
+ * Bez clip-path, którego przeglądarka nie umie przejąć (malowała cały panel od nowa w każdej klatce,
+ * web.dev, „Stick to compositor-only properties”): odsłania ramka .showcase-reveal (przycina to, co
+ * z niej wystaje, rogi jak panel), która zjeżdża w dół, a panel w niej jedzie o tyle samo w górę.
+ * Oba ruchy to przesunięcia, które liczy sama karta graficzna, i znoszą się co do piksela: panel
+ * stoi (poza wspólnym uniesieniem o 12 px), a dolna krawędź ramki z zaokrąglonymi rogami odsłania go
+ * coraz niżej, dokładnie jak inset(… round 1.25rem) w profilu.
+ */
+/*
+ * Odległość od górnej krawędzi panelu do dołu okna: nie dziedziczy się, ShowcaseReveal ustawia ją
+ * tylko ramce i panelowi; dziedziczona kazała przeliczać style całej treści panelu w chwili
+ * zmiany strony. Bez pomiaru panel odsłania się cały (bardzo duża wartość).
+ */
+@property --showcase-reveal-to {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 100000px;
+}
+
+.showcase-reveal {
+  border-radius: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-reveal {
+    animation: showcase-reveal 720ms cubic-bezier(0.45, 0, 0.2, 1) 200ms
+      backwards;
+  }
+
+  .showcase-reveal > .showcase-panel {
+    animation: showcase-reveal-panel 720ms cubic-bezier(0.45, 0, 0.2, 1) 200ms
+      backwards;
+  }
+}
+
+/* Ramka: przycina tylko w trakcie (potem lista „Napisz” czy podpowiedź mogą z niej wystawać). */
+@keyframes showcase-reveal {
+  from {
+    overflow: clip;
+    opacity: 0;
+    translate: 0 calc(2.5rem + 0.75rem - 100%);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  to {
+    overflow: clip;
+    /* Po przewinięciu w trakcie o tyle dalej (--unfold-scrolled, styles.css). */
+    translate: 0
+      min(
+        0px,
+        calc(var(--showcase-reveal-to) + var(--unfold-scrolled, 0px) - 100%)
+      );
+  }
+}
+
+/* Panel: o tyle samo w drugą stronę (bez wspólnego uniesienia o 0,75 rem, które zostaje ramce). */
+@keyframes showcase-reveal-panel {
+  from {
+    translate: 0 calc(100% - 2.5rem);
+  }
+
+  to {
+    translate: 0
+      max(
+        0px,
+        calc(100% - var(--showcase-reveal-to) - var(--unfold-scrolled, 0px))
+      );
+  }
+}
