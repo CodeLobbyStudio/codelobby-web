@@ -1,0 +1,612 @@
+/*
+ * Ekrany na białym panelu: logowanie, rejestracja, hasło i linki z e-maili (SignInFrame),
+ * „Wylogować się?” i operacje z profilu (nowy adres e-mail, hasło, wylogowanie ze wszystkich
+ * urządzeń, usunięcie konta). Bez nagłówka, na środku, w kolorach profilu: biały panel, ciemny
+ * tekst, jasne pola z fioletowym fokusem, fioletowy główny przycisk (czerwony przy usuwaniu konta),
+ * jasnoszary „Anuluj”. Przed zalogowaniem wszystko od lewej, z tytułem na górze (niżej: „Logowanie”);
+ * po zalogowaniu na środku, pod kółkiem osoby i tym, czyje to konto. Logo stoi w rogu strony
+ * (SiteShell). Panel rozwija się z góry w dół jak panel profilu, a przy powrocie zwija się
+ * z powrotem (sheet.ts). Przy ograniczonym ruchu wszystko od razu na miejscu.
+ */
+.sign-in-screen {
+  display: contents;
+}
+
+.sign-in-screen.account-sheet > .auth-layout {
+  width: min(28rem, calc(100% - 2rem));
+}
+
+.account-sheet .auth-panel {
+  --ink: #09090b;
+  --secondary-ink: #3f3f46;
+  --muted: #71717a;
+  --hairline: #e4e4e7;
+  --hover-surface: #f4f4f5;
+  --surface: #fff;
+  --editor-surface: #f4f4f5;
+  --success: #16a34a;
+  --field-border: #d4d4d8;
+  --field-border-hover: #a1a1aa;
+  --field-border-focus: #5a4fe0;
+  --field-ring: #5a4fe029;
+  --field-error: #dc2626;
+  --field-error-text: #dc2626;
+  padding: 2rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+.account-sheet .auth-panel .field-error {
+  color: var(--field-error-text);
+}
+
+.account-sheet
+  .auth-panel
+  :focus-visible:not(
+    input,
+    .auth-result,
+    .auth-inbox-message,
+    .auth-password-toggle
+  ) {
+  outline: 2px solid #5a4fe0;
+  outline-offset: 2px;
+}
+
+/* Kółko osoby (większe niż w karcie), tytuł i czyje to konto, na jednej osi. */
+.account-sheet .account-avatar {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  margin-inline: auto;
+  font-size: 0.9375rem;
+}
+
+.account-sheet .auth-heading {
+  margin-block-end: 0;
+}
+
+.account-sheet .auth-heading > .account-avatar {
+  margin-block-end: 1rem;
+}
+
+.account-sheet .auth-heading h1 {
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.account-who {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  margin: 0.375rem 0 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.account-who-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--secondary-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-who-email {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+
+/*
+ * Logowanie, od lewej: tytuł 24 px, pod nim jedno zdanie, 24 px niżej pola albo przyciski. Między
+ * polami 20, od pola do przycisku 24, wokół „lub” po 20, do zdania na dole 24.
+ */
+.sign-in-screen .auth-panel {
+  padding: 2.25rem;
+  text-align: start;
+}
+
+@media (max-width: 37.5rem) {
+  .sign-in-screen .auth-panel {
+    padding: 1.75rem 1.5rem;
+  }
+}
+
+.sign-in-screen .auth-heading {
+  margin-block-end: 1.5rem;
+}
+
+.sign-in-screen .auth-heading h1 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* Zmieniony tytuł zaczyna się tam, gdzie poprzedni. */
+.sign-in-screen .auth-heading .swap-text {
+  justify-items: start;
+}
+
+.sign-in-screen
+  .auth-heading:has(+ .auth-body > :is(.auth-lead, .auth-inbox):first-child) {
+  margin-block-end: 0.375rem;
+}
+
+.sign-in-screen .auth-body .auth-lead {
+  margin-block-end: 1.5rem;
+  /* Od lewej: linijki do końca, tylko bez jednego słowa w ostatniej. */
+  text-wrap: pretty;
+}
+
+.sign-in-screen .auth-body > .auth-lead:has(+ .logout-actions) {
+  margin-block-end: 0;
+}
+
+.sign-in-screen .auth-methods {
+  gap: 0.625rem;
+  margin-block-end: 1.25rem;
+}
+
+.sign-in-screen .auth-methods .auth-or {
+  margin-block-start: 0.625rem;
+}
+
+.sign-in-screen .auth-other {
+  display: grid;
+  gap: 0.625rem;
+  margin-block-start: 1.25rem;
+}
+
+.sign-in-screen .auth-other .auth-or {
+  margin-block-end: 0.625rem;
+}
+
+.sign-in-screen .auth-nav {
+  gap: 0.75rem;
+}
+
+.sign-in-screen .auth-switch {
+  /* „Załóż konto” w fiolecie, jak odnośniki na profilu (styles.css odbarwia tę linijkę). */
+  filter: none;
+  font-size: 0.9375rem;
+}
+
+/*
+ * Adres z poprzedniego ekranu, z „Zmień” po prawej (ChosenEmail). To dalej pole, ale nie do pisania:
+ * szare, bez obwódki i fokusu.
+ */
+.sign-in-screen .auth-chosen .form-field-with-action input,
+.sign-in-screen .auth-chosen .form-field-with-action input:is(:hover, :focus) {
+  padding-inline-end: 5rem;
+  border-color: transparent;
+  background: #f4f4f5;
+  box-shadow: none;
+  text-overflow: ellipsis;
+}
+
+.sign-in-screen .auth-chosen input:-webkit-autofill,
+.sign-in-screen .auth-chosen input:-webkit-autofill:focus {
+  box-shadow: 0 0 0 100px #f4f4f5 inset;
+}
+
+.auth-panel .auth-change {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.875rem;
+  display: flex;
+  align-items: center;
+  height: fit-content;
+  margin-block: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: #5a4fe0;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  cursor: pointer;
+  transition:
+    color var(--ease-quick),
+    text-decoration-color var(--ease-quick);
+}
+
+/* Palcem łatwiej trafić: cała wysokość pola. */
+.auth-panel .auth-change::before {
+  content: '';
+  position: absolute;
+  inset: -0.6875rem -0.875rem;
+}
+
+.auth-panel .auth-change:is(:hover, :focus-visible, :active) {
+  color: #4c42d1;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+/* Kod z wiadomości: cyfry równej szerokości, trochę rozsunięte. */
+.sign-in-screen .auth-code input {
+  font-variant-numeric: tabular-nums;
+}
+
+.sign-in-screen .auth-code input:not(:placeholder-shown, [value='']) {
+  letter-spacing: 0.12em;
+}
+
+/* „Wyślij ponownie”: słowa pod przyciskiem, a póki trzeba czekać, szare. */
+.auth-resend {
+  display: grid;
+  justify-items: center;
+  margin-block-start: 0.75rem;
+}
+
+.auth-panel .auth-resend-button {
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: #5a4fe0;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auth-panel .auth-resend-button:hover:not(:disabled) {
+  color: #4c42d1;
+}
+
+.auth-panel .auth-resend-button:disabled {
+  color: #63636b;
+  font-weight: 400;
+  cursor: default;
+}
+
+.auth-note {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Opisy: szarość panelu profilu (jasna szarość ekranów logowania jest dobrana do ciemnego tła). */
+.account-sheet .auth-panel .auth-lead {
+  color: #63636b;
+  font-size: 0.9375rem;
+}
+
+/*
+ * Rytm panelu (od liter do liter): od brzegu 32 px, kółko → tytuł 16, tytuł → osoba 6, osoba →
+ * opis 20, opis albo osoba → pierwsze pole 24, między polami 20, pole → przycisk 24, przyciski 8,
+ * do brzegu 32. Wartości w CSS są mniejsze o odstępy wewnątrz linii tekstu.
+ */
+.account-sheet .auth-body > .account-who {
+  margin-block-end: 1.25rem;
+}
+
+.account-sheet .auth-body > .account-who:has(+ .auth-lead) {
+  margin-block-end: 1rem;
+}
+
+.account-sheet .auth-form {
+  gap: 1.1875rem;
+}
+
+.account-sheet .auth-form .logout-actions {
+  margin-block-start: 0.3125rem;
+}
+
+.account-sheet .auth-body > .logout-actions {
+  margin-block-start: 1.375rem;
+}
+
+/* Pole zablokowane na czas wysyłki: jasnoszare (ciemne było dla ciemnych pól). */
+.account-sheet .auth-form .form-field input:disabled {
+  border-color: #e4e4e7;
+  background: #f4f4f5;
+  color: #a1a1aa;
+}
+
+/* „Pokaż hasło” na jasnym polu: jasne podświetlenie pod okiem (ciemne było dla ciemnych pól). */
+.account-sheet .auth-password-toggle:hover:not(:disabled)::before {
+  background: #f4f4f5;
+}
+
+.account-sheet .auth-password-toggle:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--ink);
+}
+
+/* Komunikaty (np. błąd wysyłki): jasne, jak na białym panelu profilu. */
+.account-sheet .auth-panel .alert {
+  border-color: #e4e4e7;
+  border-radius: 0.75rem;
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+
+.account-sheet .auth-panel .alert--error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.account-sheet .auth-panel .alert--error .alert-title {
+  color: #b91c1c;
+}
+
+/* Odnośnik w komunikacie („Wyślij link ponownie”): słowo w zdaniu, bez własnej wysokości. */
+.account-sheet .auth-panel .alert .text-link {
+  display: inline;
+  min-height: 0;
+  color: #5a4fe0;
+  font-size: inherit;
+  font-weight: 560;
+}
+
+.account-sheet .auth-panel .alert .text-link:is(:hover, :focus-visible) {
+  color: #4c42d1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account-sheet .auth-panel .alert--error .text-link,
+.account-sheet .auth-panel .alert--error .text-link:is(:hover, :focus-visible) {
+  color: #991b1b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Przyciski: pigułki bez cienia i rozmycia ze styles.css. */
+.account-sheet .logout-actions {
+  gap: 0.5rem;
+}
+
+.account-sheet .logout-actions .codelobby-button {
+  min-height: 2.875rem;
+  border-radius: 100vmax;
+  box-shadow: none;
+  font-weight: 560;
+  backdrop-filter: none;
+  filter: none;
+}
+
+.account-sheet .logout-actions .codelobby-button.button--primary,
+.account-sheet .logout-actions .codelobby-button.button--primary:disabled {
+  border-color: #5a4fe0;
+  background: #5a4fe0;
+  color: #fff;
+}
+
+.account-sheet
+  .logout-actions
+  .codelobby-button.button--primary:hover:not(:disabled) {
+  border-color: #4c42d1;
+  background: #4c42d1;
+  color: #fff;
+}
+
+.account-sheet
+  .logout-actions
+  .codelobby-button.button--primary.profile-danger-button,
+.account-sheet
+  .logout-actions
+  .codelobby-button.button--primary.profile-danger-button:disabled {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.account-sheet
+  .logout-actions
+  .codelobby-button.button--primary.profile-danger-button:hover:not(:disabled) {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #fff;
+}
+
+.account-sheet .logout-actions .codelobby-button.button--primary:disabled {
+  cursor: progress;
+}
+
+.account-sheet .logout-actions .codelobby-button.auth-outline-button,
+.account-sheet .logout-actions .codelobby-button.auth-outline-button:disabled {
+  border-color: #e4e4e7;
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.account-sheet
+  .logout-actions
+  .codelobby-button.auth-outline-button:hover:not(:disabled) {
+  border-color: #d4d4d8;
+  background: #e4e4e7;
+  color: #09090b;
+}
+
+/* Po powrocie z Google zwykle od razu wchodzi strona: sam odnośnik w rogu tylko by mignął. */
+html.has-quiet-wait .auth-home {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-sheet .auth-panel,
+  .account-sheet .auth-panel.auth-panel--settled {
+    animation: sheet-unfold 720ms cubic-bezier(0.45, 0, 0.2, 1)
+      var(--sheet-late, 0ms) backwards;
+  }
+
+  .account-sheet :is(.auth-heading, .auth-body > *, .auth-nav) {
+    animation: sheet-rise 520ms cubic-bezier(0.25, 1, 0.5, 1)
+      calc(160ms + var(--sheet-late, 0ms)) backwards;
+  }
+
+  .account-sheet .auth-body > :nth-child(1) {
+    animation-delay: calc(220ms + var(--sheet-late, 0ms));
+  }
+
+  .account-sheet .auth-body > :nth-child(2) {
+    animation-delay: calc(280ms + var(--sheet-late, 0ms));
+  }
+
+  .account-sheet .auth-body > :nth-child(3) {
+    animation-delay: calc(340ms + var(--sheet-late, 0ms));
+  }
+
+  .account-sheet .auth-body > :nth-child(n + 4) {
+    animation-delay: calc(400ms + var(--sheet-late, 0ms));
+  }
+
+  .account-sheet .auth-nav {
+    animation-delay: calc(460ms + var(--sheet-late, 0ms));
+  }
+
+  /* Najpierw gaśnie poprzednia strona, panel rozwija się w ciemności (sheet.ts: sheetLate). */
+  .account-sheet[data-late='page'] {
+    --sheet-late: 130ms;
+  }
+
+  /* Z góry strony głównej do logowania: najpierw zapada zmierzch (home.css). */
+  .account-sheet[data-late='dusk'] {
+    --sheet-late: 240ms;
+  }
+
+  /*
+   * Z innego ekranu logowania i w kolejnym kroku panel już jest: zmienia się tylko to, co na nim
+   * (styles.css, page-transition-auth i page-transition-step). Komunikat o błędzie przychodzi od
+   * razu, swoim ruchem.
+   */
+  .sign-in-screen .auth-panel.auth-panel--settled,
+  .sign-in-screen .auth-panel--settled > .auth-heading,
+  .sign-in-screen .auth-panel--settled > .auth-nav,
+  .sign-in-screen .auth-panel--settled > .auth-body > *,
+  .sign-in-screen .auth-panel > .auth-body[data-stepped] > *,
+  .sign-in-screen .auth-panel > .auth-body > .auth-result {
+    animation: none;
+  }
+
+  /* Kolejny krok w tym samym panelu: treść od razu, tylko delikatnie po kolei. */
+  .account-sheet[data-stepped] .auth-body > * {
+    animation-duration: 420ms;
+    animation-delay: 40ms;
+  }
+
+  .account-sheet[data-stepped] .auth-body > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .account-sheet[data-stepped] .auth-body > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .account-sheet[data-stepped] .auth-body > :nth-child(n + 4) {
+    animation-delay: 160ms;
+  }
+}
+
+@keyframes sheet-unfold {
+  from {
+    clip-path: inset(0 0 calc(100% - 2.5rem) 0 round 1.25rem);
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(0 round 1.25rem);
+    translate: 0 0;
+  }
+}
+
+/*
+ * Powrót (sheet.ts: foldSheet): panel zwija się tak, jak się rozwinął, a strona wychodzi już pod nim.
+ */
+html.page-transition-fold .account-sheet .auth-panel {
+  view-transition-name: sheet-fold !important;
+}
+
+html.page-transition-fold::view-transition-group(sheet-fold) {
+  z-index: 2;
+  animation: none;
+}
+
+html.page-transition-fold::view-transition-old(sheet-fold) {
+  animation: sheet-fold 280ms cubic-bezier(0.4, 0, 0.8, 0.5) both;
+}
+
+@keyframes sheet-fold {
+  from {
+    clip-path: inset(0 round 1.25rem);
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(0 0 calc(100% - 2.5rem) 0 round 1.25rem);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+/*
+ * Wejście na taki ekran: poprzednia strona gaśnie w całości, razem z paskiem, a z ciemności miękko wychodzi
+ * „Wróć na stronę główną” i rozwija się panel (data-late, wyżej). Dawniej strona znikała w jednej
+ * klatce: z jasnej głównej było to mrugnięcie. Między ekranami logowania tło stoi.
+ */
+html.page-transition.has-account-sheet:not(
+    .page-transition-auth,
+    .page-transition-step,
+    .page-transition-dusk,
+    .page-transition-dissolve
+  )::view-transition-old(root) {
+  animation: page-out 190ms cubic-bezier(0.4, 0, 0.7, 1) both;
+  /* Strona, z której się przyszło, czeka pod spodem i jej własna reguła chowałaby ją od razu (profile.css). */
+  opacity: 1;
+}
+
+html.page-transition.has-account-sheet:not(
+    .page-transition-auth,
+    .page-transition-step,
+    .page-transition-dusk,
+    .page-transition-dissolve
+  )::view-transition-new(root) {
+  animation: label-in 260ms cubic-bezier(0.2, 0, 0.2, 1) 120ms both;
+}
+
+html.page-transition.has-account-sheet:is(
+    .page-transition-auth,
+    .page-transition-step
+  )::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html.page-transition.has-account-sheet:is(
+    .page-transition-auth,
+    .page-transition-step
+  )::view-transition-new(root) {
+  animation: none;
+}
