@@ -1,0 +1,14 @@
+/* Zwykle strona jest tu przez chwilę pusta; napis pokazuje się dopiero, gdy to trwa. */
+.session-pending {
+  margin: 0;
+  padding-block: 4rem;
+  color: #a3a7b0;
+  text-align: center;
+  animation: session-pending 300ms ease 1000ms backwards;
+}
+
+@keyframes session-pending {
+  from {
+    opacity: 0;
+  }
+}

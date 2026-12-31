@@ -1,20 +1,32 @@
-import { Alert } from '../../shared/components/Alert';
 import { Button } from '../../shared/components/Button';
 import { session } from './session';
+import { keepPanel } from './sheet';
+import { SignInFrame } from './SignInFrame';
 
 export function SessionRecovery() {
   return (
-    <section className="auth-layout content-width session-recovery">
-      <h1>Sprawdzenie sesji</h1>
-      <Alert title="Nie udało się potwierdzić sesji" variant="error" announce>
-        Spróbuj ponownie lub wróć do logowania.
-      </Alert>
-      <div className="actions">
-        <Button onClick={() => void session.restore()}>Spróbuj ponownie</Button>
-        <Button variant="secondary" onClick={() => session.logout()}>
+    <SignInFrame title="Brak połączenia">
+      <p className="auth-lead" role="alert">
+        Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj
+        ponownie.
+      </p>
+      <div className="logout-actions">
+        <Button
+          onClick={() => {
+            keepPanel();
+            void session.restore();
+          }}
+        >
+          Spróbuj ponownie
+        </Button>
+        <Button
+          variant="secondary"
+          className="auth-outline-button"
+          onClick={() => session.logout()}
+        >
           Wróć do logowania
         </Button>
       </div>
-    </section>
+    </SignInFrame>
   );
 }

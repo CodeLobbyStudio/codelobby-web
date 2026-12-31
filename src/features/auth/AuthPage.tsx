@@ -1,230 +1,230 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '../../shared/components/Button';
+import { useLocation } from 'react-router-dom';
 import { Alert } from '../../shared/components/Alert';
+import { Button } from '../../shared/components/Button';
 import { FormField } from '../../shared/components/FormField';
-import { NeonCode } from '../../shared/components/NeonCode';
+import { HistoryMove } from '../../app/historyMove';
+import { useTransitionNavigate } from '../../app/pageTransition';
 import { ApiError } from '../../shared/api/http';
-import { authApi } from './api/authApi';
-import { session, useSession } from './session';
-import { SessionRecovery } from './SessionRecovery';
-import { LoadingIndicator } from '../../shared/components/LoadingIndicator';
-import { validateCredentials } from './validation';
+import { AuthButtonLabel } from './AuthButtonLabel';
+import { authApi, type AfterEmail } from './api/authApi';
+import { addressProblem, failureMessage } from './failure';
+import { takeNotice } from './notice';
+import { Or, ProviderButtons } from './ProviderButtons';
+import {
+  anyProvider,
+  isSignInProvider,
+  providerErrorMessage,
+  type SignInProvider,
+} from './providerSignIn';
+import { SignInFrame } from './SignInFrame';
+import { SignInGate } from './SignInGate';
+import {
+  lastTyped,
+  readStep,
+  rememberTyped,
+  requestCode,
+  type CodeStep,
+  type SignInStep,
+} from './steps';
+import { TermsNote } from './TermsNote';
+import { validateEmail } from './validation';
 
-function lobbyReturnPath(value: unknown) {
-  return typeof value === 'string' &&
-    /^\/lobbies(?:\/(?:new|join|\d+(?:\/tasks\/\d+)?))?\/?(?:\?[^#]*)?$/.test(
-      value,
-    )
-    ? value
-    : '/profile';
+/**
+ * The server cannot say what comes after an address: it was asked too often, or it is from before
+ * the question (and before codes in e-mails).
+ */
+function cannotSay(failure: unknown): Partial<SignInStep> | null {
+  if (!(failure instanceof ApiError)) return null;
+  if (failure.status === 429) return { unsure: true };
+  return [401, 403, 404, 405].includes(failure.status)
+    ? { unsure: true, noCodes: true }
+    : null;
 }
 
-function errorMessage(error: unknown, register: boolean) {
-  if (!(error instanceof ApiError))
-    return 'Nie udało się wykonać operacji. Spróbuj ponownie.';
-  if (error.status >= 500)
-    return 'Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę.';
-  if (error.code === 'SESSION_REJECTED')
-    return 'Nie udało się potwierdzić sesji. Zaloguj się ponownie.';
-  if (error.code === 'INVALID_CREDENTIALS' || error.status === 401)
-    return 'Nieprawidłowy email lub hasło.';
-  if (error.code === 'EMAIL_ALREADY_EXISTS')
-    return 'Ten adres email jest już zajęty. Zaloguj się lub użyj innego adresu.';
-  if (error.code === 'INVALID_PASSWORD')
-    return 'Hasło jest zbyt długie. Użyj maksymalnie 72 bajtów UTF-8.';
-  if (
-    error.code === 'VALIDATION_ERROR' ||
-    error.code === 'INVALID_REQUEST_BODY'
-  )
-    return 'Sprawdź email i hasło. Serwer nie zaakceptował danych.';
-  if (error.code === 'TIMEOUT')
-    return register
-      ? 'Serwer nie odpowiedział na czas. Konto mogło już zostać utworzone — możesz spróbować się zalogować lub ponowić rejestrację.'
-      : 'Serwer nie odpowiedział na czas. Sprawdź połączenie i spróbuj ponownie.';
-  if (error.code === 'NETWORK_ERROR')
-    return 'Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.';
-  if (error.code === 'INVALID_RESPONSE')
-    return 'Serwer zwrócił nieprawidłową odpowiedź. Spróbuj ponownie później.';
-  return 'Nie udało się wykonać operacji. Spróbuj ponownie.';
-}
-
-export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
-  const register = mode === 'register';
-  const navigate = useNavigate();
+/**
+ * /login and /register: one screen for both, as in ChatGPT, Notion or Slack. Google, GitHub or an
+ * e-mail address; after the address the site itself knows what comes next: the password, a new
+ * account, or a code for an account without a password.
+ */
+export function AuthPage() {
   const location = useLocation();
-  const returnTo = lobbyReturnPath(location.state?.returnTo);
-  const { status } = useSession();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [visible, setVisible] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
-    {},
+  const open = useTransitionNavigate();
+  const { returnTo, email: carried } = readStep(location);
+  // Back from a provider: /login?provider=google&error=… (the backend keeps the way back).
+  const query = new URLSearchParams(location.search);
+  const provider = query.get('provider');
+  const providerError = isSignInProvider(provider)
+    ? providerErrorMessage(provider, query.get('error'))
+    : '';
+  // „Zmień” opens this page with the address as it was; the browser's Back brings the last one typed.
+  const byHistory = useContext(HistoryMove);
+  const [email, setEmail] = useState(() =>
+    byHistory ? lastTyped() || carried : carried || lastTyped(),
   );
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [invalid, setInvalid] = useState<string>();
+  // Set by the first try to send: from then on the error follows what the person types.
+  const [attempted, setAttempted] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState<SignInProvider | null>(null);
+  // A message left for this page (e.g. after deleting the account), shown once.
+  const [notice] = useState(takeNotice);
   const form = useRef<HTMLFormElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
   useEffect(
     () => () => {
       request.current?.abort();
+      request.current = null;
     },
     [],
   );
+  const [refusals, setRefusals] = useState(0);
   useEffect(() => {
-    if (error) result.current?.focus();
-  }, [error]);
+    if (refusals)
+      form.current?.querySelector<HTMLInputElement>('[name=email]')?.focus();
+  }, [refusals]);
+  useEffect(() => {
+    if (problem) result.current?.focus();
+  }, [problem]);
+  const leave = useCallback((to: SignInProvider | null) => {
+    request.current?.abort();
+    request.current = null;
+    setBusy(false);
+    setLeaving(to);
+  }, []);
+
+  /** Something about the address: said under its field, which takes the focus (not locked now). */
+  function refuse(text: string) {
+    setInvalid(text);
+    setRefusals((count) => count + 1);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (request.current) return;
-    const next = validateCredentials(email, password, register);
-    setErrors(next);
-    setError('');
-    if (Object.keys(next).length) {
-      form.current
-        ?.querySelector<HTMLInputElement>(
-          next.email ? '[name=email]' : '[name=password]',
-        )
-        ?.focus();
+    if (request.current || leaving) return;
+    const address = email.trim();
+    const wrong = validateEmail(address, true);
+    setAttempted(true);
+    setInvalid(wrong);
+    setProblem('');
+    if (wrong) {
+      refuse(wrong);
       return;
     }
     const controller = new AbortController();
+    const { signal } = controller;
     request.current = controller;
-    setLoading(true);
+    setBusy(true);
+    rememberTyped(address);
+    const step: SignInStep = { returnTo, email: address };
     try {
-      const credentials = { email: email.trim(), password };
-      if (register) {
-        await authApi.register(credentials, controller.signal);
-        if (controller.signal.aborted) return;
-        setPassword('');
-        navigate('/login', {
-          replace: true,
-          state: { registered: true, returnTo },
-        });
-      } else {
-        const response = await authApi.login(credentials, controller.signal);
-        if (controller.signal.aborted) return;
-        setPassword('');
-        setVisible(false);
-        await session.login(response.accessToken, controller.signal);
+      let next: AfterEmail = 'PASSWORD';
+      let unsure: Partial<SignInStep> | null = null;
+      try {
+        next = await authApi.start(address, signal);
+      } catch (failure) {
+        unsure = cannotSay(failure);
+        if (!unsure) throw failure;
       }
+      if (signal.aborted) return;
+      if (next === 'NO_PASSWORD') {
+        // Made with Google, GitHub or a code: by e-mail it signs in with a code.
+        const code = await requestCode(address, 'sign-in', () =>
+          authApi.sendCode(address, signal),
+        );
+        if (signal.aborted) return;
+        const codeStep: CodeStep = {
+          ...step,
+          code,
+          signUp: false,
+          ...(anyProvider && { other: 'providers' }),
+        };
+        open('/login/code', { state: codeStep }, 'page-transition-auth');
+        return;
+      }
+      // The button waits until the next screen is there: one change.
+      open(
+        next === 'SIGN_UP' ? '/register/password' : '/login/password',
+        { state: { ...step, ...unsure } },
+        'page-transition-auth',
+      );
     } catch (failure) {
-      if (!controller.signal.aborted) {
-        setError(errorMessage(failure, register));
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        request.current = null;
-        setLoading(false);
-      }
+      if (signal.aborted) return;
+      request.current = null;
+      setBusy(false);
+      const about = addressProblem(failure);
+      if (about) refuse(about);
+      else setProblem(failureMessage(failure));
     }
   }
 
-  if (status === 'authenticated') return <Navigate to={returnTo} replace />;
-  if (status === 'unavailable') return <SessionRecovery />;
-  if (status === 'initializing' && !loading) {
-    return (
-      <div className="auth-layout content-width">
-        <LoadingIndicator label="Sprawdzanie sesji…" />
-      </div>
-    );
-  }
-
   return (
-    <section className="auth-layout auth-layout--with-art content-width">
-      <div className="auth-panel">
-        <p className="eyebrow">Twoje konto CodeLobby</p>
-        <h1>{register ? 'Rejestracja' : 'Logowanie'}</h1>
-        <p>
-          {register
-            ? 'Jedno konto. Wiele wspólnych sesji.'
-            : 'Tu rozpocznie się Twoja kolejna sesja.'}
+    <SignInGate returnTo={returnTo} busy={busy}>
+      <SignInFrame title="Zaloguj się lub załóż konto" nav={<TermsNote />}>
+        <p className="auth-lead">
+          Z{'\u00a0'}kontem dołączysz do lobby i{'\u00a0'}utworzysz własne.
         </p>
-        {!register && location.state?.registered && (
-          <Alert title="Konto zostało utworzone" announce>
-            Możesz się teraz zalogować.
-          </Alert>
-        )}
         <div ref={result} tabIndex={-1} className="auth-result">
-          {error && (
-            <Alert title="Spróbuj ponownie" variant="error" announce>
-              {error}
+          {notice && <Alert title={notice} announce />}
+          {providerError && !problem && (
+            <Alert title={providerError} variant="error" announce />
+          )}
+          {problem && (
+            <Alert title="Nie udało się przejść dalej" variant="error" announce>
+              {problem}
             </Alert>
           )}
         </div>
+        {anyProvider && (
+          <div
+            className="auth-methods"
+            role="group"
+            aria-label="Logowanie przez inne konto"
+          >
+            <ProviderButtons
+              returnTo={returnTo}
+              leaving={leaving}
+              onLeave={leave}
+            />
+            <Or />
+          </div>
+        )}
         <form
           ref={form}
+          className="auth-form"
           onSubmit={submit}
           noValidate
-          className="auth-form"
-          aria-busy={loading}
+          aria-busy={busy}
         >
           <FormField
-            label="Email"
+            label="E-mail"
             name="email"
             type="email"
-            autoComplete="email"
+            autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
+            placeholder="nazwa@example.com"
             required
             value={email}
-            disabled={loading}
-            error={errors.email}
-            onChange={(e) => setEmail(e.target.value)}
+            disabled={busy || leaving !== null}
+            error={invalid}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setInvalid(
+                attempted ? validateEmail(event.target.value, true) : undefined,
+              );
+            }}
           />
-          <div className="auth-password">
-            <FormField
-              label="Hasło"
-              name="password"
-              type={visible ? 'text' : 'password'}
-              autoComplete={register ? 'new-password' : 'current-password'}
-              required
-              value={password}
-              disabled={loading}
-              error={errors.password}
-              hint={register ? 'Użyj co najmniej 8 znaków.' : undefined}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button
-              type="button"
-              className="auth-password-toggle"
-              aria-pressed={visible}
-              disabled={loading}
-              onClick={() => setVisible(!visible)}
-            >
-              {visible ? 'Ukryj hasło' : 'Pokaż hasło'}
-            </button>
-          </div>
-          <Button
-            type="submit"
-            loading={loading}
-            loadingLabel={
-              register
-                ? 'Tworzenie konta…'
-                : status === 'initializing'
-                  ? 'Sprawdzanie sesji…'
-                  : 'Logowanie…'
-            }
-          >
-            {register ? 'Załóż konto' : 'Zaloguj się'}
+          <Button type="submit" disabled={busy || leaving !== null}>
+            <AuthButtonLabel busy={busy} busyLabel="Sprawdzanie…">
+              Kontynuuj
+            </AuthButtonLabel>
           </Button>
         </form>
-        <p className="auth-switch">
-          {register ? 'Masz już konto?' : 'Nie masz jeszcze konta?'}{' '}
-          <Link to={register ? '/login' : '/register'} state={{ returnTo }}>
-            {register ? 'Przejdź do logowania' : 'Przejdź do rejestracji'}
-          </Link>
-        </p>
-        <Link className="text-link auth-home-link" to="/">
-          ← Wróć na stronę główną
-        </Link>
-      </div>
-      <div className="auth-art" aria-hidden="true">
-        <NeonCode />
-      </div>
-    </section>
+      </SignInFrame>
+    </SignInGate>
   );
 }
