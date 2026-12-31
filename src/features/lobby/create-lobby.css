@@ -1,0 +1,3140 @@
+/*
+ * Kolory kart: te same barwy co wcześniej (miętowy, liliowy, niebieski,
+ * koralowy, różowy, brzoskwiniowy, zielony, limonkowy), ale nasycone i jasne
+ * jak kolory wzorców z palety surfer.ai, nie pastelowe. Wszystkie na tyle jasne,
+ * że ciemny napis czyta się wyraźnie (kontrast ok. 6:1 i więcej).
+ */
+.lobby-create {
+  --create-dim: #141516;
+  --create-color-ink: #171911;
+  --create-paper: #f4f2ec;
+  --create-mint: #2fe0b6;
+  --create-lilac: #a68bff;
+  --create-lime: #d9f23a;
+  --create-blue: #5b9dff;
+  --create-rose: #ff6e66;
+  --create-pink: #ff7cc8;
+  --create-peach: #ffa45c;
+  --create-green: #5fe07a;
+  /*
+   * Tło kart zależy od tego, co jest wokół karty: półprzezroczyste, więc z lewej
+   * jest odrobinę jaśniejsze od czerni pod kartą (na jaśniejszej górze panelu
+   * jaśniejsze, niżej ciemniejsze), a w prawo płynnie zlewa się z nią. Bez koloru.
+   */
+  --create-card-fill: linear-gradient(
+    to right,
+    rgb(255 255 255 / 0.02) 20%,
+    rgb(255 255 255 / 0.0191) 30%,
+    rgb(255 255 255 / 0.0169) 40%,
+    rgb(255 255 255 / 0.0137) 50%,
+    rgb(255 255 255 / 0.01) 60%,
+    rgb(255 255 255 / 0.0063) 70%,
+    rgb(255 255 255 / 0.0031) 80%,
+    rgb(255 255 255 / 0.0009) 90%,
+    transparent 100%
+  );
+  /*
+   * Ciemnienie kolorowych pasków, jak w polach ustawień: od nieco ponad połowy
+   * szerokości kolor płynnie przechodzi w głęboki odcień siebie samego (28%
+   * koloru, reszta czerni). Czerń kładziona na kolor paska, więc kolor paska
+   * dalej może się płynnie zmieniać (np. wzorzec po przenumerowaniu).
+   */
+  --create-bar-shade: linear-gradient(
+    to right,
+    transparent 55%,
+    rgb(0 0 0 / 0.031) 60.63%,
+    rgb(0 0 0 / 0.112) 66.25%,
+    rgb(0 0 0 / 0.228) 71.88%,
+    rgb(0 0 0 / 0.36) 77.5%,
+    rgb(0 0 0 / 0.492) 83.13%,
+    rgb(0 0 0 / 0.608) 88.75%,
+    rgb(0 0 0 / 0.689) 94.38%,
+    rgb(0 0 0 / 0.72) 100%
+  );
+  /*
+   * To samo dla rzeczy nisko na stronie, gdzie tło pod nimi jest już prawie
+   * czarne (przegląd testów): mocniejsze rozjaśnienie, żeby
+   * z lewej zaczynały się od tej samej jasności co karty na górze strony.
+   */
+  --create-card-fill-low: linear-gradient(
+    to right,
+    rgb(255 255 255 / 0.045) 20%,
+    rgb(255 255 255 / 0.0431) 30%,
+    rgb(255 255 255 / 0.038) 40%,
+    rgb(255 255 255 / 0.0308) 50%,
+    rgb(255 255 255 / 0.0225) 60%,
+    rgb(255 255 255 / 0.0142) 70%,
+    rgb(255 255 255 / 0.007) 80%,
+    rgb(255 255 255 / 0.0019) 90%,
+    transparent 100%
+  );
+  /* Szerokość osi kroków po lewej stronie sekcji. */
+  --create-rail: 2.5rem;
+  width: min(100%, 66rem);
+  gap: 1.1rem;
+}
+
+.create-heading,
+.create-template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.create-heading {
+  align-items: end;
+}
+
+.account-content .create-heading h1 {
+  margin-bottom: 0.375rem;
+}
+
+.create-heading p {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.create-section-header p,
+.create-drop-copy small,
+.create-import-options small,
+.create-test-heading p {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.create-template-actions {
+  gap: 0.4rem;
+}
+
+.lobby-create .codelobby-button:where(:not([data-preview] *)) {
+  min-height: 2rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 560;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.lobby-create .codelobby-button .icon:where(:not([data-preview] *)),
+.lobby-create a .icon:where(:not([data-preview] *)),
+.create-test-heading .icon,
+.create-source-tree .icon,
+.create-import-status .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+.lobby-create .button--secondary:where(:not([data-preview] *)) {
+  border-color: var(--hairline);
+  background: var(--raised);
+  color: var(--secondary-ink);
+}
+
+.lobby-create
+  .button--secondary:hover:not(:disabled):where(:not([data-preview] *)) {
+  border-color: var(--border-strong);
+  background: var(--hover-surface);
+  color: var(--ink);
+}
+
+.lobby-create .button--primary:not(:disabled):where(:not([data-preview] *)),
+.lobby-create .create-tinted-button:not(:disabled) {
+  border-color: transparent;
+  background: var(--create-card-tone, var(--create-lime));
+  color: var(--create-color-ink);
+}
+
+.lobby-create
+  .button--primary:hover:not(:disabled):where(:not([data-preview] *)),
+.lobby-create .create-tinted-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(
+    in srgb,
+    var(--create-card-tone, var(--create-lime)) 83%,
+    white
+  );
+  color: var(--create-color-ink);
+}
+
+.lobby-create .create-template-button {
+  --create-card-tone: var(--create-lilac);
+}
+
+.lobby-create .create-upload-button {
+  --create-card-tone: var(--create-mint);
+}
+
+.lobby-create .create-quiet-button,
+.lobby-create .create-remove-file {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.lobby-create .create-remove-file:hover:not(:disabled) {
+  background: #ff6b6b14;
+  color: #ffada8;
+}
+
+/* Opakowanie drzewa plików (do fokusu po akcjach z menu) nie zmienia układu. */
+.create-source-tree-wrap {
+  display: contents;
+}
+
+/*
+ * Ramki ma tylko to, co się wypełnia (kolorowe karty). Nawigacja i sekcje stoją
+ * wprost na stronie; sekcje to ponumerowane kroki połączone osią z lewej.
+ */
+.create-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.35rem;
+  margin-inline-start: -0.55rem;
+}
+
+.create-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  color: var(--secondary-ink);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 530;
+}
+
+.create-nav a .icon {
+  color: var(--muted);
+}
+
+.create-nav a:hover {
+  background: var(--hover-surface);
+  color: var(--ink);
+}
+
+.create-form {
+  gap: 0;
+}
+
+.create-section {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  scroll-margin-top: calc(var(--sticky-header-height, 0px) + 0.75rem);
+  padding: 0 0 2.25rem var(--create-rail);
+  counter-increment: create-step;
+}
+
+.create-section:last-of-type {
+  padding-block-end: 0.5rem;
+}
+
+/* Numer kroku: kółko w jednej linii z tytułem sekcji. */
+.create-section::before {
+  content: counter(create-step);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid #ffffff24;
+  border-radius: 50%;
+  background: var(--editor-surface);
+  color: var(--secondary-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+/* Oś: od kółka tej sekcji do kółka następnej. */
+.create-section::after {
+  content: '';
+  position: absolute;
+  inset-block: calc(1.5rem + 0.4rem) 0.4rem;
+  inset-inline-start: calc(0.75rem - 0.5px);
+  width: 1px;
+  background: #ffffff1f;
+}
+
+/*
+ * Za ostatnim krokiem oś biegnie dalej wzdłuż sekcji i łagodnie gaśnie
+ * (ta sama krzywa co rozmycie ramki panelu), zamiast urwać się pod numerem.
+ */
+.create-section:last-of-type::after {
+  inset-block-end: -2rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.12) calc(100% - 14rem),
+    rgb(255 255 255 / 0.115) calc(100% - 12.25rem),
+    rgb(255 255 255 / 0.101) calc(100% - 10.5rem),
+    rgb(255 255 255 / 0.082) calc(100% - 8.75rem),
+    rgb(255 255 255 / 0.06) calc(100% - 7rem),
+    rgb(255 255 255 / 0.038) calc(100% - 5.25rem),
+    rgb(255 255 255 / 0.019) calc(100% - 3.5rem),
+    rgb(255 255 255 / 0.005) calc(100% - 1.75rem),
+    transparent 100%
+  );
+}
+
+/* Krok, w którym się teraz pisze, ma wyraźniejszy numer. */
+.create-section:focus-within::before {
+  border-color: #ffffff5c;
+  color: var(--ink);
+}
+
+.create-section-header,
+.create-section-body,
+.create-section-error {
+  padding: 0;
+}
+
+.create-section-header {
+  padding-block-end: 1rem;
+}
+
+.lobby-create .create-section h2 {
+  margin: 0 0 0.15rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 620;
+  letter-spacing: -0.014em;
+}
+
+.create-section-body {
+  display: grid;
+  align-content: start;
+  gap: 0.95rem;
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+}
+
+.create-section-error {
+  padding-block-end: 1rem;
+  scroll-margin-top: 2rem;
+}
+
+.lobby-create :is(.lobby-field, .form-field label) {
+  color: var(--secondary-ink);
+  font-size: 0.8125rem;
+  font-weight: 560;
+}
+
+.lobby-create .form-field {
+  margin: 0;
+}
+
+.lobby-create .form-field,
+.lobby-create .lobby-field {
+  gap: 0.3rem;
+}
+
+.lobby-create
+  :is(.form-field input, .lobby-field select, .lobby-field textarea) {
+  min-width: 0;
+  min-height: 2.15rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  background: var(--editor-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 430;
+}
+
+.lobby-create :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+
+.lobby-create :is(input, select, textarea):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.lobby-create .lobby-hint,
+.lobby-create .field-hint {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 420;
+}
+
+/* Czas oceny pod liczbą miejsc i czasem sesji: jedna szara linia, bliżej pól niż sekcji. */
+/*
+ * Zwykły tekst (nie flex), żeby spacje między słowami a liczbami zostały takie jak
+ * w zdaniu; zegar wisi z lewej, a druga linia zaczyna się równo pod tekstem.
+ */
+.lobby-create .create-capacity-hint {
+  position: relative;
+  margin: -0.4rem 0 0;
+  padding-inline-start: 1.3rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Liczby w linijce: każda tak szeroka jak jej cyfry (szerokość przechodzi płynnie),
+ * a „–9” zakresu wysuwa się i chowa, zamiast przesuwać resztę zdania skokiem.
+ */
+.capacity-count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  /* Cyfry mogą być szersze niż ich miejsce: wtedy wystają, a nie łamią się jedna pod drugą. */
+  white-space: nowrap;
+  transition: width 300ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.capacity-range-tail {
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  vertical-align: bottom;
+  animation: capacity-tail-open 320ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition:
+    grid-template-columns 320ms cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 240ms ease;
+}
+/* „7 – 11”: półpauza z wąskim odstępem, między ciasnym „7–11” a luźnym „7 - 11”. */
+.capacity-dash {
+  margin-inline: 0.16em;
+}
+.capacity-range-tail > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.capacity-range-tail[data-closing] {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+@keyframes capacity-tail-open {
+  from {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+}
+
+/* „osoby” → „osób”: nowe słowo pojawia się płynnie. */
+.create-stepper-unit-text {
+  animation: create-unit-in 280ms ease;
+}
+@keyframes create-unit-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capacity-count,
+  .capacity-range-tail,
+  .create-stepper-unit-text {
+    transition: none;
+    animation: none;
+  }
+}
+
+.create-capacity-hint .icon {
+  position: absolute;
+  top: 0.2em;
+  left: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/*
+ * Treść zadania w jednej kolumnie: na górze przełącznik „Edycja / Podgląd
+ * uczestnika”, pod nim karty albo podgląd (drugi widok jest ukryty).
+ */
+.create-description {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.create-description > [hidden] {
+  display: none;
+}
+.create-description-view.create-task-source {
+  margin: 0;
+}
+/*
+ * Przełącznik widoku: jasne podświetlenie pod wybraną częścią przesuwa się
+ * do niej płynnie (położenie i szerokość ustawia skrypt).
+ */
+.create-description-view .create-task-source-options {
+  position: relative;
+  isolation: isolate;
+}
+.create-view-thumb {
+  position: absolute;
+  top: 0.125rem;
+  bottom: 0.125rem;
+  left: 0;
+  z-index: -1;
+  width: var(--thumb-w, 0);
+  border-radius: 0.375rem;
+  background: #ffffff17;
+  transform: translateX(var(--thumb-x, 0));
+}
+.create-task-source-options[data-ready] > .create-view-thumb {
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.create-description-view
+  .create-task-source-options
+  > label:has(input:checked) {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .create-task-source-options[data-ready] > .create-view-thumb {
+    transition: none;
+  }
+}
+
+.create-description-fields,
+.create-description-card-body,
+.create-description-item {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.create-description-fields {
+  gap: 0.75rem;
+}
+
+.create-description-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+
+.lobby-create [data-tone='paper'] {
+  --create-card-tone: var(--create-paper);
+}
+
+.lobby-create [data-tone='mint'] {
+  --create-card-tone: var(--create-mint);
+}
+
+.lobby-create [data-tone='lilac'] {
+  --create-card-tone: var(--create-lilac);
+}
+
+.lobby-create [data-tone='lime'] {
+  --create-card-tone: var(--create-lime);
+}
+
+.lobby-create [data-tone='blue'] {
+  --create-card-tone: var(--create-blue);
+}
+
+.lobby-create [data-tone='rose'] {
+  --create-card-tone: var(--create-rose);
+}
+
+.lobby-create [data-tone='pink'] {
+  --create-card-tone: var(--create-pink);
+}
+
+.lobby-create [data-tone='peach'] {
+  --create-card-tone: var(--create-peach);
+}
+
+.lobby-create [data-tone='green'] {
+  --create-card-tone: var(--create-green);
+}
+
+/*
+ * Próba, na razie tylko w „Ustawieniach lobby”: pole to jedna ramka. Pastelowy
+ * pasek z nazwą jest jej górą, a pod nim od razu miejsce na wpisanie, bez
+ * drugiej ramki w środku.
+ */
+.create-setting-field.form-field {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  background: var(--editor-surface);
+  overflow: hidden;
+}
+/* Błędna wartość: czerwona ramka całego pola, jak w zwykłych polach. */
+.create-setting-field.form-field:has(input[aria-invalid='true']) {
+  border-color: #ff968a;
+}
+
+/*
+ * Pola ustawień lobby jak karty „Tytuł” i „Opis”: pastelowy pasek z ciemnym
+ * napisem (bez globalnego odbarwienia etykiet), każde pole w swoim kolorze.
+ */
+.create-setting-field {
+  --field-tone: var(--create-lilac);
+}
+/*
+ * Kolorowe karty zgrane z tłem (pola ustawień, karty treści zadania, wzorce):
+ * zamiast pełnego szarego prostokąta z wyraźną szarą obwódką karta jest
+ * półprzezroczysta, bez żadnego odcienia, i w prawo płynnie przechodzi w tło
+ * strony, więc leży na rozmyciu panelu, a nie odcina się od niego. Gdy się
+ * w karcie pisze, obwódka lekko jaśnieje (błąd zostaje czerwony).
+ */
+.lobby-create
+  :is(
+    .create-setting-field.form-field,
+    .create-description-card,
+    .create-reference
+  ) {
+  border-color: #ffffff12;
+  background: var(--create-card-fill);
+  transition: border-color 160ms ease;
+}
+.lobby-create
+  :is(
+    .create-setting-field.form-field,
+    .create-description-card,
+    .create-reference[data-open]
+  ):focus-within:not(:has([aria-invalid='true'])) {
+  border-color: #ffffff29;
+}
+/*
+ * Pola ustawień lobby: ramka zostaje cała, a kolor paska w prawo płynnie
+ * przechodzi w głęboki, ciemny odcień tego samego koloru (28% koloru, reszta
+ * czerni), który dobrze współgra z czernią strony. Przejście liczy się na
+ * szerokości całego rzędu: „Nazwa lobby” ma ją sama, a „Liczba miejsc”
+ * i „Czas sesji” obok siebie dzielą jedną (dwie kolumny i odstęp 0,75rem),
+ * więc karta z lewej zostaje w pełnym kolorze, a ciemnieje dopiero prawy
+ * koniec „Czasu sesji”, dokładnie pod „Nazwą lobby”.
+ */
+.lobby-create .create-setting-field.form-field {
+  --setting-row: 100% 100%;
+  --setting-at: 0 0;
+}
+.lobby-create .lobby-columns > .create-setting-field.form-field {
+  --setting-row: calc(200% + 0.75rem) 100%;
+}
+.lobby-create
+  .lobby-columns
+  > .create-setting-field.form-field
+  + .create-setting-field.form-field {
+  --setting-at: 100% 0;
+}
+.lobby-create .create-setting-field.form-field > label {
+  background: linear-gradient(
+      to right,
+      var(--field-tone) 55%,
+      color-mix(in srgb, var(--field-tone) 96.9%, black) 60.63%,
+      color-mix(in srgb, var(--field-tone) 88.8%, black) 66.25%,
+      color-mix(in srgb, var(--field-tone) 77.2%, black) 71.88%,
+      color-mix(in srgb, var(--field-tone) 64%, black) 77.5%,
+      color-mix(in srgb, var(--field-tone) 50.8%, black) 83.13%,
+      color-mix(in srgb, var(--field-tone) 39.2%, black) 88.75%,
+      color-mix(in srgb, var(--field-tone) 31.1%, black) 94.38%,
+      color-mix(in srgb, var(--field-tone) 28%, black) 100%
+    )
+    var(--setting-at) / var(--setting-row) no-repeat;
+}
+/* Liczba miejsc: koral z palety. */
+.create-setting-field--seats {
+  --field-tone: var(--create-rose);
+}
+.create-setting-field--time {
+  --field-tone: var(--create-mint);
+}
+
+/* Dopisek w nagłówku („z prowadzącym”): ten sam kolor, ciszej. */
+.create-setting-note {
+  color: color-mix(in srgb, var(--create-color-ink) 58%, var(--field-tone));
+  font-weight: 500;
+}
+
+.lobby-create .create-setting-field > label {
+  display: block;
+  padding: 0.52rem 0.75rem;
+  background: var(--field-tone);
+  color: var(--create-color-ink);
+  font-size: 0.835rem;
+  font-weight: 690;
+  line-height: 1.15;
+  filter: none;
+}
+
+/* Wymiary wierszy w kartach treści zadania (jak ograniczenie). */
+.lobby-create .create-setting-field.form-field > input {
+  width: 100%;
+  min-height: 2.2rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/*
+ * Liczba miejsc i czas: pod paskiem jeden wiersz tej samej wysokości co nazwa,
+ * w nim liczba, jednostka i dwa segmenty − + szare jak jednostka; najechany
+ * segment wypełnia się kolorem pola.
+ */
+.create-setting-field > .form-field-with-action {
+  display: flex;
+  align-items: stretch;
+  min-height: 2.2rem;
+  overflow: hidden;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+/*
+ * Pisanie jak w wierszach „Zwraca”: tło lekko szarzeje, z lewej cienki pasek.
+ * Bez podświetlonej ramki.
+ */
+.lobby-create .create-setting-field.form-field > input:focus,
+.create-setting-field > .form-field-with-action:focus-within {
+  outline: none;
+  border-color: transparent;
+  background: #ffffff05;
+  box-shadow: inset 2px 0 var(--accent);
+}
+.lobby-create .create-setting-field .form-field-with-action input {
+  flex: none;
+  width: 4ch;
+  padding-block: 0;
+  padding-inline: 0.75rem 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 430;
+  line-height: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.lobby-create
+  .create-setting-field
+  .form-field-with-action
+  input:focus-visible {
+  outline: none;
+  border-color: transparent;
+}
+@supports (field-sizing: content) {
+  .lobby-create .create-setting-field .form-field-with-action input {
+    field-sizing: content;
+    width: auto;
+    min-width: 2ch;
+  }
+}
+.create-setting-field .form-field-with-action input::-webkit-inner-spin-button,
+.create-setting-field .form-field-with-action input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+/*
+ * Jednostka zaraz za liczbą („14 osób”), wolne miejsce za nią też ustawia
+ * kursor w polu, a − + to jeden mały przełącznik przy prawej krawędzi.
+ */
+.create-stepper {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  min-width: 0;
+}
+.create-stepper-unit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding-inline-start: 0.3rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  cursor: text;
+}
+.create-stepper-buttons {
+  position: relative;
+  display: flex;
+  align-self: center;
+  margin-inline-end: 0.35rem;
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+/*
+ * Ramka przycisków i kreska między − a + (rysowane warstwą nad przyciskami).
+ * Rząd jest kontenerem (100cqw), a --stepper-to-row-end mówi, ile zostaje od
+ * prawego końca przycisków do końca rzędu: z tego kolor po najechaniu bierze
+ * dokładnie ten odcień paska, który jest nad przyciskiem.
+ */
+.create-stepper-buttons::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--border-strong);
+  border-radius: inherit;
+  content: '';
+  background: linear-gradient(var(--border-strong), var(--border-strong)) 50%
+    0 / 1px 100% no-repeat;
+  pointer-events: none;
+}
+.lobby-create .lobby-columns:has(> .create-setting-field) {
+  container-type: inline-size;
+}
+/* Od prawego końca przycisków do prawego końca rzędu. */
+.lobby-create .lobby-columns > .create-setting-field .create-stepper-buttons {
+  --stepper-to-row-end: calc(50cqw + 0.375rem + 0.35rem);
+}
+.lobby-create
+  .lobby-columns
+  > .create-setting-field
+  + .create-setting-field
+  .create-stepper-buttons {
+  --stepper-to-row-end: 0.35rem;
+  /* Pasek nad tymi przyciskami jest już ciemny: jasna ikonka. */
+  --stepper-hover-ink: var(--ink);
+}
+/*
+ * Najechanie: kolor pola rozlewa się ze środka przycisku jak rosnące kółko
+ * (warstwa ::before), a ikonka sprężyście się powiększa. Wciśnięcie: kolor
+ * ciemnieje, ikonka się zapada.
+ */
+.lobby-create .create-stepper button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.375rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+/*
+ * Kolor po najechaniu jak pasek dokładnie nad przyciskiem: ten sam gradient
+ * na szerokości rzędu, ustawiony od prawego końca przycisku do końca rzędu.
+ * W „Liczbie miejsc” pełny koral, przy ciemnym końcu „Czasu sesji” głęboka,
+ * ciemna mięta, jak pasek tam.
+ */
+.lobby-create .create-stepper button {
+  --button-to-row-end: var(--stepper-to-row-end, 0px);
+}
+.lobby-create .create-stepper button:first-child {
+  --button-to-row-end: calc(var(--stepper-to-row-end, 0px) + 1.625rem + 1px);
+}
+.lobby-create .create-stepper button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+      to right,
+      var(--field-tone) 55%,
+      color-mix(in srgb, var(--field-tone) 96.9%, black) 60.63%,
+      color-mix(in srgb, var(--field-tone) 88.8%, black) 66.25%,
+      color-mix(in srgb, var(--field-tone) 77.2%, black) 71.88%,
+      color-mix(in srgb, var(--field-tone) 64%, black) 77.5%,
+      color-mix(in srgb, var(--field-tone) 50.8%, black) 83.13%,
+      color-mix(in srgb, var(--field-tone) 39.2%, black) 88.75%,
+      color-mix(in srgb, var(--field-tone) 31.1%, black) 94.38%,
+      color-mix(in srgb, var(--field-tone) 28%, black) 100%
+    )
+    calc(100% + var(--button-to-row-end)) 0 / 100cqw 100% no-repeat;
+  opacity: 0;
+  clip-path: circle(0% at 50% 50%);
+  transition:
+    opacity 300ms ease,
+    clip-path 420ms cubic-bezier(0.25, 0.8, 0.25, 1),
+    background-color 180ms ease;
+}
+.lobby-create .create-stepper button + button {
+  /* Miejsce na kreskę, którą rysuje ramka wyżej (żeby gasła razem z nią). */
+  margin-inline-start: 1px;
+}
+.lobby-create .create-stepper button:hover:not(:disabled) {
+  color: var(--stepper-hover-ink, var(--create-color-ink));
+}
+/* Promień 72% sięga narożników prostokąta: kółko kończy jako pełne wypełnienie. */
+.lobby-create .create-stepper button:hover:not(:disabled)::before {
+  opacity: 1;
+  clip-path: circle(72% at 50% 50%);
+}
+/* Przytrzymany: kolor pola, ciemniejszy — widać, że przycisk jest wciśnięty. */
+.lobby-create .create-stepper button:active:not(:disabled) {
+  color: var(--stepper-hover-ink, var(--create-color-ink));
+}
+.lobby-create .create-stepper button:active:not(:disabled)::before {
+  filter: brightness(0.8);
+  opacity: 1;
+  clip-path: circle(72% at 50% 50%);
+}
+.lobby-create .create-stepper button:focus-visible {
+  outline: none;
+  color: var(--ink);
+}
+.lobby-create .create-stepper button:focus-visible::before {
+  opacity: 0.28;
+  clip-path: circle(72% at 50% 50%);
+}
+.lobby-create .create-stepper button:disabled {
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: default;
+}
+.create-stepper .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+  transition: scale 340ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.lobby-create .create-stepper button:hover:not(:disabled) .icon {
+  scale: 1.14;
+}
+.lobby-create .create-stepper button:active:not(:disabled) .icon {
+  scale: 0.78;
+}
+
+/*
+ * Źródło zadań w jednym wierszu: nazwa i przełącznik z dwóch części, wybrana
+ * część jaśniejsza. Sam znacznik radia jest ukryty, ale zostaje do klawiatury
+ * i czytników ekranu.
+ */
+.create-task-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  border: 0;
+}
+
+/* Pływająca legenda staje się zwykłym elementem wiersza. */
+.create-task-source > legend {
+  float: left;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.835rem;
+  font-weight: 690;
+}
+
+.create-task-source-options {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--editor-surface);
+}
+
+.create-task-source-options > label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+  border-radius: 0.375rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 510;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 90ms ease;
+}
+.create-task-source-options > label:hover:not(:has(input:checked)) {
+  background: #ffffff08;
+  color: var(--ink);
+}
+.create-task-source-options > label:active {
+  transform: scale(0.97);
+}
+.create-task-source-options > label:has(input:checked) {
+  background: #ffffff17;
+  color: var(--ink);
+}
+.create-task-source-options > label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.create-task-source-options > label > .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+.lobby-create .create-task-source input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/*
+ * Lista zapisanych zadań: własne pola wyboru, zaznaczone jasne jak wybrana
+ * pastylka powyżej, a zaznaczony wiersz lekko rozjaśniony.
+ */
+.lobby-create .lobby-directory-choice input {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 0.3rem;
+  background: transparent;
+  appearance: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.lobby-create .lobby-directory-choice input::after {
+  width: 0.5rem;
+  height: 0.28rem;
+  margin-block-start: -0.12rem;
+  border: solid var(--page);
+  border-width: 0 0 2px 2px;
+  content: '';
+  rotate: -45deg;
+  scale: 0;
+  transition: scale 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lobby-create .lobby-directory-choice input:checked {
+  border-color: transparent;
+  background: var(--button-face);
+}
+.lobby-create .lobby-directory-choice input:checked::after {
+  scale: 1;
+}
+.lobby-create .lobby-directory-choice input:disabled {
+  opacity: 0.4;
+}
+.lobby-create .lobby-directory-choice input:focus-visible {
+  outline: none;
+}
+.lobby-create .lobby-directory-choice:has(input:checked) {
+  background: #ffffff08;
+}
+.lobby-create .lobby-directory-choice:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/*
+ * Lista zapisanych zadań jak listy w Linearze: u góry nagłówek grupy („Twoje
+ * zadania”), niżej niskie wiersze bez linii między nimi. Na razie jedno zadanie:
+ * pole wyboru, trudność jako trzy kreski (jak priorytet w Linearze), szary numer
+ * zadania i tytuł zwykłą grubością. Wybrany wiersz lekko w kolorze akcentu.
+ */
+/* Ramka jak karty: cicha obwódka, tło w prawo przechodzi w tło strony. */
+.lobby-create .lobby-task-picker {
+  gap: 0;
+  border: 1px solid #ffffff12;
+  border-radius: 0.55rem;
+  background: var(--create-card-fill);
+  overflow: hidden;
+}
+.lobby-pick-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.5rem 0 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.lobby-pick-label {
+  color: var(--secondary-ink);
+  font-weight: 500;
+}
+.lobby-create .lobby-task-picker .lobby-directory-list {
+  margin: 0;
+  padding-block: 0.25rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lobby-create .lobby-task-picker .lobby-directory-list li + li {
+  border-top: 0;
+}
+.lobby-create .lobby-task-picker .lobby-directory-row {
+  gap: 0.625rem;
+  min-block-size: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  transition: background-color 260ms ease;
+}
+.lobby-create .lobby-task-picker .lobby-directory-row:hover {
+  background: #ffffff07;
+}
+.lobby-create .lobby-task-picker .lobby-directory-choice:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.lobby-create
+  .lobby-task-picker
+  .lobby-directory-choice:has(input:checked):hover {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.lobby-create .lobby-task-picker > .lobby-hint {
+  margin: 0;
+  padding: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.lobby-pick-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wybór jednego zadania: kółko, wybrane wypełnia się akcentem z ciemną kropką. */
+.lobby-create .lobby-task-picker .lobby-directory-choice input {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-width: 1px;
+  border-color: #ffffff3d;
+  border-radius: 50%;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+.lobby-create
+  .lobby-task-picker
+  .lobby-directory-row:hover
+  input:not(:checked) {
+  border-color: var(--secondary-ink);
+}
+.lobby-create .lobby-task-picker .lobby-directory-choice input:checked {
+  background: var(--accent);
+}
+.lobby-create .lobby-task-picker .lobby-directory-choice input::after {
+  width: 0.36rem;
+  height: 0.36rem;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #15151c;
+  content: '';
+  rotate: none;
+  transition: scale 200ms ease;
+}
+
+/*
+ * Wybór: kółko zapada się i sprężyście wraca, kropka wyskakuje chwilę później,
+ * a cały wiersz krótko rozbłyska akcentem i łagodnie przygasa do podbarwienia.
+ */
+.lobby-create .lobby-task-picker .lobby-directory-choice input:checked {
+  animation: pick-box 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lobby-create .lobby-task-picker .lobby-directory-choice input:checked::after {
+  animation: pick-number 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lobby-create .lobby-task-picker .lobby-directory-choice:has(input:checked) {
+  animation: pick-row 700ms ease-out;
+}
+@keyframes pick-box {
+  0% {
+    scale: 1;
+  }
+  30% {
+    scale: 0.78;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes pick-number {
+  0%,
+  25% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes pick-row {
+  from {
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby-create .lobby-task-picker .lobby-directory-choice input:checked,
+  .lobby-create .lobby-task-picker .lobby-directory-choice input:checked::after,
+  .lobby-create .lobby-task-picker .lobby-directory-choice:has(input:checked) {
+    animation: none;
+  }
+}
+
+/*
+ * Lista zapisanych zadań wchodzi tak samo jak sekcje nowego zadania: unosi się
+ * i pojawia, a jej wiersze po kolei.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Przyciski przykładów wracają razem z resztą nowego zadania. */
+  .lobby-create .create-template-actions,
+  .lobby-create .lobby-task-picker,
+  .lobby-create .lobby-task-picker .lobby-directory-list li {
+    animation: account-step 0.7s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .lobby-create .lobby-task-picker .lobby-directory-list li:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .lobby-create .lobby-task-picker .lobby-directory-list li:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .lobby-create .lobby-task-picker .lobby-directory-list li:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .lobby-create .lobby-task-picker .lobby-directory-list li:nth-child(n + 5) {
+    animation-delay: 240ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-task-source-options > label,
+  .lobby-create .lobby-directory-choice input,
+  .lobby-create .lobby-directory-choice input::after,
+  .create-setting-field > .form-field-with-action,
+  .lobby-create .create-setting-field.form-field > input,
+  .lobby-create .create-stepper button,
+  .lobby-create .create-stepper button::before,
+  .create-stepper .icon {
+    transition: none;
+  }
+}
+
+/*
+ * „Wstaw przykład” jest na razie wyłączony. Półprzezroczysty, więc leży na
+ * rozmyciu panelu jak na tle, a nie jak osobny klocek; ton karty (liliowy)
+ * zostaje w ikonie i w pastylce „Wkrótce”.
+ */
+.lobby-create .create-template-button:disabled {
+  border-color: #ffffff12;
+  background: #ffffff06;
+  color: color-mix(in srgb, var(--secondary-ink) 88%, transparent);
+}
+
+.lobby-create .create-template-button:disabled .icon {
+  color: color-mix(in srgb, var(--create-card-tone) 75%, transparent);
+}
+
+.create-soon {
+  margin-inline-start: 0.25rem;
+  padding: 0.0625rem 0.45rem;
+  border-radius: 100vmax;
+  background: color-mix(in srgb, var(--create-lilac) 12%, transparent);
+  color: color-mix(in srgb, var(--create-lilac) 78%, var(--muted));
+  font-size: 0.6875rem;
+  font-weight: 540;
+}
+
+.create-description-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 0.75rem;
+  /* Własne górne rogi: nie wchodzi na ramkę, gdy karta jest w ruchu (bez przycinania). */
+  border-radius: calc(0.55rem - 1px) calc(0.55rem - 1px) 0 0;
+  background-color: var(--create-card-tone, var(--create-paper));
+  background-image: var(--create-bar-shade);
+  color: var(--create-color-ink);
+}
+
+.create-description-card-header h3 {
+  margin: 0;
+  font-size: 0.835rem;
+  font-weight: 690;
+}
+
+.create-description-card-header .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  opacity: 0.76;
+}
+
+.create-description-card-body {
+  padding: 0.65rem 0.75rem;
+}
+
+/* „Oznacz jako kod” nad polem opisu, w tym samym stylu co pola i „Dodaj…”. */
+.create-description-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+
+.lobby-create .create-description-toolbar .create-code-button {
+  gap: 0.35rem;
+  min-height: 1.875rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  background: var(--editor-surface);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  box-shadow: none;
+  filter: none;
+}
+
+.lobby-create .create-description-toolbar .create-code-button:hover {
+  border-color: #46484f;
+  color: var(--ink);
+}
+
+.lobby-create .create-description-toolbar .create-code-button > .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.create-description-item {
+  padding: 0.6rem 0.7rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.45rem;
+  background: var(--editor-surface);
+}
+
+.create-description-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.create-description-item h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 640;
+  /* Numer ma kolor karty; globalne odbarwienie nagłówków zrobiłoby go szarym. */
+  filter: none;
+}
+
+/*
+ * Pola przykładu i parametru jak lista właściwości: jedna neutralna ramka,
+ * w niej wiersze oddzielone cienką linią, z wyciszoną etykietą po lewej
+ * i wartością po prawej. Kolor zostaje w nagłówkach kart i w numerze.
+ * Wiersz, w którym się pisze, dostaje fioletowy pasek z lewej i jaśnieje.
+ */
+.create-field-group {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.45rem;
+  background: var(--editor-surface);
+}
+
+.create-field-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.create-field-row + .create-field-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.create-field-label {
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+  line-height: 1.2rem;
+  transition: color 120ms ease;
+}
+
+.lobby-create .create-field-row :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.2rem;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+}
+
+.lobby-create .create-field-row textarea {
+  resize: vertical;
+}
+
+/*
+ * Nazwa, typ, wejście i wynik to kod: pismo edytora (JetBrains Mono),
+ * odrobinę mniejsze niż tekst obok, w zwykłej grubości. Tak samo w podglądzie
+ * uczestnika.
+ */
+.lobby-create .create-field-row .create-field-code {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+/*
+ * Podpowiedź („np. text”, „np. String”) zwykłym pismem, jak opisy obok:
+ * w czcionce edytora każda spacja ma szerokość litery i napis się rozjeżdża.
+ * Wpisany kod zostaje w czcionce edytora.
+ */
+.lobby-create .create-field-row .create-field-code::placeholder {
+  font-family: 'Inter Variable', 'Inter Variable All', system-ui, sans-serif;
+  font-feature-settings: 'cv01', 'ss03';
+}
+
+.create-field-row:focus-within {
+  background: #ffffff05;
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+.create-field-row:focus-within > .create-field-label {
+  color: var(--secondary-ink);
+}
+
+.lobby-create .create-field-row :is(input, textarea):focus-visible {
+  outline: none;
+}
+
+@media (max-width: 30rem) {
+  .create-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .create-field-label {
+    padding-bottom: 0;
+  }
+
+  .lobby-create .create-field-row :is(input, textarea) {
+    padding-left: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-field-row,
+  .create-field-label {
+    transition: none;
+  }
+}
+
+/* Numer przykładu w kółku, w kolorze karty „Przykłady”. */
+.create-example-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--create-card-tone);
+  color: var(--create-color-ink);
+  font-size: 0.75rem;
+  font-weight: 590;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.create-description-constraint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.35rem;
+}
+
+.lobby-create
+  :is(
+    .create-description-card-body > input,
+    .create-description-card-body > textarea,
+    .create-description-constraint textarea
+  ) {
+  width: 100%;
+  min-height: 2.15rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  background: var(--editor-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.lobby-create
+  :is(
+    .create-description-card-body > textarea,
+    .create-description-constraint textarea
+  ) {
+  resize: vertical;
+}
+
+/*
+ * Podgląd jak w lobby: opis w szerokości panelu opisu (--task-description-panel),
+ * a obok szkic edytora uczestnika w tej samej wysokości. Szkic nie wydłuża
+ * podglądu (contain: size): dłuższy kod chowa się pod wygaszeniem na dole.
+ */
+.create-description {
+  container: create-description / inline-size;
+}
+
+.create-project {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.create-file-drop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  /* Jak karty: półprzezroczyste i w prawo w tło strony; kreski trochę mocniej, bo są rzadkie. */
+  border: 1px dashed #ffffff1f;
+  border-radius: 0.55rem;
+  background: var(--create-card-fill);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+/* Ramka zapala się tylko, gdy przeciąga się nad nią pliki. */
+.create-file-drop[data-dragging] {
+  border-color: var(--accent);
+}
+
+.create-file-drop[data-dragging] {
+  background: var(--accent-soft);
+}
+
+.create-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.45rem;
+  background: var(--raised);
+  color: var(--secondary-ink);
+}
+
+.create-drop-icon .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.create-drop-copy p {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.create-import-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.3rem 0.75rem;
+  grid-column: 1 / -1;
+  padding-block-start: 0.65rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.create-import-options .lobby-field {
+  min-width: min(12rem, 100%);
+}
+
+.create-import-options small {
+  flex: 1 1 13rem;
+  padding-block-end: 0.45rem;
+}
+
+.create-import-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--success);
+  font-size: 0.8125rem;
+}
+
+.create-project .alert-content ul {
+  padding-inline-start: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Rogi przycinają same kolumny, nie ramka: mgła kodu (::after niżej) może
+ * wtedy wyjść poza ramkę.
+ */
+.create-editor {
+  --create-editor-radius: calc(0.55rem - 1px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(9rem, 23%) minmax(0, 1fr);
+  border: 1px solid var(--hairline);
+  border-radius: 0.55rem;
+  background: var(--editor-surface);
+}
+.create-editor > .create-tree-column {
+  overflow: hidden;
+  border-radius: var(--create-editor-radius) 0 0 var(--create-editor-radius);
+}
+.create-editor > .create-source {
+  overflow: hidden;
+  border-radius: 0 var(--create-editor-radius) var(--create-editor-radius) 0;
+}
+
+/*
+ * Edytor plików projektu: zamglone krawędzie, bez gradientów w środku, tylko
+ * tam, gdzie część z kodem styka się z czernią strony (z prawej i u dołu).
+ * Warstwa z mgłą leży pod edytorem i zaczyna się niżej i dalej od drzewa, więc
+ * w górę i w lewo mgła chowa się pod nim. Edytor we wzorcu leży w karcie, bez mgły.
+ */
+.create-editor:not(.create-reference-editor)::after {
+  position: absolute;
+  z-index: -1;
+  inset-block: 3rem 0;
+  inset-inline: calc(max(9rem, 23%) + 1.5rem) 0;
+  border-radius: 0 0.55rem 0.55rem 0;
+  content: '';
+  box-shadow:
+    0 0 0.6rem rgb(30 31 34 / 0.7),
+    0 0 1.75rem 0.15rem rgb(30 31 34 / 0.45);
+  pointer-events: none;
+}
+
+/*
+ * Kolumna projektu: „Projekt” jak etykiety „Ścieżka” i „Rola pliku” obok (ten
+ * sam rząd), drzewo pod nimi, a na dole przyciski dodawania plików.
+ */
+.create-tree-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+.create-editor .create-source-tree {
+  flex: 1 1 auto;
+  max-height: 36rem;
+  padding-block-end: 0.35rem;
+}
+
+.lobby-create .create-source-tree h2 {
+  margin: 0;
+  padding: 0.65rem 0.75rem 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+  line-height: 1.5;
+}
+
+.create-source-tree > .workspace-tree-list {
+  padding-block-start: 0.3rem;
+}
+
+.create-tree-column .create-add-files {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.35rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.lobby-create .create-tree-column .create-add-file {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 1.85rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.lobby-create .create-tree-column .create-add-file:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--hover-surface);
+  color: var(--ink);
+}
+
+.create-source-tree .workspace-tree-list button[aria-current='true'] {
+  background: var(--accent-soft);
+}
+
+.create-source-tree
+  .workspace-tree-list
+  button[aria-current='true']
+  .icon:first-child {
+  color: var(--accent);
+}
+
+.create-source {
+  min-width: 0;
+}
+
+.create-source-properties {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 13rem) auto;
+  align-items: end;
+  gap: 0.35rem 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+.create-source-properties p {
+  grid-column: 1 / -1;
+}
+
+/* Etykiety i pola jak w kartach treści zadania: wyciszone, zwarte. */
+.lobby-create .create-source-properties :is(.form-field > label, .lobby-field) {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+}
+
+.lobby-create .create-source-properties :is(input, select) {
+  min-height: 2rem;
+  padding-block: 0.3rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 430;
+}
+
+/* „Usuń plik” obok pól pliku, którego dotyczy. */
+.lobby-create .create-source-properties .create-remove-file {
+  align-self: end;
+  min-height: 2rem;
+}
+
+.create-source .workspace-editor {
+  height: clamp(19rem, 44dvh, 28rem);
+}
+
+.create-add-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-self: start;
+}
+
+.create-testing {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+/*
+ * Jak kolorowe karty: półprzezroczyste, bez odcienia, w prawo w tło strony,
+ * z zaokrąglonymi rogami. Z lewej bez szarej obwódki: krawędzią są kolorowe
+ * kreski wierszy, które w górnym i dolnym rogu idą po zaokrągleniu.
+ */
+.create-grading-overview {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #ffffff12;
+  border-inline-start: 0;
+  border-radius: 0.55rem;
+  background: var(--create-card-fill-low);
+}
+
+/* Kolorowa kreska przez całą wysokość wiersza. */
+.create-grading-overview > div {
+  padding: 0.65rem 0.8rem;
+  border-inline-start: 2px solid var(--create-card-tone);
+}
+
+.create-grading-overview > div + div {
+  border-top: 1px solid var(--hairline);
+}
+
+.create-grading-overview small {
+  color: var(--secondary-ink);
+  overflow-wrap: anywhere;
+}
+
+.create-method-choice {
+  max-width: 100%;
+}
+
+.create-test-heading {
+  display: flex;
+  align-items: start;
+  gap: 0.55rem;
+}
+
+.create-test-heading .icon {
+  margin-top: 0.2rem;
+  color: var(--create-card-tone, var(--muted));
+}
+
+.create-test-heading h3 {
+  margin: 0 0 0.15rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/*
+ * „Metoda z pliku” jak wiersz „Sygnatura” w karcie „Metoda” i jak karty: ta sama
+ * wysokość i etykieta, tło półprzezroczyste i w prawo przechodzi w tło strony.
+ */
+.create-signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #ffffff12;
+  border-radius: 0.55rem;
+  background: var(--create-card-fill);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+  overflow-wrap: anywhere;
+}
+
+/* Sygnatura w kolorach i piśmie edytora, jak w karcie „Metoda”. */
+.create-signature .method-signature {
+  font-size: 0.75rem;
+}
+
+/* Kod w podpowiedzi jak kod w opisie zadania: pismo edytora na delikatnym tle. */
+.create-testing .lobby-hint code {
+  padding: 0.12em 0.32em;
+  border-radius: 0.2rem;
+  background: #ffffff14;
+  color: var(--ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.create-test-warning {
+  color: #ffcf95;
+  font-size: 0.8125rem;
+}
+
+/*
+ * Zapis: duża karta-przycisk w stylu kart z cytatami Lineara (jasny błękit,
+ * koncentryczne koło). Gdy panel konta stoi obok treści, karta jest pod jego
+ * nawigacją (AccountLayout, portal); na wąskim ekranie to pasek pod formularzem.
+ * Selektory nie zależą od .lobby-create, bo w panelu karta leży poza nim.
+ */
+.create-form-main {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  counter-reset: create-step;
+}
+
+.create-save {
+  --save-face: #e2ebfd;
+  --save-ring: #eef3fe;
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.create-save .codelobby-button.create-save-button {
+  --circle-x: 100%;
+  --circle-y: 50%;
+  --circle-inner: 2.4rem;
+  --circle-outer: 4.1rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.75rem 0.85rem 0.75rem 1.15rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: var(--save-face);
+  color: #08090a;
+  font-size: 1.0625rem;
+  font-weight: 590;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  text-align: left;
+  box-shadow: none;
+  /* Globalne odbarwienie przycisków zrobiłoby z błękitu szarość. */
+  filter: none;
+  backdrop-filter: none;
+  transition:
+    background-color 160ms ease,
+    opacity 160ms ease,
+    transform 120ms ease;
+}
+
+/* Jaśniejszy pierścień; środek koła ma kolor karty, jak u Lineara. */
+.create-save .create-save-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--circle-x) var(--circle-y),
+    transparent var(--circle-inner),
+    var(--save-ring) calc(var(--circle-inner) + 0.5px) var(--circle-outer),
+    transparent calc(var(--circle-outer) + 0.5px)
+  );
+  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.create-save .codelobby-button.create-save-button > .icon {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.5rem;
+  border-radius: 50%;
+  background: #08090a;
+  color: var(--save-face);
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.create-save .create-save-button:hover:not(:disabled) {
+  background: #e8effe;
+  color: #08090a;
+}
+
+.create-save .create-save-button:hover:not(:disabled)::before {
+  transform: translateX(-0.35rem) scale(1.04);
+}
+
+.create-save .create-save-button:hover:not(:disabled) > .icon {
+  transform: translateX(0.15rem);
+}
+
+.create-save .create-save-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.create-save .codelobby-button.create-save-button:disabled {
+  border: 0;
+  background: var(--save-face);
+  color: #08090a;
+  box-shadow: none;
+  opacity: 0.45;
+  cursor: default;
+}
+
+.create-save .codelobby-button.create-save-button[aria-busy='true'] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+/*
+ * Co się stanie po kliknięciu: sam tekst, bez ikony, z miejscem na dwie linie,
+ * żeby zmiana treści niczego nie przesuwała. Nowy tekst wjeżdża lekko od dołu.
+ */
+.create-save-hint {
+  min-height: 2.8em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.create-save-hint-text {
+  display: block;
+  animation: create-save-hint-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes create-save-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.3rem);
+  }
+}
+
+/*
+ * W panelu konta: karta w skali panelu nawigacji nad nią — to samo
+ * zaokrąglenie, tekst w linii z tekstem wierszy nawigacji, napis o stopień
+ * większy niż wiersze (13 px), a nie dwa razy większy.
+ */
+.account-sidebar .create-save .codelobby-button.create-save-button {
+  --circle-x: 106%;
+  --circle-y: 74%;
+  --circle-inner: 2.7rem;
+  --circle-outer: 4.7rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 6.25rem;
+  padding: 0.95rem 1.05rem 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  letter-spacing: -0.011em;
+}
+
+.account-sidebar .create-save .codelobby-button.create-save-button > .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.45rem;
+}
+
+.account-sidebar .create-save-hint {
+  padding-inline: 1.05rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-save .create-save-button,
+  .create-save .create-save-button::before,
+  .create-save .create-save-button > .icon {
+    transition: none;
+  }
+
+  .create-save-hint-text {
+    animation: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .create-section,
+  .create-section-error {
+    scroll-margin-top: 0;
+  }
+
+  .create-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .create-editor > .create-tree-column {
+    border-radius: var(--create-editor-radius) var(--create-editor-radius) 0 0;
+  }
+
+  .create-editor > .create-source {
+    border-radius: 0 0 var(--create-editor-radius) var(--create-editor-radius);
+  }
+
+  /* Jedna kolumna: kod pod drzewem, bez mgły z boku. */
+  .create-editor::after {
+    display: none;
+  }
+
+  .create-tree-column {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .create-editor .create-source-tree {
+    max-height: 10rem;
+  }
+}
+
+@media (max-width: 33rem) {
+  .create-file-drop {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .create-file-drop > .codelobby-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .create-test-block .lobby-columns,
+  .create-source-properties {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Wzorce do rankingu szybkości: ponumerowane karty, każda w swoim kolorze z palety
+ * (od góry różowy, niebieski, limonkowy, brzoskwiniowy, miętowy), z
+ * nagłówkiem jak karty opisu zadania. Otwarty wzorzec pokazuje edytor plików
+ * do edycji i miejsce na pliki .java.
+ */
+.create-references {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.create-references-heading h3 {
+  margin: 0 0 0.2rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 620;
+}
+
+.create-reference-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.create-reference {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  /* Prawie kwadratowe rogi, jak karty na surfer.ai. */
+  border-radius: 0.25rem;
+  background: var(--editor-surface);
+}
+
+/*
+ * Wzorce w pełnych kolorach z palety surfer.ai, bez ciemnienia w prawo:
+ * 1 róż, 2 fiolet, 3 zieleń, 4 róż, 5 fiolet. Na fiolecie napisy są białe, jak
+ * na fioletowych przyciskach Surfera; na pozostałych ciemne.
+ */
+.lobby-create .create-reference[data-tone='reference-pink'] {
+  --create-card-tone: #ff4286;
+}
+.lobby-create .create-reference[data-tone='reference-violet'] {
+  --create-card-tone: #783afb;
+  --create-color-ink: #ffffff;
+}
+/*
+ * Jasny napis na ciemnym tle wygląda na grubszy niż ciemny na jasnym (to samo
+ * pismo i grubość), a „Ś” wychodzi ciężkie. Na fiolecie pismo jest więc
+ * lżejsze, żeby optycznie zgadzało się z ciemnymi napisami na innych kolorach.
+ */
+.lobby-create
+  .create-reference[data-tone='reference-violet']
+  :is(.create-example-number, .create-reference-title) {
+  font-weight: 600;
+}
+.lobby-create
+  .create-reference[data-tone='reference-violet']
+  .create-reference-state[data-filled] {
+  font-weight: 540;
+}
+.lobby-create .create-reference[data-tone='reference-green'] {
+  --create-card-tone: #02d16b;
+}
+/*
+ * Zwinięty wzorzec wygląda jak przycisk Surfera: obwódka w kolorze paska, więc
+ * nie ma ciemnej ramki wokół koloru. Rozwinięty dostaje zwykłą obwódkę karty.
+ */
+.lobby-create .create-reference:not([data-open]) {
+  border-color: var(--create-card-tone);
+}
+
+/*
+ * Pasek wzorca: najechanie rozjaśnia cały pasek (nakładka pod treścią), a
+ * kolor po przenumerowaniu przechodzi płynnie, razem z przesuwaniem kart.
+ */
+/* Pasek jak nagłówek karty w treści zadania: 32 px wysokości. */
+.create-reference-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0 0.25rem 0 0;
+  background-color: var(--create-card-tone);
+  color: var(--create-color-ink);
+  transition: background-color 340ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Napisy (numer, nazwa, „Pusty”) stoją na środku paska wg wysokości wersalików,
+ * ale chip, strzałka i × stały ok. 1–1,5 px za wysoko (zmierzone na pikselach):
+ * tylko je przesuwa się o 1 px w dół. Wysokość paska się nie zmienia.
+ */
+.create-reference-row
+  :is(
+    .create-reference-anchor,
+    .create-reference-chevron,
+    .create-quiet-button .icon
+  ) {
+  translate: 0 1px;
+}
+
+.create-reference-row::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.create-reference-row:has(
+    > .create-reference-toggle:hover:not(:disabled)
+  )::before {
+  opacity: 0.2;
+}
+
+.create-reference-row:has(
+    > .create-reference-toggle:active:not(:disabled)
+  )::before {
+  opacity: 0.28;
+}
+
+/* Fokus z klawiatury obrysowuje cały pasek, nie sam przycisk w nim. */
+.create-reference-row:has(> .create-reference-toggle:focus-visible) {
+  outline: 2px solid var(--create-color-ink);
+  outline-offset: -3px;
+}
+
+.lobby-create .create-reference-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0 0.5rem 0 0.75rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  color: var(--create-color-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lobby-create .create-reference-toggle:hover:not(:disabled) {
+  background: none;
+}
+
+.lobby-create .create-reference-toggle:focus-visible {
+  outline: none;
+}
+
+/* Numer w cichym kółku, jak numery w tabelach, w kolorze napisów paska. */
+/*
+ * Numer wzorca sam, bez kółka, tą samą wielkością i grubością co nazwa obok
+ * (jak nagłówki kart na stronie: 0,835rem, 690).
+ */
+.create-reference .create-example-number {
+  display: inline-block;
+  flex: none;
+  width: auto;
+  min-width: 0.75rem;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--create-color-ink);
+  font-size: 0.835rem;
+  font-weight: 690;
+  font-variant-numeric: tabular-nums;
+  /* Ta sama wysokość linii co nazwa: ta sama linia pisma, nic nie podskakuje. */
+  line-height: 1.5;
+  text-align: center;
+}
+
+.create-reference-title {
+  overflow: hidden;
+  font-size: 0.835rem;
+  font-weight: 690;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wzorzec bez podpisu: przygaszony napis zamiast nazwy. */
+.create-reference-unnamed {
+  color: color-mix(in srgb, var(--create-color-ink) 60%, transparent);
+  font-weight: 520;
+}
+
+.create-reference-anchor,
+.create-reference-state {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.create-reference-anchor {
+  background: color-mix(in srgb, var(--create-color-ink) 11%, transparent);
+  color: var(--create-color-ink);
+}
+
+/* Stan zwykłym, przygaszonym napisem; uzupełniony wyraźniej. */
+.create-reference-state {
+  margin-inline-start: auto;
+  padding-inline: 0.25rem;
+  color: color-mix(in srgb, var(--create-color-ink) 60%, transparent);
+  font-weight: 500;
+}
+
+.create-reference-state[data-filled] {
+  color: var(--create-color-ink);
+  font-weight: 600;
+}
+
+.lobby-create .create-reference-chevron {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  color: color-mix(in srgb, var(--create-color-ink) 70%, transparent);
+  /* Ten sam rytm co rozwijanie karty. */
+  transition: rotate 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.create-reference[data-open] .create-reference-chevron {
+  rotate: 180deg;
+}
+
+/* × jako kółko: po najechaniu podświetla się okrągło, nie prostokątem. */
+.lobby-create .create-reference-row .create-quiet-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  min-height: 0;
+  margin-inline: 0.2rem 0.1rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.lobby-create .create-reference-row .create-quiet-button:not(:disabled) {
+  color: color-mix(in srgb, var(--create-color-ink) 62%, transparent);
+}
+
+.lobby-create .create-reference-row .create-quiet-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--create-color-ink) 12%, transparent);
+  color: var(--create-color-ink);
+}
+
+.lobby-create .create-reference-row .create-quiet-button:disabled {
+  color: color-mix(in srgb, var(--create-color-ink) 30%, transparent);
+}
+
+.create-reference-body {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.create-reference-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+/* Pole podpisu bez etykiety nad nim (nazwa dla czytników w aria-label), 32 px. */
+.create-reference-name {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+}
+
+.lobby-create .create-reference-name input {
+  box-sizing: border-box;
+  width: min(14rem, 100%);
+  height: 2rem;
+  min-height: 0;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  background: var(--editor-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 430;
+}
+
+/*
+ * Przyciski wzorca: sprężyste wciśnięcie i płynna zmiana koloru. Ustawiony
+ * punkt odniesienia to spokojne wyróżnienie (nie szary, wyłączony przycisk),
+ * z ptaszkiem, który wskakuje; przywrócenie kodu obraca strzałkę raz.
+ */
+.lobby-create .create-reference-settings .codelobby-button {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lobby-create
+  .create-reference-settings
+  .codelobby-button:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 160ms, 160ms, 160ms, 70ms;
+}
+
+.lobby-create .create-reference-anchor-button:disabled {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+  cursor: default;
+}
+
+.lobby-create .create-reference-anchor-button:disabled .icon {
+  color: var(--accent);
+  animation: create-reference-check 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes create-reference-check {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.create-reference-turn {
+  animation: create-reference-turn 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes create-reference-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-create .create-reference-anchor-button:disabled .icon,
+  .create-reference-turn {
+    animation: none;
+  }
+}
+
+.create-reference-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 0.45rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.create-reference-drop > span {
+  flex: 1;
+}
+
+.create-reference-drop[data-dragging] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--ink);
+}
+
+.create-reference-editor .workspace-editor {
+  height: clamp(16rem, 36dvh, 22rem);
+}
+
+/* „Projekt” na wysokości ścieżki pliku obok. */
+.lobby-create .create-reference-editor .create-source-tree h2 {
+  padding-top: 0.49rem;
+}
+
+.create-reference-add {
+  justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-create .create-reference-chevron,
+  .create-reference-row,
+  .create-reference-row::before,
+  .create-reference-drop {
+    transition: none;
+  }
+}
+
+/*
+ * Karty „Treści zadania” jak pola „Ustawień lobby”: jedna ramka z kolorowym
+ * paskiem, a pod nim od razu treść, bez ramek w środku. Części karty (pasek
+ * akcji, pole, kolejne parametry, przykłady i ograniczenia, „Dodaj…”) oddziela
+ * cienka linia. Pisanie: tło lekko szarzeje, z lewej cienki pasek akcentu.
+ */
+.create-description-card {
+  border-color: var(--border-strong);
+  background: var(--editor-surface);
+}
+.create-description-card-body {
+  gap: 0;
+  padding: 0;
+}
+/*
+ * Linia nad każdą częścią, przed którą coś jeszcze jest (pierwsza część bez
+ * linii). Należy do części pod nią, więc dodawana i usuwana pozycja rozsuwa
+ * się i zwija razem ze swoją linią.
+ */
+.create-description-card-body > :not([hidden]) ~ :not([hidden]) {
+  border-top: 1px solid var(--hairline);
+}
+
+/* Tytuł, opis i ograniczenia: pole bez ramki, na całą szerokość karty. */
+.lobby-create
+  :is(
+    .create-description-card-body > input,
+    .create-description-card-body > textarea,
+    .create-description-constraint textarea
+  ) {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.lobby-create
+  :is(
+    .create-description-card-body > input,
+    .create-description-card-body > textarea,
+    .create-description-constraint textarea
+  ):focus {
+  outline: none;
+  border-color: transparent;
+  background: #ffffff05;
+  box-shadow: inset 2px 0 var(--accent);
+}
+/*
+ * Tytuł, opis i ograniczenia mają wymiary wierszy w kartach (jak „Opis” w
+ * „Zwraca”): te same odstępy, wysokość linii i pismo. Opis zaczyna od jednej
+ * linii i rośnie przy pisaniu; gdzie przeglądarka tego nie umie, jest od razu
+ * wyższy.
+ */
+.lobby-create
+  :is(
+    .create-description-card-body > input,
+    .create-description-card-body > textarea,
+    .create-description-constraint textarea
+  ) {
+  min-height: 2.2rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+}
+@supports not (field-sizing: content) {
+  .lobby-create .create-description-card-body > textarea {
+    min-height: 4.5rem;
+  }
+}
+
+/* Pola tekstowe rosną razem z treścią, bez uchwytu do ręcznego rozciągania. */
+.lobby-create .create-description-card textarea {
+  resize: none;
+}
+/* Gdzie przeglądarka umie dopasować wysokość do treści, pasek przewijania znika. */
+@supports (field-sizing: content) {
+  .lobby-create .create-description-card textarea {
+    overflow: hidden;
+    field-sizing: content;
+  }
+}
+
+/* „Zwraca” i pola parametrów i przykładów: tabelka bez własnej ramki. */
+.create-description-card-body .create-field-group {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Parametr i przykład: wiersz z numerem i krzyżykiem, pod nim tabelka. */
+.create-description-item {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.create-description-item-header {
+  padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+}
+.create-description-item .create-field-group {
+  border-top: 1px solid var(--hairline);
+}
+
+/* Ograniczenie: pole i krzyżyk w jednym wierszu. */
+.create-description-constraint {
+  gap: 0;
+  align-items: center;
+  padding-inline-end: 0.35rem;
+}
+
+/* Podpowiedzi w karcie (np. pod opisem) jako stopka. */
+.create-description-card-body > .lobby-hint {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.6rem;
+}
+
+/*
+ * Akcje jako małe przyciski z delikatnym tłem i ramką w pasku na górze karty:
+ * „Oznacz jako kod”, „Dodaj parametr”, „Uzupełnij z kodu”, „Dodaj przykład” i
+ * „Dodaj ograniczenie”.
+ */
+.create-description-toolbar {
+  gap: 0.3rem;
+  padding: 0.3rem 0.4rem;
+}
+.lobby-create .create-description-toolbar .create-code-button {
+  gap: 0.3rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.55rem 0.1rem 0.45rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.375rem;
+  background: #ffffff06;
+  color: var(--secondary-ink);
+  font-size: 0.75rem;
+  font-weight: 450;
+  box-shadow: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.lobby-create .create-description-toolbar .create-code-button:hover {
+  border-color: #ffffff26;
+  background: #ffffff10;
+  color: var(--ink);
+}
+.lobby-create .create-description-toolbar .create-code-button .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/*
+ * Parametry i przykłady: każda pozycja zaczyna się zwykłym wierszem z numerem
+ * w neutralnym kółku po lewej i krzyżykiem do usuwania po prawej, oddzielonym
+ * normalnymi liniami jak pozostałe wiersze. Krzyżyk widać zawsze; kółko-tło
+ * dostaje po najechaniu. Wiersz jest niski i leciutko szarszy od pól, więc
+ * czyta się jak przerwa.
+ */
+.create-description-card .create-description-item-header {
+  min-height: 2rem;
+  padding: 0.15rem 0.3rem 0.15rem 0.75rem;
+  background: #ffffff05;
+}
+.create-description-card .create-description-item .create-example-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: #ffffff08;
+  color: var(--secondary-ink);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+}
+/* Krzyżyki w parametrach, przykładach i ograniczeniach wyglądają tak samo. */
+.lobby-create .create-description-card .create-quiet-button {
+  width: 1.375rem;
+  min-width: 0;
+  height: 1.375rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #a3a8b1;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.lobby-create .create-description-card .create-quiet-button:hover {
+  background: #ff6b6b1f;
+  color: #ffada8;
+}
+.lobby-create .create-description-card .create-quiet-button .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+/*
+ * Ograniczenie ma wymiary wierszy w kartach (jak „Opis” w „Zwraca”): te same
+ * odstępy, wysokość linii i pismo; przy pisaniu podświetla się cały wiersz.
+ * Krzyżyk stoi na wysokości pierwszej linii, z tym samym odstępem od prawej
+ * krawędzi co w wierszach z numerem.
+ */
+.create-description-card .create-description-constraint {
+  padding-inline-end: 0.3rem;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.lobby-create
+  .create-description-card
+  .create-description-constraint
+  textarea:focus {
+  background: transparent;
+  box-shadow: none;
+}
+.create-description-card .create-description-constraint:focus-within {
+  background: #ffffff05;
+  box-shadow: inset 2px 0 var(--accent);
+}
+.lobby-create .create-description-constraint .create-quiet-button {
+  align-self: start;
+  margin-block-start: 0.4125rem;
+}
+
+/*
+ * Karta „Metoda”: wiersze tej samej wysokości co w „Przykładach”. Sygnatura to
+ * jedno pole kodu w kolorach edytora, a opisy parametrów i zwracanej wartości
+ * mają niski pasek grupy, jak wiersz z numerem: zabarwiony („Parametry” na
+ * miętowo, „Zwraca” na zielono), z ikoną w kolorze grupy i białą nazwą.
+ */
+
+/*
+ * Części metody z kodu (sygnatura, nazwa, typ): tekst jak w polu, ale nie do
+ * edycji. Dopóki kodu nie ma, w ich miejscu szary dopisek, że uzupełnią się z
+ * kodu, a sygnatura pokazuje swój wzór przygaszony.
+ */
+.create-field-static {
+  min-width: 0;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.create-field-pending {
+  color: var(--muted);
+  font-family: 'Inter Variable', 'Inter Variable All', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 450;
+  font-style: italic;
+}
+/*
+ * Część z kodu: kursor „nie do edycji” (jak nad wyłączonym „Wstaw przykład”).
+ * Dopóki kodu nie ma, po prawej stronie wiersza stoi dopisek, że uzupełni się
+ * z sekcji „Pliki projektu”.
+ */
+.create-from-code {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  cursor: not-allowed;
+}
+.create-from-code > .create-field-pending {
+  margin-inline-start: auto;
+  text-align: end;
+  transition: color 160ms ease;
+}
+.create-field-row:hover .create-from-code > .create-field-pending {
+  color: var(--secondary-ink);
+}
+/*
+ * Nad wartością z kodu: po prawej stronie wiersza szybko i płynnie wjeżdża
+ * plakietka, skąd się bierze.
+ */
+.create-from-code[data-hint]::after {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--hairline);
+  border-radius: 100vmax;
+  background: var(--editor-surface);
+  box-shadow: -0.75rem 0 0.75rem var(--editor-surface);
+  color: var(--secondary-ink);
+  content: attr(data-hint);
+  font-family: 'Inter Variable', 'Inter Variable All', system-ui, sans-serif;
+  font-size: 0.71875rem;
+  font-style: normal;
+  font-weight: 480;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0.4rem, -50%);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.create-field-row:hover .create-from-code[data-hint]::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+  transition-delay: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .create-from-code[data-hint]::after {
+    transform: translate(0, -50%);
+    transition: opacity 120ms ease;
+  }
+}
+/*
+ * Wartości z kodu trochę inaczej niż pola do wpisania, ale spójnie z edytorem:
+ * jego pismo (JetBrains Mono), mniejsze, w zwykłej grubości; kolor ten sam co
+ * w polach do wpisania, typy proste jak słowa kluczowe w IntelliJ.
+ */
+.lobby-create .create-method .create-field-static.create-field-code,
+.lobby-create .create-method .create-method-signature .method-signature {
+  color: var(--ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.create-method .create-field-code .method-signature-keyword {
+  color: #cf8e6d;
+}
+.create-method-signature[data-pending] .method-signature {
+  opacity: 0.45;
+}
+.create-method-signature .create-field-pending {
+  white-space: nowrap;
+}
+
+/* Na próbę: oba paski („Parametry” i „Zwraca”) w jasnym odcieniu szarości. */
+/*
+ * Wspólne kolumny całej karty: etykiety (Sygnatura, Typ, Opis) i numery
+ * parametrów w jednej kolumnie, wartości i nazwy parametrów od tej samej linii.
+ */
+.create-method {
+  --group-tone: #e3e5e8;
+  --item-number-column: 6.5rem;
+}
+/* Przykłady: ta sama kolumna z numerem co w karcie metody nad nimi. */
+[aria-labelledby='create-examples-title'] {
+  --item-number-column: 6.5rem;
+}
+.create-method-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.2rem;
+  margin: 0;
+  padding: 0.15rem 0.75rem;
+  /*
+   * Jak tło karty: w prawo płynnie słabnie, ale mniej świeci i nigdy nie znika,
+   * więc pasek dalej wyraźnie odróżnia się od zwykłych wierszy.
+   */
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--group-tone) 6%, transparent) 20%,
+    color-mix(in srgb, var(--group-tone) 5.85%, transparent) 30%,
+    color-mix(in srgb, var(--group-tone) 5.45%, transparent) 40%,
+    color-mix(in srgb, var(--group-tone) 4.89%, transparent) 50%,
+    color-mix(in srgb, var(--group-tone) 4.25%, transparent) 60%,
+    color-mix(in srgb, var(--group-tone) 3.61%, transparent) 70%,
+    color-mix(in srgb, var(--group-tone) 3.05%, transparent) 80%,
+    color-mix(in srgb, var(--group-tone) 2.65%, transparent) 90%,
+    color-mix(in srgb, var(--group-tone) 2.5%, transparent) 100%
+  );
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 590;
+  line-height: 1.2;
+}
+.create-method-group-note {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-weight: 450;
+}
+/*
+ * Tabele parametrów i przykładów: wartości wpisuje się wprost w komórkach,
+ * a wiersz w trakcie pisania jest podświetlony jak pola karty. Pola rosną
+ * same, gdy się pisze; bez uchwytu do rozciągania.
+ */
+.lobby-create .item-table-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.2rem;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+  resize: none;
+}
+.lobby-create .item-table-field textarea.create-field-code {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.lobby-create .item-table-field textarea.create-field-code::placeholder {
+  font-family: 'Inter Variable', 'Inter Variable All', system-ui, sans-serif;
+  font-feature-settings: 'cv01', 'ss03';
+}
+.lobby-create .item-table-field textarea:focus-visible {
+  outline: none;
+}
+/*
+ * Wartość przykładu w kolorach edytora: kolorowy tekst leży pod polem, a tekst
+ * samego pola jest przezroczysty (kursor i zaznaczenie zostają). Oba w jednej
+ * komórce siatki, tym samym pismem, z tymi samymi odstępami i zawijaniem, więc
+ * znaki leżą dokładnie na sobie. Bez field-sizing pole przewijałoby się samo,
+ * więc wtedy zostaje zwykłe (warstwa ukryta).
+ */
+.lobby-create .create-code-value {
+  display: grid;
+  min-width: 0;
+}
+.lobby-create .create-code-value > * {
+  grid-area: 1 / 1;
+}
+.lobby-create .create-code-value-colors {
+  display: none;
+}
+@supports (field-sizing: content) {
+  .lobby-create .create-code-value-colors {
+    display: block;
+    min-width: 0;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    color: var(--ink);
+    font-family:
+      'JetBrains Mono Variable', 'JetBrains Mono Variable More',
+      'JetBrains Mono', Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.2rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+  .lobby-create .create-code-value > textarea {
+    position: relative;
+    color: transparent;
+    caret-color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .lobby-create .create-code-value > textarea::placeholder {
+    color: var(--muted);
+  }
+}
+.lobby-create .create-method textarea {
+  resize: none;
+}
+@supports (field-sizing: content) {
+  .lobby-create :is(.create-method textarea, .item-table-field textarea) {
+    field-sizing: content;
+  }
+}
+.lobby-create .item-table-row {
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.lobby-create .item-table-row:focus-within {
+  background: #ffffff05;
+  box-shadow: inset 2px 0 var(--accent);
+}
+/* Bez przykładów pusta tabela (zostaje, żeby pierwszy przykład wjechał płynnie). */
+.lobby-create .create-description-card-body > .item-table[data-empty] {
+  border-top: 0;
+}
+/* Przy wielu parametrach tabela przykładów przewija się w bok. */
+.lobby-create [aria-labelledby='create-examples-title'] .item-table {
+  overflow-x: auto;
+}
+/*
+ * Nad nazwą i typem parametru: plakietka, skąd się biorą, wjeżdża płynnie
+ * pod komórką, pionowo na środku wiersza (paska) pod nią: komórka sięga do
+ * dołu swojego wiersza, a środek następnego jest 1px linii i 1,1rem niżej.
+ */
+.lobby-create .item-table-row > .create-from-code[data-hint] {
+  align-self: stretch;
+}
+.lobby-create .item-table-row > .create-from-code[data-hint]::after {
+  top: calc(100% + 1px + 1.1rem);
+  right: auto;
+  left: -0.65rem;
+  z-index: 3;
+  /* O odcień jaśniejsza od jasnoszarego paska pod nią, w tej samej szarości. */
+  border-color: color-mix(in srgb, #e3e5e8 14%, transparent);
+  background: color-mix(in srgb, #e3e5e8 15%, var(--editor-surface));
+  box-shadow: none;
+  color: var(--ink);
+  transform: translateY(calc(-50% - 0.3rem));
+}
+.lobby-create .item-table-row > .create-from-code[data-hint]:hover::after {
+  opacity: 1;
+  transform: translateY(-50%);
+  transition-delay: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby-create .item-table-row > .create-from-code[data-hint]::after {
+    transform: translateY(-50%);
+  }
+}
+.create-method-return {
+  --group-tone: #e3e5e8;
+}
+.create-method-return > .create-field-group {
+  border-top: 1px solid var(--hairline);
+}
+
+/* W przykładzie wejście ma wiersz na każdy parametr, z jego nazwą jak w kodzie. */
+.create-field-label-code {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.71875rem;
+  font-weight: 400;
+}
+
+/*
+ * „Opis” z wyróżnionym kodem: pod polem leży ten sam tekst (niewidoczny), w
+ * którym fragmenty `kodu` mają delikatne tło; pole nad nim jest przezroczyste,
+ * więc kursor i zaznaczanie działają zwyczajnie. Obie warstwy w jednej komórce
+ * siatki, o tych samych wymiarach i piśmie, więc tekst łamie się tak samo.
+ */
+.create-code-field {
+  display: grid;
+  min-width: 0;
+}
+.lobby-create .create-code-field > textarea,
+.create-code-mirror {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.2rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 430;
+  line-height: 1.2rem;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.create-code-mirror {
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+}
+.lobby-create .create-code-field > textarea {
+  position: relative;
+  overflow: hidden;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.lobby-create .create-code-field > textarea:focus {
+  outline: none;
+  background: #ffffff05;
+  box-shadow: inset 2px 0 var(--accent);
+}
+@supports (field-sizing: content) {
+  .lobby-create .create-code-field > textarea {
+    field-sizing: content;
+  }
+}
+.create-code-mark {
+  border-radius: 0.2rem;
+  background: #ffffff14;
+  box-shadow: 0 0 0 0.12em #ffffff14;
+  color: transparent;
+}
+
+/*
+ * Listy rozwijane w kreatorze (np. „Rola importowanych plików”): spokojne, bez
+ * fioletowej obwódki po kliknięciu. Najechanie i otwarcie lekko rozjaśniają
+ * obwódkę, tło i strzałkę; fokus z klawiatury rozjaśnia obwódkę wyraźniej.
+ */
+.lobby-create select {
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.lobby-create select:hover {
+  border-color: #ffffff2e;
+  background-color: #ffffff05;
+}
+.lobby-create select:hover::picker-icon {
+  background-color: var(--secondary-ink);
+}
+.lobby-create select:is(:focus, :focus-visible) {
+  outline: none;
+  border-color: #ffffff4d;
+}
+
+/* „Rola importowanych plików” odrobinę niższa: w wysokości „Wybierz pliki” nad nią. */
+.lobby-create .create-import-options .lobby-field select {
+  min-height: 2rem;
+  padding-block: 0.3rem;
+}
+
+/* Telefon: oba przyciski nad opisem w jednym rzędzie. */
+@media (max-width: 40rem) {
+  .lobby-create .create-description-toolbar {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .lobby-create .create-description-toolbar .create-code-button {
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+}

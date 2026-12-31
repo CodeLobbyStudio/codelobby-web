@@ -1,0 +1,4333 @@
+/*
+ * „Utwórz lobby” jako kreator (w sekcji Lobby). Jedna rzecz naraz: u góry pasek kroków (ile ich
+ * jest, który teraz, które gotowe), pod nim jeden krok w wąskiej kolumnie na środku z pytaniem
+ * zamiast nagłówka, a na dole pasek, który zostaje w oknie: „Wstecz” i fioletowe „Dalej: …”
+ * mówiące, dokąd się idzie (Enter w polu robi to samo). Bez ramek w ramkach: odstępy, linie
+ * i typografia zamiast pudełek. Na końcu przegląd z „Zmień” przy każdej części.
+ */
+.create-wizard {
+  --wizard-violet: #5a4fe0;
+  --wizard-violet-hover: #4c42d1;
+  --wizard-column: 44rem;
+}
+
+.create-wizard-form {
+  display: grid;
+  min-width: 0;
+}
+
+/* Pasek kroków: kółka połączone linią, pod każdym nazwa. */
+.wizard-steps {
+  scroll-margin-top: calc(var(--sticky-header-height, 0px) + 1rem);
+  margin-block-end: 2.75rem;
+}
+
+.wizard-steps ol {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wizard-steps li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  max-width: 8.5rem;
+  transition:
+    max-width 480ms cubic-bezier(0.4, 0, 0.2, 1),
+    flex-grow 480ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+ * Kroki pisania zadania przy zapisanym zadaniu: zwijają się do zera (gasną i maleją), a reszta
+ * płynnie się do siebie zsuwa; po powrocie do nowego zadania rozwijają się z powrotem.
+ */
+.wizard-steps li[data-collapsed] {
+  flex-grow: 0;
+  max-width: 0;
+}
+
+/* Gaśnie i maleje samo kółko z nazwą; linie zostają ciągłe i skracają się razem z miejscem. */
+.wizard-steps li > button {
+  transition:
+    opacity 260ms ease 160ms,
+    scale 380ms cubic-bezier(0.3, 0.7, 0.2, 1.2) 120ms;
+}
+
+.wizard-steps li[data-collapsed] > button {
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 300ms ease,
+    scale 340ms ease-in;
+}
+
+/*
+ * Linia od poprzedniego kroku do tego: szara, a gdy poprzedni krok jest już za nami, zielona
+ * nasuwa się na nią od lewej (po zielonym kółku, jak dalsza droga).
+ */
+.wizard-steps li + li::before,
+.wizard-steps li + li::after {
+  position: absolute;
+  inset-block-start: 0.9375rem;
+  inset-inline: calc(-50% + 1.25rem) calc(50% + 1.25rem);
+  height: 2px;
+  border-radius: 1px;
+  background: #e4e4e7;
+  content: '';
+}
+
+.wizard-steps li + li::after {
+  background: #86efac;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms ease-in;
+}
+
+.wizard-steps li[data-line='done']::after {
+  transform: none;
+  transition: transform 460ms cubic-bezier(0.4, 0, 0.2, 1) 140ms;
+}
+
+.wizard-steps button {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.wizard-step-mark {
+  display: grid;
+  place-items: center;
+  grid-template-areas: 'mark';
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 50%;
+  background: #fff;
+  color: #71717a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.wizard-step-mark > * {
+  grid-area: mark;
+}
+
+/* Numer gaśnie i maleje, a znaczek rysuje się kreską jak przy „Zapisano” w profilu. */
+.wizard-step-number {
+  transition:
+    opacity 160ms ease,
+    scale 200ms ease;
+}
+
+.wizard-step-mark .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 2.4;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.wizard-step-mark .icon path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.wizard-steps [data-state='done'] .wizard-step-number {
+  opacity: 0;
+  scale: 0.5;
+}
+
+.wizard-steps [data-state='done'] .wizard-step-mark .icon {
+  opacity: 1;
+  transition: opacity 80ms ease 60ms;
+}
+
+.wizard-steps [data-state='done'] .wizard-step-mark .icon path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 360ms cubic-bezier(0.65, 0, 0.35, 1) 90ms;
+}
+
+.wizard-step-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: color 200ms ease;
+}
+
+.wizard-steps button:hover .wizard-step-mark {
+  border-color: #a1a1aa;
+}
+
+.wizard-steps button:hover .wizard-step-label {
+  color: var(--ink);
+}
+
+.wizard-steps [data-state='done'] .wizard-step-mark {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+}
+
+/* Zielone kółko na chwilę lekko „odbija”, jak przycisk „Zapisano”. */
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-steps [data-state='done'] .wizard-step-mark {
+    animation: wizard-mark-pop 440ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard-step-mark *,
+  .wizard-steps li,
+  .wizard-steps li > button,
+  .wizard-steps li + li::after {
+    transition: none !important;
+  }
+}
+
+@keyframes wizard-mark-pop {
+  0% {
+    scale: 0.9;
+  }
+
+  45% {
+    scale: 1.08;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+.wizard-steps [data-state='current'] .wizard-step-mark {
+  border-color: var(--wizard-violet);
+  background: var(--wizard-violet);
+  box-shadow: 0 0 0 4px #5a4fe01f;
+  color: #fff;
+}
+
+.wizard-steps [data-state='current'] .wizard-step-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.wizard-steps button:focus-visible {
+  outline: none;
+}
+
+.wizard-steps button:focus-visible .wizard-step-mark {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 3px;
+}
+
+/* Krok: wąska kolumna na środku; pliki i testy (edytor, tabele) na całą szerokość. */
+.wizard-step {
+  width: min(100%, var(--wizard-column));
+  margin-inline: auto;
+}
+
+.wizard-step:is([data-step='project'], [data-step='checks']) {
+  width: 100%;
+}
+
+/*
+ * Treść: pola w tej samej wąskiej kolumnie, ale krok na całą szerokość, żeby podgląd uczestnika
+ * (treść obok edytora) miał miejsce.
+ */
+.wizard-step[data-step='description'] {
+  width: 100%;
+}
+
+.wizard-step[data-step='description'] > :is(.wizard-head, .wizard-error) {
+  width: min(100%, var(--wizard-column));
+  margin-inline: auto;
+}
+
+.wizard-head {
+  margin-block-end: 2rem;
+}
+
+.wizard-step:is([data-step='project'], [data-step='checks']) .wizard-head {
+  width: min(100%, var(--wizard-column));
+  margin-inline: auto;
+}
+
+.wizard-eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--wizard-violet);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wizard-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.wizard-head h2:focus {
+  outline: none;
+}
+
+.wizard-head > h2 + p {
+  margin: 0.625rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.wizard-error {
+  margin-block-end: 1.5rem;
+}
+
+.wizard-error:focus {
+  outline: none;
+}
+
+.wizard-body {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/*
+ * Wejście kroku: od strony, w którą się idzie. Tylko przy zmianie kroku; po przełączeniu zakładki
+ * (Moje lobby / Utwórz lobby / Dołącz kodem) wchodzi cały panel, jak w profilu.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-step[data-direction] {
+    animation: wizard-in 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .wizard-step[data-direction='-1'] {
+    animation-name: wizard-back;
+  }
+}
+
+@keyframes wizard-in {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+
+@keyframes wizard-back {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
+
+/*
+ * Pola: duże, wygodne, jedno pod drugim. Rytm co 8 px: etykieta przy swoim polu 8, pole
+ * „Inna” i podpowiedź pod ścieżką 12, między pytaniami 32 (jak od nagłówka kroku), do
+ * przycisków 40: im bliżej, tym bardziej do siebie należą.
+ */
+.wizard-fields {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.wizard-step[data-step='session'] .wizard-fields {
+  gap: 2rem;
+}
+
+.create-wizard .wizard-field.form-field > label,
+.create-wizard .wizard-field.create-setting-field.form-field > label {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+/* Etykieta nad polem w tej samej odległości co nad ścieżkami niżej. */
+.create-wizard .wizard-field--name.form-field {
+  gap: 0.5rem;
+}
+
+.create-wizard .wizard-field--name .field-error {
+  margin-block-start: 0;
+}
+
+.create-wizard .wizard-field--name.form-field > input {
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.875rem;
+  background: #fff;
+  font-size: 1.0625rem;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.create-wizard .wizard-field--name.form-field > input:hover {
+  border-color: #a1a1aa;
+}
+
+.create-wizard .wizard-field--name.form-field > input:focus {
+  border-color: var(--wizard-violet);
+  outline: none;
+  box-shadow: 0 0 0 4px #5a4fe024;
+}
+
+/* Liczba miejsc i czas obok siebie (co z tego wyjdzie: obok „Dalej”). */
+.wizard-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem;
+}
+
+/*
+ * Liczba miejsc i czas: jedna szara ścieżka z gotowymi wartościami, biały suwak pod wybraną
+ * (przesuwa się do następnej). Wartość widać raz; „Inna” otwiera pod spodem pole z − i +.
+ */
+.wizard-track-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wizard-track-field > legend {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.wizard-track-note {
+  margin-inline-start: 0.375rem;
+  color: var(--muted);
+  font-weight: 420;
+}
+
+.wizard-track {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: min(100%, 30rem);
+  padding: 0.25rem;
+  border-radius: 100vmax;
+  background: #f1f1f3;
+}
+
+.wizard-track-thumb {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0.25rem;
+  inset-inline-start: 0;
+  border-radius: 100vmax;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #18181b0d,
+    0 1px 2px #18181b14,
+    0 2px 6px -2px #18181b14;
+  opacity: 0;
+  transition:
+    transform 300ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 300ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.wizard-track-thumb[data-placed] {
+  opacity: 1;
+}
+
+.wizard-track-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.625rem;
+  padding: 0 0.5rem;
+  border-radius: 100vmax;
+  color: #52525b;
+  font-size: 0.9375rem;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 160ms ease;
+}
+
+.wizard-track-option:hover {
+  color: var(--ink);
+}
+
+.wizard-track-option[data-checked] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Sam okrąg radia niewidoczny; klawiatura i czytniki dalej go mają. */
+.wizard-track-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wizard-track-option:has(input:focus-visible) {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 1px;
+}
+
+/*
+ * „Inna”: miejsce pod ścieżką rozsuwa się miękko, a w nim po kolei (co 40 ms) pojawiają się −,
+ * liczba i +: wysuwają się spod ścieżki i lekko dobijają do swojej wielkości. Po wyborze innej
+ * wartości odwrotnie i szybciej: najpierw gasną, potem miejsce się zsuwa (zamykanie nie ciągnie
+ * się dłużej niż otwieranie).
+ */
+.wizard-track-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.4, 0, 0.2, 1) 70ms;
+}
+
+.wizard-track-more[data-open] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Zamknięte: zgaszone i lekko pod ścieżką; gasną szybciej, niż się pojawiają. */
+.wizard-track-more :is(.wizard-track-editor > *, .field-error) {
+  opacity: 0;
+  translate: 0 -0.375rem;
+  transition:
+    opacity 120ms ease-in,
+    translate 160ms ease-in,
+    background-color 120ms ease,
+    scale 120ms ease;
+}
+
+.wizard-track-more[data-open] :is(.wizard-track-editor > *, .field-error) {
+  opacity: 1;
+  translate: none;
+  animation: wizard-track-item-in 380ms cubic-bezier(0.3, 0.7, 0.2, 1.25)
+    backwards;
+}
+
+.wizard-track-more[data-open] .wizard-track-editor > :nth-child(1) {
+  animation-delay: 60ms;
+}
+
+.wizard-track-more[data-open] .wizard-track-editor > :nth-child(2) {
+  animation-delay: 100ms;
+}
+
+.wizard-track-more[data-open] .wizard-track-editor > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+@keyframes wizard-track-item-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+    scale: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard-track-more,
+  .wizard-track-more[data-open],
+  .wizard-track-more :is(.wizard-track-editor > *, .field-error) {
+    transition: none;
+    animation: none;
+  }
+}
+
+.wizard-track-more-clip {
+  min-height: 0;
+  overflow: hidden;
+  /* Miejsce na obwódkę fokusu, której przycięcie by nie pokazało. */
+  padding: 0.125rem;
+  margin: -0.125rem;
+}
+
+.wizard-track-editor {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block-start: 0.75rem;
+}
+
+.wizard-track-step {
+  display: grid;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f1f3;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    scale 120ms ease;
+}
+
+.wizard-track-step .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wizard-track-step:hover {
+  background: #e4e4e7;
+}
+
+.wizard-track-step:active {
+  scale: 0.92;
+}
+
+.wizard-track-step[aria-disabled='true'] {
+  color: #a1a1aa;
+  background: #f4f4f5;
+  cursor: default;
+  scale: 1;
+}
+
+.wizard-track-step:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.wizard-track-number {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.3em;
+  min-width: 7rem;
+  height: 2.625rem;
+  padding: 0 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 2.5rem;
+  cursor: text;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.wizard-track-number:hover {
+  border-color: #a1a1aa;
+}
+
+.wizard-track-number:focus-within {
+  border-color: var(--wizard-violet);
+  box-shadow: 0 0 0 4px #5a4fe024;
+}
+
+.wizard-track-number input {
+  width: 3ch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  text-align: end;
+  outline: none;
+}
+
+/* Obwódka całego pola (wyżej) zamiast drugiej, wokół samej liczby. */
+.create-wizard .wizard-track-number input:focus-visible {
+  outline: none;
+}
+
+.wizard-track-number input::selection {
+  background: #5a4fe02e;
+  color: var(--ink);
+}
+
+.wizard-track-field[data-invalid] .wizard-track-number {
+  border-color: #dc2626;
+}
+
+.wizard-track-field[data-invalid] .wizard-track-number:focus-within {
+  box-shadow: 0 0 0 4px #dc26261f;
+}
+
+/* Co z tego wyjdzie: zaraz pod czasem, cicho. */
+.create-wizard .wizard-estimate {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Brak w polu: zaraz pod nim, na czerwono, znika, gdy tylko zostanie uzupełniony. */
+.create-wizard .wizard-fields .field-error {
+  margin-block-start: 0.5rem;
+  color: #c4291f;
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: wizard-error-in 180ms ease-out;
+}
+
+.create-wizard .wizard-field--name.form-field > input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.create-wizard
+  .wizard-field--name.form-field
+  > input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 4px #dc26261f;
+}
+
+@keyframes wizard-error-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+}
+
+/* Wybór zadania: dwa duże kafle, cały kafel klikalny, wybrany w fiolecie. */
+.wizard-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  /* A fieldset is never narrower than its content: on the narrowest phone it pushed the step out of the panel. */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wizard-choice {
+  position: relative;
+  display: grid;
+  /* Oba kafelki równe, także gdy w jednym tekst ma więcej wierszy. */
+  align-self: stretch;
+  align-content: start;
+  gap: 0.375rem;
+  padding: 1.25rem;
+  border: 1.5px solid #e4e4e7;
+  border-radius: 1rem;
+  background: #fff;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    scale 160ms ease;
+}
+
+.wizard-choice:hover {
+  border-color: #a1a1aa;
+}
+
+.wizard-choice[data-checked] {
+  border-color: var(--wizard-violet);
+  background: #5a4fe00a;
+  box-shadow: 0 0 0 3px #5a4fe01a;
+}
+
+.wizard-choice:has(input:focus-visible) {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 3px;
+}
+
+.wizard-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-block-end: 0.5rem;
+  border-radius: 0.75rem;
+  background: #f4f4f5;
+  color: var(--secondary-ink);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.wizard-choice[data-checked] .wizard-choice-icon {
+  background: var(--wizard-violet);
+  color: #fff;
+}
+
+.wizard-choice-icon .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Znaczek w rogu wybranego kafla: kółko „odbija”, a ptaszek rysuje się kreską (jak „Zapisano”). */
+.wizard-choice-check {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--wizard-violet);
+  color: #fff;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 140ms ease,
+    scale 180ms ease;
+}
+
+.wizard-choice-check .icon {
+  width: 0.8125rem;
+  height: 0.8125rem;
+  stroke-width: 2.6;
+}
+
+.wizard-choice-check .icon path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.wizard-choice[data-checked] .wizard-choice-check {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 160ms ease-out,
+    scale 380ms cubic-bezier(0.3, 0.7, 0.2, 1.4);
+}
+
+.wizard-choice[data-checked] .wizard-choice-check .icon path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 340ms cubic-bezier(0.65, 0, 0.35, 1) 120ms;
+}
+
+/* Wybrany kafel lekko „przysiada” przy kliknięciu i wraca. */
+.wizard-choice:active {
+  scale: 0.985;
+}
+
+.wizard-choice label {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Cały kafel jest polem wyboru (napis rozciąga się na kafel). */
+.wizard-choice label::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.wizard-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wizard-choice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Ile zadań czeka: widać, zanim się kliknie. */
+.wizard-choice p strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+/*
+ * Co otwiera wybrany kafel (od czego zacząć albo lista zadań): wchodzi miękko od góry, a panel
+ * pod nim rośnie lub maleje płynnie (CreateLobbyPage), razem z przyciskami.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-reveal {
+    animation: wizard-reveal-in 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes wizard-reveal-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+/* „Od czego zaczniesz?”: ta sama ścieżka co w kroku 1, pod nią jedno zdanie, co dokładnie wybrano. */
+.wizard-track--words {
+  width: min(100%, 26rem);
+}
+
+/* Połowy po równo, a na telefonie dłuższy napis dostaje tyle, ile potrzebuje. */
+.wizard-step[data-step='task'] .wizard-track--words {
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+
+/* 12 px pod ścieżką i tym samym drobnym szarym pismem co „Wyniki będą gotowe…” w kroku 1. */
+.create-wizard .wizard-track-field .wizard-start-note {
+  min-height: 1.25rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.wizard-start-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Pod wstępem kroku: wróciło to, co zostało niedokończone, i jak zacząć od nowa. */
+.create-wizard .wizard-head > .wizard-restored {
+  margin-block-start: 0.75rem;
+  color: #3f3f46;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+/* Nowe zdanie wchodzi miękko, gdy zmienia się wybór. */
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-start-text {
+    animation: wizard-error-in 220ms ease-out;
+  }
+}
+
+.wizard-undo {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wizard-violet);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #5a4fe066;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.wizard-undo:hover {
+  text-decoration-color: currentColor;
+}
+
+.wizard-undo:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+/*
+ * „Wybierz z moich zadań”: wiersze bez ramki wokół, cały wiersz klikalny. Najechany lekko
+ * szarzeje, wybrany jest w jasnym fiolecie z kółkiem i ptaszkiem na końcu. Wchodzą po kolei.
+ */
+.wizard-tasks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wizard-tasks > legend {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+/* Nic nie wybrano: komunikat między nagłówkiem a listą, widoczny też spod przyciętej góry strony. */
+.create-wizard .wizard-fields .wizard-tasks .field-error {
+  margin: 0 0 0.5rem;
+  outline: none;
+  scroll-margin-block-start: calc(var(--sticky-header-height, 0px) + 3rem);
+}
+
+.wizard-task-list {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.wizard-task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.wizard-task:hover {
+  background: #f6f6f7;
+}
+
+.wizard-task[data-checked] {
+  background: #f4f3ff;
+  box-shadow: inset 0 0 0 1.5px #5a4fe0a6;
+}
+
+.wizard-task:has(input:focus-visible) {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.wizard-task input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wizard-task-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.wizard-task-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wizard-task-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wizard-task-meta .lobby-pick-bars {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* Kółko na końcu: puste, a w wybranym fioletowe z rysowanym ptaszkiem; przy kilku zadaniach
+   z numerem miejsca w sesji. */
+.wizard-task-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 50%;
+  color: #fff;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.wizard-task-mark .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 2.8;
+}
+
+.wizard-task-mark .icon path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.wizard-task[data-checked] .wizard-task-mark {
+  border-color: var(--wizard-violet);
+  background: var(--wizard-violet);
+}
+
+.wizard-task[data-checked] .wizard-task-mark .icon path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 300ms cubic-bezier(0.65, 0, 0.35, 1) 60ms;
+}
+
+.wizard-task-mark b {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1;
+}
+
+/* Wybrano już tyle, ile mieści sesja. */
+.wizard-task[data-full],
+.wizard-task[data-full] input {
+  cursor: default;
+}
+
+.wizard-task[data-full] {
+  background: none;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-task {
+    animation: wizard-reveal-in 320ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--row, 0) * 35ms) backwards;
+  }
+
+  .wizard-task[data-checked] .wizard-task-mark {
+    animation: wizard-mark-pop 400ms ease-out;
+  }
+}
+
+/* Lista w drodze: trzy szare wiersze jej kształtu, z delikatnym przebłyskiem. */
+.wizard-tasks-pending {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.wizard-task-ghost {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  border-radius: 0.875rem;
+  animation: wizard-reveal-in 300ms ease 200ms backwards;
+}
+
+.wizard-task-ghost > span {
+  height: 0.625rem;
+  border-radius: 100vmax;
+  background: linear-gradient(90deg, #f1f1f3 25%, #e9e9ec 50%, #f1f1f3 75%) 0
+    0 / 200% 100%;
+  animation: wizard-shimmer 1.4s ease-in-out infinite;
+}
+
+.wizard-task-ghost > span:first-child {
+  width: min(16rem, 60%);
+}
+
+.wizard-task-ghost > span:last-child {
+  width: min(8rem, 30%);
+}
+
+@keyframes wizard-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Brak zadań: co to za lista, po co, i jedna droga do pierwszego. Bez ramki. */
+.wizard-tasks-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  padding: 1.25rem 1rem 0.5rem;
+  text-align: center;
+}
+
+.wizard-tasks-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block-end: 0.375rem;
+  border-radius: 50%;
+  background: #f4f4f5;
+  color: var(--secondary-ink);
+}
+
+.wizard-tasks-empty-icon .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.wizard-tasks-empty-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.wizard-tasks-empty p:not([class]) {
+  max-width: 24rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.create-wizard .wizard-tasks-new.codelobby-button {
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  margin-block-start: 0.75rem;
+  padding: 0 1rem;
+  border-color: #f1f1f3;
+  border-radius: 100vmax;
+  background: #f1f1f3;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 560;
+  backdrop-filter: none;
+}
+
+.create-wizard .wizard-tasks-new.codelobby-button:hover {
+  border-color: #e4e4e7;
+  background: #e4e4e7;
+  color: var(--ink);
+}
+
+.create-wizard .wizard-tasks-new .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.wizard-tasks-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.wizard-tasks > .wizard-tasks-note {
+  margin-block-end: 0.75rem;
+}
+
+/* Wybrane zadania: gdy jest ich kilka albo stoją na innej stronie listy niż pokazana. */
+.wizard-tasks-picked {
+  margin-block-end: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.wizard-tasks-picked strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.wizard-tasks-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.create-wizard .wizard-tasks-pages .codelobby-button {
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-color: transparent;
+  border-radius: 100vmax;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  backdrop-filter: none;
+}
+
+.create-wizard .wizard-tasks-pages .codelobby-button:hover:not(:disabled) {
+  background: #f4f4f5;
+}
+
+.create-wizard .wizard-tasks-pages .codelobby-button:disabled {
+  color: #a1a1aa;
+}
+
+.create-wizard .wizard-tasks-pages .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/*
+ * Treść zadania: jedna spokojna kolumna bez kart i ramek wokół. Każde pole ma etykietę i stałą
+ * podpowiedź nad sobą (nie w polu, gdzie znikałaby przy pisaniu), wielkość pola mówi, ile się
+ * spodziewamy; części mają nagłówki, a opcjonalne to mówią. Odstępy rosną z tym, jak luźno
+ * rzeczy się łączą (wewnątrz grupy zawsze mniej niż między grupami), po 8 px:
+ *   4  etykieta → jej podpowiedź, nagłówek części → jego zdanie
+ *   8  etykieta lub podpowiedź → pole, części jednego przykładu
+ *  12  pozycje listy (parametry, ograniczenia, „Dodaj” pod nimi)
+ *  16  zdanie pod nagłówkiem → treść części
+ *  24  pola osobno (Tytuł, Opis), przykłady, linia między częściami (nad i pod nią)
+ */
+.create-wizard .create-description--flow {
+  display: block;
+}
+.wizard-content-switch {
+  width: min(100%, var(--wizard-column));
+  margin: 0 auto 2rem;
+}
+
+.wizard-content-switch .wizard-track--words {
+  width: min(100%, 22rem);
+}
+
+.wizard-content {
+  display: grid;
+  gap: 1.5rem;
+  width: min(100%, var(--wizard-column));
+  margin-inline: auto;
+}
+
+.wizard-content-field {
+  display: grid;
+  min-width: 0;
+}
+
+.wizard-content-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 0.5rem;
+  line-height: 1.25rem;
+}
+
+.wizard-content-label label {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.create-wizard .wizard-content .wizard-content-hint {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.create-wizard .wizard-content .wizard-content-label + .wizard-content-hint {
+  margin-block-start: -0.25rem;
+}
+
+.create-wizard .wizard-content .wizard-content-section > .wizard-content-hint {
+  margin-block-end: 1rem;
+}
+
+.wizard-content-section {
+  display: grid;
+  min-width: 0;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid #ececef;
+}
+
+.wizard-content-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-block-end: 0.25rem;
+  line-height: 1.5rem;
+}
+
+.wizard-content-heading h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+/* „opcjonalnie” na linii nagłówka: niższa linia, żeby nie spychała nagłówka w dół. */
+.wizard-optional {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  line-height: 1;
+}
+
+/* Pola: jasne, z obwódką, fiolet przy pisaniu; rosną razem z treścią. */
+.create-wizard .wizard-content :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  resize: none;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* Podpowiedź w polu tak czytelna jak zdania nad polami (4,8:1), nie bledsza. */
+.create-wizard .wizard-content :is(input, textarea)::placeholder {
+  color: #71717a;
+}
+
+.create-wizard .wizard-content :is(input, textarea):hover {
+  border-color: #a1a1aa;
+}
+
+.create-wizard .wizard-content :is(input, textarea):focus,
+.create-wizard .wizard-content :is(input, textarea):focus-visible {
+  border-color: var(--wizard-violet);
+  outline: none;
+  box-shadow: 0 0 0 4px #5a4fe024;
+}
+
+@supports (field-sizing: content) {
+  .create-wizard .wizard-content textarea {
+    overflow: hidden;
+    field-sizing: content;
+  }
+}
+
+/* Tytuł: jedna linia, większa; tekst zaczyna się tam, gdzie tekst opisu pod nim. */
+.create-wizard .wizard-content > .wizard-content-field > input {
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+}
+
+.create-wizard .wizard-content [aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.create-wizard .wizard-content [aria-invalid='true']:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 4px #dc26261f;
+}
+
+.create-wizard .wizard-content .field-error {
+  margin-block-start: 0.5rem;
+  color: #c4291f;
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: wizard-error-in 180ms ease-out;
+}
+
+/*
+ * Opis z wyróżnionym kodem: obwódka i biel na pudełku, a pole i warstwa z zaznaczonym kodem
+ * pod nim są przezroczyste, z tymi samymi odstępami i pismem (znaki leżą na sobie).
+ */
+.create-wizard .wizard-content-code {
+  overflow: hidden;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.75rem;
+  background: #fff;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.create-wizard .wizard-content-code:hover {
+  border-color: #a1a1aa;
+}
+
+.create-wizard .wizard-content-code:focus-within {
+  border-color: var(--wizard-violet);
+  box-shadow: 0 0 0 4px #5a4fe024;
+}
+
+.create-wizard .wizard-content-field[data-invalid] .wizard-content-code {
+  border-color: #dc2626;
+}
+
+.create-wizard
+  .wizard-content
+  .wizard-content-code
+  .create-code-field
+  > :is(textarea, .create-code-mirror) {
+  min-height: 8.25rem;
+  padding: 0.75rem 0.875rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5rem;
+}
+
+.create-wizard .wizard-content .wizard-content-code textarea:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.create-wizard .wizard-content .create-code-mark {
+  background: #ececf0;
+  box-shadow: 0 0 0 0.12em #ececf0;
+}
+
+/*
+ * Pasek pola opisu: ta sama szarość co szare części pól niżej, w nim „Oznacz jako kod” i jego
+ * skrót. Należy do pola (jak w każdym edytorze tekstu), a nie wisi przy etykiecie.
+ */
+.wizard-code-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.3125rem 0.625rem 0.3125rem 0.375rem;
+  border-block-end: 1px solid #ececef;
+  background: #f7f7f8;
+}
+
+.wizard-code-shortcut {
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+/* Na dotyku i na telefonie skrót nic nie znaczy. */
+@media (hover: none), (max-width: 40rem) {
+  .wizard-code-shortcut {
+    display: none;
+  }
+}
+
+.wizard-code-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.875rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: none;
+  color: var(--secondary-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.wizard-code-button:hover {
+  background: #ececef;
+  color: var(--ink);
+}
+
+.wizard-code-button:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.wizard-code-button .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/*
+ * Metoda: sygnatura z kodu w linii nagłówka (jak „opcjonalnie” przy innych częściach), pismem
+ * i kolorami edytora, bez osobnej szarej belki nad polami: pod nagłówkiem tylko pola do opisu.
+ */
+.wizard-content-heading {
+  flex-wrap: wrap;
+}
+
+.wizard-signature {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.8125rem;
+  font-weight: 450;
+  line-height: 1.25rem;
+}
+
+/*
+ * Na jasnym tle: kolory z treści zadania (jak w kroku „Testy”), nie z ciemnego edytora. Tak samo
+ * kawałki sygnatury przy polach niżej („parametr String text”, „wynik int”).
+ */
+:is(.wizard-signature, .wizard-param-term) .method-signature-keyword {
+  color: #a34a17;
+}
+
+:is(.wizard-signature, .wizard-param-term) .method-signature-name {
+  color: #1a65b8;
+}
+
+.wizard-signature[data-pending] {
+  opacity: 0.5;
+}
+
+/*
+ * Parametry i wynik: każde pole zaczyna się szarą częścią z tym kawałkiem sygnatury, którego
+ * dotyczy („parametr String text”, „wynik int”), jednym rozmiarem pisma; za nią opis. Szare
+ * części są tak szerokie jak najszersza (subgrid), więc opisy zaczynają się w jednym miejscu.
+ * Obwódka i fiolet przy pisaniu obejmują całe pole.
+ */
+.wizard-params {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  row-gap: 0.75rem;
+}
+
+.wizard-param,
+.wizard-prefixed {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.75rem;
+  background: #fff;
+  cursor: text;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.wizard-param {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+/*
+ * Pole w przykładzie: ta sama budowa. Szare części jednej szerokości (najdłuższe słowo,
+ * „wyjaśnienie”), więc wejście i wyjaśnienie pod nim zaczynają się w tym samym miejscu.
+ */
+.wizard-prefixed {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.wizard-prefixed > .wizard-param-term {
+  min-width: 7rem;
+}
+
+:is(.wizard-param, .wizard-prefixed):hover {
+  border-color: #a1a1aa;
+}
+
+/* (Nie samo ograniczenie, na którym staje kursor po usunięciu poprzedniego.) */
+:is(.wizard-param, .wizard-prefixed):focus-within:not(:focus) {
+  border-color: var(--wizard-violet);
+  box-shadow: 0 0 0 4px #5a4fe024;
+}
+
+/* Czego brakuje w przykładzie: to pole na czerwono, zdanie pod wartościami. */
+.create-wizard .wizard-content .wizard-prefixed[data-invalid] {
+  border-color: #dc2626;
+}
+
+.create-wizard .wizard-content .wizard-prefixed[data-invalid]:focus-within {
+  box-shadow: 0 0 0 4px #dc262624;
+}
+
+.wizard-param-term {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  /* Pierwsza linia równo z pierwszą linią opisu obok. */
+  padding: 0.75rem 1rem 0.75rem 0.875rem;
+  border-inline-end: 1px solid #ececef;
+  background: #f7f7f8;
+  white-space: nowrap;
+  line-height: 1.25rem;
+}
+
+.wizard-param-kind {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.wizard-param-term code {
+  color: var(--ink);
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Opis: bez własnej obwódki (ma ją całe pole), rośnie z tekstem. */
+.create-wizard .wizard-content :is(.wizard-param, .wizard-prefixed) textarea,
+.create-wizard
+  .wizard-content
+  :is(.wizard-param, .wizard-prefixed)
+  textarea:is(:hover, :focus, :focus-visible) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/*
+ * Wartości kodu w polu z szarą częścią: 12 px nad i pod linią kodu (20 px), tyle co szara
+ * część obok, więc tekst stoi w jednej linii z nazwą; kolorowa warstwa pod polem tak samo.
+ */
+.create-wizard .wizard-content .wizard-prefixed .create-code-value {
+  border-radius: 0;
+}
+
+.create-wizard .wizard-content .wizard-prefixed textarea.create-field-code {
+  padding-block: 0.75rem;
+}
+
+@supports (field-sizing: content) {
+  .create-wizard .wizard-content .wizard-prefixed .create-code-value-colors {
+    padding: 0.75rem 0.875rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .wizard-params {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Nad opisem, nie obok: linia pod nazwą zamiast za nią (w przykładach nazwa stoi obok). */
+  .wizard-param > .wizard-param-term {
+    padding-block: 0.5rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid #ececef;
+    white-space: normal;
+  }
+
+  /* Długi typ łamie się do drugiej linii; ucięty zabierał ze sobą nazwę parametru. */
+  .wizard-param > .wizard-param-term code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.create-wizard .wizard-content .wizard-param-notes {
+  margin-block-start: 0.75rem;
+}
+
+/*
+ * Przykłady: wszystko na tych samych krawędziach co reszta pól (bez wcięć). Przykład to tytuł
+ * z krzyżykiem przy prawej krawędzi pól, pod nim wejścia (po jednym na parametr) i wynik obok
+ * siebie, wyjaśnienie pod nimi; kolejne przykłady oddziela odstęp.
+ */
+.wizard-examples,
+.wizard-constraints {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.wizard-constraints {
+  gap: 0.75rem;
+}
+
+.wizard-examples {
+  gap: 1.5rem;
+}
+
+/*
+ * „Dodaj” stoi w liście za ostatnią pozycją, z tym samym odstępem co między pozycjami (bez
+ * marginesu, który pojawiałby się i znikał z pierwszą i ostatnią pozycją): dodanie i usunięcie
+ * przesuwają wszystko niżej dokładnie o tyle, ile trzeba, bez odbicia.
+ */
+
+.wizard-example {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Kursor po usunięciu poprzedniego przykładu lub ograniczenia; widać go tylko z klawiatury. */
+:is(.wizard-example, .wizard-constraint):focus {
+  outline: none;
+}
+
+:is(.wizard-example, .wizard-constraint):focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 0.375rem;
+  border-radius: 0.75rem;
+}
+
+/* „Dodaj …”, a obok to, co właśnie usunięto, z „Cofnij”. */
+.wizard-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Nagłówek przykładu: tytuł z krzyżykiem, który nie rozpycha wiersza. */
+.wizard-example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 1.25rem;
+  line-height: 1.25rem;
+}
+
+/* Krzyżyk równo z prawą krawędzią pól (sam znak, nie jego kółko). */
+.wizard-example-head .wizard-remove {
+  margin-inline-end: -0.5rem;
+}
+
+/* „Przykład 1”: cichy podpis grupy, nie drugi nagłówek obok „Przykłady”. */
+.wizard-example-title {
+  color: var(--secondary-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Czego brakuje w przykładzie: przy wartościach, nie przy wyjaśnieniu pod spodem. */
+.create-wizard .wizard-content .wizard-example > .field-error {
+  margin-block: 0 0.5rem;
+}
+
+.wizard-example-values {
+  display: grid;
+  /* Obok siebie tylko tam, gdzie zmieści się zwykła wartość, np. tablica kilku liczb. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.5rem 0.75rem;
+}
+
+/* Wartości w kolorach edytora: kolorowa warstwa pod polem w tym samym miejscu co tekst pola. */
+.create-wizard .wizard-content textarea.create-field-code {
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.create-wizard .wizard-content textarea.create-field-code::placeholder {
+  font-family: 'Inter Variable', 'Inter Variable All', system-ui, sans-serif;
+}
+
+@supports (field-sizing: content) {
+  .create-wizard .wizard-content .create-code-value-colors {
+    padding: calc(0.625rem + 1px) calc(0.875rem + 1px);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  /*
+   * Tekst i tło pola przezroczyste: widać kolory warstwy pod nim (biel leży pod warstwą),
+   * kursor, zaznaczenie i obwódka zostają na polu.
+   */
+  .create-wizard .wizard-content .create-code-value {
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+
+  .create-wizard .wizard-content .create-code-value > textarea {
+    background: transparent;
+    color: transparent;
+    caret-color: var(--ink);
+  }
+}
+
+/*
+ * Dotyk: pismo w polach 16 px (i w warstwach pod nimi). Przy mniejszym iPhone przybliża całą
+ * stronę, gdy zaczyna się pisać, i tak ją zostawia.
+ */
+@media (max-width: 40rem), (pointer: coarse) {
+  .create-wizard .wizard-content textarea,
+  .create-wizard .wizard-content textarea.create-field-code,
+  .create-wizard .wizard-content .create-code-value-colors,
+  .create-wizard
+    .wizard-content
+    .wizard-content-code
+    .create-code-field
+    > :is(textarea, .create-code-mirror) {
+    font-size: 1rem;
+  }
+}
+
+/*
+ * Ograniczenia: to samo pole z szarą częścią co wyżej, w niej numer (jak uczestnik zobaczy
+ * listę), za nią treść; krzyżyk w polu przy prawej krawędzi. Wiersze bliżej siebie niż
+ * przykłady: to jedna lista.
+ */
+.create-wizard .wizard-content .wizard-constraint {
+  position: relative;
+}
+
+.wizard-prefixed > .wizard-constraint-number {
+  justify-content: center;
+  min-width: 2.75rem;
+  padding-inline: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.create-wizard .wizard-content .wizard-constraint > textarea {
+  padding-inline-end: 2.75rem;
+}
+
+/* Usuń: cichy krzyżyk w kółku, szary dopiero pod kursorem. */
+.wizard-remove {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.wizard-constraint .wizard-remove {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.375rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.wizard-remove:hover {
+  background: #f4f4f5;
+  color: var(--ink);
+}
+
+.wizard-remove:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.wizard-remove .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Dodaj: szara pigułka z plusem na końcu listy (jak „Wstecz”). */
+.wizard-add {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0 1rem 0 0.875rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: #f1f1f3;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    scale 120ms ease;
+}
+
+.wizard-add:hover {
+  background: #e4e4e7;
+}
+
+.wizard-add:active {
+  scale: 0.97;
+}
+
+.wizard-add:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.wizard-add .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  transition: rotate 200ms ease;
+}
+
+.wizard-add:hover .icon {
+  rotate: 90deg;
+}
+
+/* Przegląd: wiersze z linią między nimi, z prawej „Zmień”. */
+.wizard-review {
+  display: grid;
+  margin: 0;
+}
+
+.wizard-review > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.125rem;
+}
+
+.wizard-review > div + div {
+  border-block-start: 1px solid #e4e4e7;
+}
+
+.wizard-review dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.wizard-review dd {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.wizard-review dd strong {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.wizard-review dd span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.create-wizard .wizard-edit.codelobby-button {
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border-color: #e4e4e7;
+  border-radius: 100vmax;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  box-shadow: none;
+}
+
+.create-wizard .wizard-edit.codelobby-button:hover {
+  background: #f4f4f5;
+}
+
+/*
+ * Przyciski kroku jak w innych miejscach strony, bez paska i kreski nad nimi.
+ * „Wstecz” szare po lewej, „Dalej” fioletowe po prawej, w każdym kroku przy krawędziach kolumny
+ * z pytaniem i polami: tam, gdzie kończy się wzrok po ostatnim polu. To samo miejsce także pod
+ * szerokimi krokami (pliki, testy), więc „Dalej” klikane raz za razem nie ucieka w bok.
+ */
+.wizard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: min(100%, var(--wizard-column));
+  margin: 2.5rem auto 0;
+}
+
+/* Pierwszy krok: szacunek w jednym rzędzie z „Dalej”, więc przycisk jest zaraz pod polami. */
+.create-wizard .wizard-footer .wizard-estimate {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 26rem;
+  text-wrap: pretty;
+}
+
+/* Niższe okno (laptop): ciaśniejsze odstępy, żeby „Dalej” było widać bez przewijania. */
+@media (min-width: 40.01rem) and (max-height: 56rem) {
+  .wizard-steps {
+    margin-block-end: 1.75rem;
+  }
+
+  .wizard-head {
+    margin-block-end: 1.5rem;
+  }
+
+  .wizard-step[data-step='session'] .wizard-fields {
+    gap: 1.5rem;
+  }
+
+  .wizard-footer {
+    margin-block-start: 1.75rem;
+  }
+}
+
+.create-wizard :is(.wizard-back, .wizard-next).codelobby-button {
+  min-height: 2.75rem;
+  border-radius: 100vmax;
+  box-shadow: none;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  backdrop-filter: none;
+  filter: none;
+  /* Zejście z przycisku krótsze niż najechanie (niżej). */
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.create-wizard :is(.wizard-back, .wizard-next).codelobby-button:hover {
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    transform 160ms ease-out;
+}
+
+/* Wciśnięcie: lekko się zapada, od razu widać, że kliknięto. */
+.create-wizard
+  :is(.wizard-back, .wizard-next).codelobby-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.create-wizard .wizard-back.codelobby-button {
+  gap: 0.375rem;
+  padding: 0 1.125rem 0 0.875rem;
+  border-color: #f1f1f3;
+  background: #f1f1f3;
+  color: var(--ink);
+}
+
+.create-wizard .wizard-back.codelobby-button:hover:not(:disabled) {
+  border-color: #e4e4e7;
+  background: #e4e4e7;
+  color: var(--ink);
+}
+
+.create-wizard .wizard-next.codelobby-button {
+  gap: 0.5rem;
+  padding: 0 1.125rem 0 1.375rem;
+  border-color: var(--wizard-violet);
+  background: var(--wizard-violet);
+  color: #fff;
+}
+
+/* Najechanie: ciemniejszy fiolet i miękka poświata pod spodem. */
+.create-wizard .wizard-next.codelobby-button:hover:not(:disabled) {
+  border-color: var(--wizard-violet-hover);
+  background: var(--wizard-violet-hover);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px #5a4fe08c;
+}
+
+.create-wizard .wizard-next.codelobby-button:disabled {
+  border-color: var(--wizard-violet);
+  background: var(--wizard-violet);
+  color: #fff;
+  opacity: 0.6;
+}
+
+.create-wizard :is(.wizard-back, .wizard-next):focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 3px;
+}
+
+.wizard-next-to {
+  font-weight: 450;
+  opacity: 0.85;
+}
+
+/* Strzałka idzie o kilka pikseli w stronę, w którą prowadzi przycisk. */
+.create-wizard :is(.wizard-back, .wizard-next) .icon {
+  width: 1rem;
+  height: 1rem;
+  transition: translate 120ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .create-wizard .wizard-next:is(:hover, :focus-visible):not(:disabled) .icon {
+    translate: 0.1875rem 0;
+    transition: translate 220ms cubic-bezier(0.3, 0.7, 0.2, 1.4);
+  }
+
+  .create-wizard .wizard-back:is(:hover, :focus-visible):not(:disabled) .icon {
+    translate: -0.1875rem 0;
+    transition: translate 220ms cubic-bezier(0.3, 0.7, 0.2, 1.4);
+  }
+}
+
+/* Wąski telefon: dwie nazwy na ścieżce mają tyle miejsca, ile potrzebują, a nie po połowie. */
+@media (max-width: 24rem) {
+  .wizard-track--words {
+    grid-auto-columns: minmax(max-content, 1fr);
+  }
+
+  .wizard-track--words .wizard-track-option {
+    padding-inline: 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .wizard-track--words .wizard-track-option {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Telefon: kroki bez nazw (poza obecnym), kafle jeden pod drugim, „Dalej” bez celu. */
+@media (max-width: 40rem) {
+  .wizard-steps {
+    margin-block-end: 2rem;
+  }
+
+  .wizard-step-label {
+    display: none;
+  }
+
+  .wizard-step-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  /* Obie linie (szara i zielona, która się na nią nasuwa) w tym samym miejscu. */
+  .wizard-steps li + li::before,
+  .wizard-steps li + li::after {
+    inset-block-start: 0.8125rem;
+    inset-inline: calc(-50% + 1.125rem) calc(50% + 1.125rem);
+  }
+
+  .wizard-choices,
+  .wizard-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wizard-next-to {
+    display: none;
+  }
+
+  /* Telefon: szacunek w swoim wierszu zaraz pod wyborem, „Dalej” pod nim. */
+  .wizard-footer:has(> .wizard-estimate) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-block-start: 1rem;
+  }
+
+  .create-wizard .wizard-footer .wizard-estimate {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .wizard-review > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .wizard-review dt {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * Krok „Pliki projektu”: to samo okno, w którym uczestnik pisze rozwiązanie (workspace.css): drzewo
+ * projektu, nad kodem karty otwartych plików, ciemne zaokrąglone pole z kodem.
+ * - To, co potrzebne tylko prowadzącemu, stoi w tych samych miejscach: „Dodaj” przy „Projekt”, a na
+ *   końcu rzędu kart rola pliku (w kolorze plakietki z drzewa) i menu pliku.
+ * - Nad oknem jedna cicha linijka: pliki z dysku, role po nazwach klas, wynik importu. Pliki
+ *   upuszcza się na całe okno.
+ * - Bez plików zamiast okna jest pole z przerywaną ramką i trzema drogami do pierwszego pliku.
+ * - Nagłówek kroku od tej samej lewej krawędzi co okno.
+ */
+.wizard-step:is([data-step='project'], [data-step='checks']) .wizard-head {
+  width: 100%;
+}
+
+.wizard-step:is([data-step='project'], [data-step='checks'])
+  .wizard-head
+  > p:last-child {
+  max-width: 40rem;
+}
+
+.create-project--flow {
+  gap: 0;
+}
+
+.wizard-file-drop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px dashed #d4d4d8;
+  border-radius: 0.75rem;
+  background: #fafafa;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.wizard-file-drop[data-dragging] {
+  border-color: var(--wizard-violet);
+  background: #f4f3ff;
+}
+
+.wizard-file-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e4e4e7;
+  color: #52525b;
+  transition:
+    color 160ms ease,
+    transform 200ms cubic-bezier(0.3, 0.7, 0.2, 1.3);
+}
+
+.wizard-file-drop[data-dragging] .wizard-file-drop-icon {
+  color: var(--wizard-violet);
+  transform: translateY(-2px);
+}
+
+.wizard-file-drop-icon .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wizard-file-drop-copy p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+
+.wizard-file-drop-copy small {
+  display: block;
+  margin-block-start: 0.125rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* Bez plików: pole na środku kroku, z drogami do wyboru pod opisem. */
+.wizard-file-drop[data-empty] {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.wizard-file-drop[data-empty] .wizard-file-drop-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+}
+
+.wizard-file-drop[data-empty] .wizard-file-drop-icon .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.wizard-file-drop[data-empty] .wizard-file-drop-copy p {
+  font-size: 1rem;
+}
+
+.wizard-file-drop[data-empty] .wizard-file-drop-copy small {
+  margin-block-start: 0.25rem;
+}
+
+.wizard-file-drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-start: 0.25rem;
+}
+
+.lobby-create .wizard-file-drop-actions .codelobby-button {
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
+  border-color: #e4e4e7;
+  background: #fff;
+  color: #3f3f46;
+}
+
+.lobby-create .wizard-file-drop-actions .codelobby-button:hover:not(:disabled) {
+  border-color: #d4d4d8;
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+/* Linijka nad oknem: pliki z dysku i ich role; na końcu, co zrobił import (zielone, wchodzi miękko). */
+.wizard-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  min-height: 1.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.wizard-file-drop + input + .wizard-import {
+  margin-block-start: 0.5rem;
+}
+
+.wizard-import p {
+  margin: 0;
+}
+
+/* Kropka zostaje przy linku, gdy wiersz się łamie. */
+.wizard-import-choose {
+  white-space: nowrap;
+}
+
+.wizard-import .wizard-import-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+  color: #15803d;
+  font-weight: 550;
+}
+
+.wizard-import .wizard-import-status.is-removed {
+  display: block;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.wizard-import-status .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.wizard-import-role-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Pole wyższe niż wiersz tekstu nie spycha okna pod spodem: wystaje po równo w odstępy nad i pod. */
+.lobby-create .wizard-import-role-field select {
+  min-height: 2rem;
+  margin-block: -0.375rem;
+  padding-block: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.create-project--flow > :is(.create-import-status, .alert) {
+  margin-block-start: 0.75rem;
+}
+
+/* Pliki nad projektem: ramka w fiolecie, na wierzchu jasna zasłona z „Upuść pliki tutaj”. */
+.create-project--flow > .wizard-ide {
+  transition: border-color 160ms ease;
+}
+
+.create-project--flow > .wizard-ide[data-dragging] {
+  border-color: var(--wizard-violet);
+}
+
+.wizard-project-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  border-radius: inherit;
+  background: #f7f6ffeb;
+  box-shadow: inset 0 0 0 2px var(--wizard-violet);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+  pointer-events: none;
+  animation: wizard-project-drop-in 180ms ease-out;
+}
+
+.wizard-project-drop p {
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 560;
+}
+
+.wizard-project-drop .wizard-file-drop-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  color: var(--wizard-violet);
+}
+
+@keyframes wizard-project-drop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Okno projektu. Karta, odstępy i rogi jak karta edytora u uczestnika (.workspace-main), tylko
+ * z cienką ramką, bo stoi na białym. Wysokość z ekranu: całe okno i „Dalej” mieszczą się naraz.
+ */
+.wizard-ide {
+  --workspace-head-height: 3rem;
+  --hover-surface: #f4f4f5;
+  --border: #e4e4e7;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / clamp(14rem, 24%, 18rem) minmax(0, 1fr);
+  grid-template-areas: 'tree source';
+  box-sizing: border-box;
+  height: clamp(24rem, 100dvh - 22rem, 40rem);
+  margin-block-start: 0.875rem;
+  padding: 0 0.5rem 0.5rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+.wizard-ide-tree {
+  color-scheme: light;
+  display: grid;
+  grid-area: tree;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* Kod wypełnia swoje pole; po kliknięciu cienka ramka ciemna jak u uczestnika, a nie jasna. */
+.wizard-ide .workspace-editor {
+  --hairline: #ffffff14;
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+.wizard-ide .workspace-tree-list .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.wizard-ide .workspace-tab .icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.wizard-ide :is(button, summary):focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 1px;
+}
+
+/* W drzewie obwódka do środka: na wąskim ekranie jego krawędź by ją ucinała. */
+.wizard-ide .workspace-tree-list :is(button, summary):focus-visible {
+  outline-offset: -2px;
+}
+
+/* „Dodaj” przy „Projekt”, tam gdzie u uczestnika stoi „−”. */
+.wizard-ide-add {
+  position: absolute;
+  inset-block-start: calc((var(--workspace-head-height) - 1.75rem) / 2);
+  inset-inline-end: 0.5rem;
+}
+
+.wizard-ide :is(.wizard-ide-add, .wizard-ide-restore) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.75rem;
+  padding: 0 0.6875rem 0 0.5rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: transparent;
+  color: #3f3f46;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+:is(.wizard-ide-add, .wizard-ide-restore) .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.wizard-ide
+  :is(
+    .wizard-ide-add:hover,
+    .wizard-ide-add[aria-expanded='true'],
+    .wizard-ide-restore:hover:not(:disabled)
+  ) {
+  background: #f4f4f5;
+  color: var(--ink);
+}
+
+/*
+ * Rola otwartego pliku na końcu rzędu kart, gdzie u uczestnika stoi stan kodu i „Run”: pigułka
+ * w kolorze plakietki z drzewa. Kliknięta pokazuje cztery role, każdą z jednym zdaniem.
+ */
+.wizard-ide .workspace-code-side {
+  /* As wide as its two buttons (a container takes no width from what is in it). */
+  container: none;
+  flex: none;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+.wizard-ide-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.5rem 0 0.625rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  box-shadow: inset 0 0 0 1px #18181b0f;
+  color: #52525b;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+
+/* Dwa napisy: pełny, a w wąskim rzędzie krótki, żeby nazwa pliku na karcie miała miejsce. */
+:is(.wizard-ide-role, .wizard-ide-restore) > span + span {
+  display: none;
+}
+
+@container workspace-code-row (max-width: 26rem) {
+  :is(.wizard-ide-role, .wizard-ide-restore) > span:has(+ span) {
+    display: none;
+  }
+
+  :is(.wizard-ide-role, .wizard-ide-restore) > span + span {
+    display: inline;
+  }
+}
+
+.wizard-ide-role .icon {
+  width: 0.8125rem;
+  height: 0.8125rem;
+  stroke-width: 2;
+}
+
+.wizard-ide-role .icon:last-child {
+  opacity: 0.7;
+  transition: rotate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wizard-ide-role[aria-expanded='true'] .icon:last-child {
+  rotate: 180deg;
+}
+
+.wizard-ide-role:is(:hover, [aria-expanded='true']) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 38%, transparent);
+}
+
+.wizard-ide-role[data-role='EDITABLE'] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.wizard-ide-role[data-role='VISIBLE_TEST'] {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.wizard-ide-role[data-role='HIDDEN_TEST'] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.wizard-ide .workspace-panel-toggle {
+  margin: 0;
+}
+
+.wizard-ide .workspace-panel-toggle .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wizard-ide .workspace-panel-toggle[aria-expanded='true'] {
+  background: #f4f4f5;
+  color: var(--ink);
+}
+
+.wizard-ide button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Wąsko (telefon): drzewo nad kodem, jak u uczestnika. */
+@media (max-width: 48rem) {
+  .wizard-ide {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template-areas: 'tree' 'source';
+    height: auto;
+  }
+
+  .wizard-ide .workspace-source-tree {
+    max-height: 16rem;
+  }
+
+  .wizard-ide .workspace-source {
+    height: 26rem;
+  }
+}
+
+/*
+ * Rola przy nazwie pliku: kolor i ikona, te same co na wyborze roli niżej. Zielona do edycji
+ * (ołówek, jak „Do edycji” w podglądzie uczestnika), szara do odczytu (kłódka), niebieskie testy
+ * publiczne (oko), bursztynowe ukryte (przekreślone oko). Po zmianie roli oznaczenie wyskakuje
+ * jak „Zapisano” w profilu (TaskProjectEditor), a kolor przechodzi płynnie.
+ */
+.wizard-ide .workspace-file-tag {
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+
+/*
+ * Ruch w tym kroku: okno (albo puste pole) wjeżdża, gdy zastępuje drugie, a komunikat importu
+ * i wybór roli do importu rozwijają się łagodnie, jak reszta kreatora.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-import-status {
+    animation: wizard-reveal-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .create-project--flow .wizard-arrive {
+    animation: wizard-arrive-in 440ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .create-project--flow > :is(.create-import-status, .alert) {
+    animation: wizard-reveal-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes wizard-arrive-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.995);
+  }
+}
+
+/*
+ * Zmiana nazwy (F2, menu pliku albo plik dopiero co dodany): cały rząd kart zamienia się w ścieżkę
+ * do wpisania, a obok niej krótka podpowiedź albo błąd. Kod pod spodem nie podskakuje.
+ */
+.wizard-ide .wizard-rename {
+  min-width: 0;
+}
+
+.wizard-ide .wizard-rename input {
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 10rem;
+  height: 2rem;
+  min-height: 0;
+  padding: 0 0.75rem;
+  border: 1px solid #a5a0f0;
+  border-radius: 100vmax;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  outline: none;
+  box-shadow: 0 0 0 3px #5a4fe014;
+}
+
+.wizard-ide .wizard-rename input[aria-invalid='true'] {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px #dc262614;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-rename > * {
+    animation: wizard-rename-in 160ms ease-out;
+  }
+}
+
+@keyframes wizard-rename-in {
+  from {
+    opacity: 0.4;
+  }
+}
+
+.wizard-rename-hint {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.wizard-rename-hint kbd {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 0.25rem;
+  background: #f4f4f5;
+  box-shadow: inset 0 0 0 1px #e4e4e7;
+  color: #52525b;
+  font: inherit;
+  font-size: 0.6875rem;
+}
+
+.wizard-rename-hint kbd + kbd,
+.wizard-rename-hint kbd:not(:first-child) {
+  margin-inline-start: 0.375rem;
+}
+
+.wizard-rename-hint > span {
+  margin-inline-start: 0.375rem;
+}
+
+.wizard-rename-hint.is-error {
+  color: #dc2626;
+}
+
+/* Ciasno: podpowiedź skraca się do klawiszy, a na telefonie stoi pod polem. */
+@container workspace-code-row (max-width: 44rem) {
+  .wizard-rename-hint > span {
+    display: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .wizard-ide .wizard-rename {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    height: auto;
+    padding-block: 0.5rem;
+  }
+}
+
+/*
+ * Przenoszenie w drzewie: plik łapie się i upuszcza na katalog (gdziekolwiek w nim: na jego
+ * wiersz, pliki albo wcięcie). Złapany blednie, wiersz katalogu, do którego trafi, świeci na
+ * fioletowo. Bez ramki wokół całego drzewa.
+ */
+.create-project--flow .workspace-tree-list button[draggable='true'] {
+  -webkit-user-drag: element;
+}
+
+.create-project--flow .workspace-tree-list button[data-dragged] {
+  opacity: 0.45;
+}
+
+.create-project--flow .workspace-tree-list summary[data-drop] {
+  background: #ede9fe;
+  box-shadow: inset 0 0 0 1px #5a4fe04d;
+  color: var(--wizard-violet);
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.create-project--flow .wizard-tree-notice {
+  margin: 0.75rem 0 0;
+  color: #b45309;
+  font-size: 0.8125rem;
+}
+
+/*
+ * Menu pod prawym przyciskiem w kreatorze: jasne jak reszta, z cieniem. Przy pliku: zmiana nazwy
+ * (z F2 na końcu), jego rola jako wybór z czterech (ikony w kolorach ról, wybrana z ptaszkiem)
+ * i usuwanie (czerwone pod kursorem).
+ */
+.create-wizard .context-menu {
+  min-width: 14rem;
+  padding: 0.3125rem;
+  border-color: #e4e4e7;
+  border-radius: 0.625rem;
+  background: #fff;
+  color: #3f3f46;
+  box-shadow:
+    0 12px 32px -8px #18181b33,
+    0 2px 6px #18181b14;
+}
+
+.create-wizard .context-menu-item {
+  color: #3f3f46;
+}
+
+/* Rola wybierana nad kodem: pod nazwą jedno zdanie, co to znaczy dla uczestnika. */
+.create-wizard .context-menu-item:has(small) {
+  align-items: start;
+  width: 20.625rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.625rem;
+}
+
+.create-wizard .context-menu-item small {
+  display: block;
+  margin-block-start: 0.125rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 430;
+  line-height: 1.4;
+}
+
+.create-wizard .context-menu-item:has(small) .icon {
+  margin-block-start: 0.125rem;
+}
+
+.create-wizard .context-menu-item .icon {
+  color: #71717a;
+}
+
+.create-wizard .context-menu-item:focus:not(:disabled) {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.create-wizard .context-menu-item.is-danger:focus:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.create-wizard .context-menu-separator {
+  background: #ececef;
+}
+
+.create-wizard .context-menu-heading {
+  color: #a1a1aa;
+}
+
+.create-wizard .context-menu-shortcut {
+  background: #f4f4f5;
+  box-shadow: inset 0 0 0 1px #e4e4e7;
+  color: #71717a;
+}
+
+.create-wizard .context-menu-item[aria-checked='true'] {
+  color: #18181b;
+  font-weight: 550;
+}
+
+.create-wizard .context-menu-check {
+  color: var(--wizard-violet);
+}
+
+.create-wizard .context-menu-item[data-tone='EDITABLE'] .icon:first-child {
+  color: #15803d;
+}
+
+.create-wizard .context-menu-item[data-tone='READ_ONLY'] .icon:first-child {
+  color: #52525b;
+}
+
+.create-wizard .context-menu-item[data-tone='VISIBLE_TEST'] .icon:first-child {
+  color: #0369a1;
+}
+
+.create-wizard .context-menu-item[data-tone='HIDDEN_TEST'] .icon:first-child {
+  color: #b45309;
+}
+
+/*
+ * Krok „Testy i ranking”. Dwie części jak w kroku „Treść” (nagłówek, cicha podpowiedź, linia
+ * między nimi): co sprawdza rozwiązania i wzorce do rankingu.
+ * - Sprawdzanie: jedna lista w jednej ramce, wiersz na metodę, testy publiczne i ukryte. Ikona
+ *   w kolorze roli pliku z kroku 3 (niebieskie oko, bursztynowe przekreślone oko), co to jest,
+ *   co robi dla uczestnika, a z prawej, co znaleziono. Brak: znak ostrzeżenia i „Brak”, nie sam
+ *   kolor.
+ * - Wzorce: wiersze rozwijane całe (numer w kolorze, podpis, 100%, stan z ikoną, strzałka). Otwarty
+ *   to to samo miejsce do pisania co w kroku 3: wiersz na pliki .java, drzewo z rolami, ścieżka
+ *   nad kodem, „Przywróć kod startowy” tam, gdzie „Usuń plik”.
+ * Odstępy: między częściami 24 + linia + 24, nagłówek → podpowiedź 4 → lista 16, wiersze 12.
+ */
+.wizard-checks-step {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.wizard-checks-step > .wizard-content-section:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+/* Podpowiedzi jak w kroku „Treść”: ta sama wielkość, wiersz nie dłuższy niż kolumna kreatora. */
+.wizard-checks-step .wizard-content-hint {
+  max-width: var(--wizard-column);
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.wizard-check-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  list-style: none;
+}
+
+.wizard-check-list > li {
+  display: grid;
+  /* To, co można zrobić, najwyżej na pół wiersza: długa lista metod nie ściska opisu. */
+  grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  padding: 0.875rem 1rem;
+}
+
+.wizard-check-list > li + li {
+  border-block-start: 1px solid #ececef;
+}
+
+.wizard-check-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.wizard-check-icon .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wizard-check-list > li[data-kind='method'] .wizard-check-icon {
+  background: #f4f3ff;
+  color: var(--wizard-violet);
+}
+
+.wizard-check-list > li[data-kind='VISIBLE_TEST'] .wizard-check-icon {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.wizard-check-list > li[data-kind='HIDDEN_TEST'] .wizard-check-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.wizard-check-list > li[data-state='missing'] .wizard-check-icon {
+  background: #f4f4f5;
+  color: #71717a;
+}
+
+/* Problem w wierszu: czerwona ikona ostrzeżenia, a zamiast opisu, co poprawić. */
+.wizard-check-list > li[data-state='error'] {
+  background: #fef2f2;
+}
+
+.wizard-check-list > li[data-state='error'] .wizard-check-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.wizard-check-note.is-error {
+  color: #b91c1c;
+}
+
+.wizard-check-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+/* Nazwa i zaraz za nią to, co znaleziono w plikach (jak „Metoda int countVowels(…)” w „Treści”). */
+.wizard-check-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.625rem;
+  min-width: 0;
+}
+
+.wizard-check-title {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.wizard-check-note {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.wizard-check-value {
+  min-width: 0;
+  /* Bardzo długa nazwa łamie się w ostateczności, zamiast wychodzić poza wiersz. */
+  overflow-wrap: anywhere;
+  color: #52525b;
+  font-size: 0.8125rem;
+}
+
+.wizard-check-value .method-signature {
+  font-size: 0.8125rem;
+}
+
+/* Prawa krawędź wiersza: to, co można tu zrobić (wybór metody, dodanie brakującej części). */
+.wizard-check-action {
+  justify-self: end;
+  min-width: 0;
+}
+
+.wizard-check-action select {
+  min-height: 2.25rem;
+  max-width: 100%;
+  padding: 0 2rem 0 0.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.wizard-check-missing {
+  color: #71717a;
+}
+
+/*
+ * Sygnatura na jasnym tle: kolory z treści zadania, którą czyta uczestnik (tam też jasno), nie z
+ * ciemnego edytora. Jasnoniebieska nazwa i łososiowy typ miały tu kontrast 2,3 i 2,5 do 1.
+ */
+.wizard-check-value .method-signature-keyword {
+  color: #a34a17;
+}
+
+.wizard-check-value .method-signature-name {
+  color: #1a65b8;
+}
+
+/* „Dodaj…” w wierszu, w którym czegoś brakuje: jak „Zmień” w ostatnim kroku. */
+.wizard-check-action .wizard-review-edit {
+  margin-inline-end: -0.375rem;
+  white-space: nowrap;
+}
+
+/* „Popraw w plikach” ma obwódkę, więc stoi równo z krawędzią wiersza (nie wysunięty jak sam napis). */
+.wizard-check-action .wizard-review-edit.is-fix {
+  margin-inline: 0;
+}
+
+/* Problem z testami w ogóle: pod listą, we własnej jasnoczerwonej ramce. */
+.wizard-checks-step .wizard-check-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/*
+ * Po „Dalej” problem sam dostaje fokus (czytniki go czytają, strona do niego dojeżdża) i to widać,
+ * także gdy był czerwony już wcześniej: miękka obwódka i krótkie wejście. Bez tego „Dalej”
+ * wyglądałoby na martwe.
+ */
+.wizard-checks-step :is(.wizard-check-error, .wizard-check-note):focus {
+  outline: 2px solid #fca5a5;
+  outline-offset: 0.25rem;
+}
+
+/* W wierszu obwódka obejmuje samo zdanie, ciasno (nad nim stoi nazwa wiersza). */
+.wizard-checks-step .wizard-check-note:focus {
+  width: fit-content;
+  border-radius: 0.25rem;
+  outline-offset: 0.125rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-checks-step :is(.wizard-check-error, .wizard-check-note):focus {
+    animation: wizard-error-in 220ms ease-out;
+  }
+}
+
+.wizard-check-error .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-block-start: 0.0625rem;
+}
+
+/* Pod listą, gdy nie ma żadnych testów: co jest potrzebne, spokojnie (wiersze mają już „Dodaj…”). */
+.wizard-checks .wizard-check-need {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+/*
+ * Pod oknem plików: jak testy porównują wyniki (tam, gdzie się je pisze). Okno oddaje jej swoje
+ * 1,9375rem wysokości, więc krok mieści się na ekranie tak jak bez niej.
+ */
+.create-project--flow > .wizard-files-foot {
+  margin: 0.625rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+/* Tylko tam, gdzie okno ma wysokość z ekranu (wąsko układa się samo, pod drzewem). */
+@media (min-width: 48.0625rem) {
+  .create-project--flow[data-foot] > .wizard-ide {
+    height: calc(clamp(24rem, 100dvh - 22rem, 40rem) - 1.9375rem);
+  }
+}
+
+/* Węziej nota ma dwa wiersze: okno oddaje oba. */
+@media (min-width: 48.0625rem) and (max-width: 59.5rem) {
+  .create-project--flow[data-foot] > .wizard-ide {
+    height: calc(clamp(24rem, 100dvh - 22rem, 40rem) - 3.1875rem);
+  }
+}
+
+.wizard-files-foot code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 0.25rem;
+  background: #f4f4f5;
+  color: #3f3f46;
+  font-size: 0.75rem;
+}
+
+/*
+ * Szeroko: trzy części obok siebie, w jednej ramce. Czyta się je od lewej do prawej tak, jak
+ * działają (metoda, testy dla uczestnika, testy po oddaniu), prawa połowa nie stoi pusta, a wzorce
+ * pod nimi widać bez przewijania. To, co znaleziono, ma własny wiersz pod nazwą, a to, co można
+ * zrobić, stoi na dole kolumny.
+ */
+@media (min-width: 64.0625rem) {
+  .wizard-check-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wizard-check-list > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    grid-template-rows: auto 1fr;
+    padding: 1rem;
+  }
+
+  .wizard-check-list > li + li {
+    border-block-start: 0;
+    border-inline-start: 1px solid #ececef;
+  }
+
+  .wizard-check-head {
+    display: grid;
+  }
+
+  .wizard-check-action {
+    grid-column: 2;
+    align-self: end;
+    justify-self: start;
+    max-width: 100%;
+    margin-block-start: 0.25rem;
+  }
+
+  .wizard-check-action .wizard-review-edit {
+    margin-inline: -0.875rem 0;
+  }
+
+  .wizard-check-action .wizard-review-edit.is-fix {
+    margin-inline: 0;
+  }
+}
+
+/* Wąsko: to, co można zrobić, pod opisem, od lewej. */
+@media (max-width: 40rem) {
+  /* Odnośnik do plików stoi tu sam w wierszu: pod palcem reaguje wyższe pole (37 px). */
+  .wizard-checks .wizard-content-hint .wizard-undo {
+    position: relative;
+  }
+
+  .wizard-checks .wizard-content-hint .wizard-undo::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+
+  .wizard-check-list > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .wizard-check-action {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .wizard-check-action .wizard-review-edit {
+    margin: 0 0 0 -0.625rem;
+  }
+
+  .wizard-check-action .wizard-review-edit.is-fix {
+    margin: 0.25rem 0 0;
+  }
+}
+
+/* Wzorce: wiersze jasne, z cienką obwódką; cały wiersz otwiera wzorzec. */
+/*
+ * Sekcja ma też klasę starego formularza (.create-references): jej odstęp między częściami i
+ * margines nad sekcją dawały tu inny rytm niż w sekcji wyżej i w kroku „Treść”. Bez nich jest
+ * 24 px, linia, 24 px; tytuł, 4 px, opis, 16 px, lista; wiersze co 12 px.
+ */
+.lobby-create .wizard-references {
+  gap: 0;
+  margin-block-start: 0;
+}
+
+.wizard-references .create-reference-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.lobby-create .wizard-references .create-reference {
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+}
+
+.lobby-create .wizard-references .create-reference:hover {
+  border-color: #d4d4d8;
+}
+
+.lobby-create .wizard-references .create-reference[data-open] {
+  border-color: #d4d4d8;
+  box-shadow: 0 8px 24px -16px #18181b40;
+}
+
+.lobby-create .wizard-references .create-reference-row {
+  gap: 0.25rem;
+  padding-inline-end: 0.5rem;
+}
+
+/* Otwarty i pisany: ramka kreatora, nie ciemniejsza ze starych kart. */
+.lobby-showcase-panel
+  .lobby-create
+  .wizard-references
+  .create-reference[data-open]:focus-within:not(:has([aria-invalid='true'])) {
+  border-color: #d4d4d8;
+}
+
+/* Klawiatura: fioletowa obwódka jak w reszcie kreatora. */
+.lobby-create
+  .wizard-references
+  .create-reference-row:has(> .create-reference-toggle:focus-visible) {
+  outline-color: var(--wizard-violet);
+}
+
+/*
+ * Kółko z numerem stoi pod środkiem ikon listy wyżej, a nazwy zaczynają się w tej samej linii co
+ * tamte tytuły; chip, strzałka i × bez dawnego przesunięcia o 1 px (robionego dla niższego paska).
+ */
+.lobby-create .wizard-references .create-reference .create-example-number {
+  margin-inline: 0.3125rem;
+  /* Po usunięciu wzorca wyżej nowy numer dostaje swój kolor płynnie, razem z ruchem wiersza. */
+  transition: background-color 200ms ease;
+}
+
+.lobby-create
+  .wizard-references
+  .create-reference-row
+  :is(
+    .create-reference-anchor,
+    .create-reference-chevron,
+    .create-quiet-button .icon
+  ) {
+  translate: none;
+}
+
+/* Nazwa jak tytuły wierszy listy wyżej: ta sama wielkość i grubość w każdym wierszu. */
+.lobby-create
+  .wizard-references
+  .create-reference[data-tone]
+  .create-reference-title {
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+/* × jak w reszcie kreatora („Usuń przykład”): szare kółko 36 px. */
+.lobby-create .wizard-references .create-reference-row .create-quiet-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-inline: 0;
+}
+
+.lobby-create
+  .wizard-references
+  .create-reference-row
+  .create-quiet-button:not(:disabled) {
+  color: var(--muted);
+}
+
+.lobby-create
+  .wizard-references
+  .create-reference-row
+  .create-quiet-button:hover:not(:disabled) {
+  background: #f4f4f5;
+  color: var(--ink);
+}
+
+.lobby-create
+  .wizard-references
+  .create-reference-row
+  .create-quiet-button:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.lobby-create .wizard-references .create-reference-toggle {
+  gap: 0.875rem;
+  min-height: 3.25rem;
+  padding: 0 0.75rem 0 1rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.lobby-create .wizard-references .create-reference-title {
+  font-weight: 560;
+}
+
+.lobby-create .wizard-references .create-reference-unnamed {
+  color: #71717a;
+  font-weight: 450;
+}
+
+.lobby-create .wizard-references .create-reference-anchor {
+  padding: 0.125rem 0.5rem;
+  border-radius: 100vmax;
+  background: #f4f3ff;
+  color: var(--wizard-violet);
+  font-size: 0.75rem;
+  font-weight: 560;
+}
+
+.lobby-create .wizard-references .create-reference-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+  padding: 0.125rem 0.5rem 0.125rem 0.375rem;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  box-shadow: inset 0 0 0 1px #18181b0f;
+  color: #52525b;
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+
+/* Pusty: samo słowo, bez pastylki (z ołówkiem wyglądała jak przycisk „edytuj”). */
+.lobby-create .wizard-references .create-reference-state:not([data-filled]) {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #71717a;
+  font-weight: 500;
+}
+
+/* Pastylki wysokie na 20 px, jak role plików w „Przeglądzie”. */
+.lobby-create
+  .wizard-references
+  :is(.create-reference-anchor, .create-reference-state[data-filled]) {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding-block: 0;
+  /* Odstęp po kropce w „Punkt odniesienia · 100%” zostaje (dwie części obok siebie). */
+  white-space: pre;
+}
+
+.lobby-create .wizard-references .create-reference-state[data-filled] {
+  background: #dcfce7;
+  box-shadow: inset 0 0 0 1px #15803d1f;
+  color: #15803d;
+}
+
+.lobby-create .wizard-references .create-reference-state .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/*
+ * Telefon: nazwa wzorca ma pierwszeństwo. „Punkt odniesienia · 100%” stoi cały w drugim wierszu,
+ * pod nazwą (samo „100%” obok nazwy czytało się jak postęp), a z „Uzupełniony” zostaje zielony
+ * znaczek.
+ */
+@media (max-width: 40rem) {
+  .lobby-create .wizard-references .create-reference-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    row-gap: 0.125rem;
+    padding-block: 0.625rem;
+  }
+
+  /* Drugi wiersz do końca przycisku; na bardzo wąskim ekranie napis się skraca, nie wchodzi pod ×. */
+  .lobby-create .wizard-references .create-reference-anchor {
+    grid-area: 2 / 2 / auto / -1;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .lobby-create .wizard-references .create-reference-anchor > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wizard-references .create-reference-state[data-filled] > span {
+    display: none;
+  }
+
+  .lobby-create .wizard-references .create-reference-state[data-filled] {
+    justify-content: center;
+    width: 1.25rem;
+    padding: 0;
+  }
+
+  /*
+   * × pod palcem: kółko ma 36 px, reaguje pole 44 na 44 px. Rośnie tylko w górę, w dół i ku
+   * krawędzi karty, nie w stronę strzałki: usunięcie nie może się zdarzyć przy rozwijaniu.
+   */
+  .lobby-create .wizard-references .create-reference-row .create-quiet-button {
+    position: relative;
+  }
+
+  .lobby-create
+    .wizard-references
+    .create-reference-row
+    .create-quiet-button::before {
+    content: '';
+    position: absolute;
+    inset: -0.25rem -0.5rem -0.25rem 0;
+  }
+}
+
+.lobby-create .wizard-references .create-reference-chevron {
+  color: #71717a;
+  transition: rotate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wizard-references-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-block-start: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Bez wzorców: „Dodaj wzorzec” zaraz pod opisem, jak „Dodaj przykład” w kroku „Treść”. */
+.wizard-references[data-empty] .wizard-references-add {
+  margin-block-start: 0;
+}
+
+/* Wyłączony (3 wzorce) i z powrotem: przycisk blednie i wraca płynnie, bez mignięcia. */
+.wizard-references-add .wizard-add {
+  flex: none;
+  transition:
+    background-color 120ms ease,
+    scale 120ms ease,
+    opacity 260ms ease;
+}
+
+.wizard-references-add .wizard-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+  scale: none;
+}
+
+/* „Najwyżej 3 wzorce.”: łagodnie się pojawia i gaśnie, zawsze w tym samym miejscu. */
+/* „Usunięto wzorzec. Cofnij”: obok przycisku dodawania, póki da się go przywrócić. */
+/*
+ * Pusty nie zajmuje miejsca, ale zostaje na stronie: czytnik ogłasza zmianę tylko w polu, które
+ * już było. Gdy coś mówi, „Najwyżej 3 wzorce.” obok nie trzyma swojego miejsca (nie pokazują się
+ * razem), a na wąskim ekranie komunikat schodzi pod przycisk.
+ */
+.wizard-references-removed:empty {
+  position: absolute;
+}
+
+.wizard-references-removed:not(:empty) ~ .wizard-references-limit {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-references-removed:not(:empty) {
+    animation: wizard-note-in 260ms ease-out;
+  }
+
+  @keyframes wizard-note-in {
+    from {
+      opacity: 0;
+      translate: -0.25rem 0;
+    }
+  }
+}
+
+.wizard-references-limit {
+  opacity: 0;
+  translate: -0.25rem 0;
+  transition:
+    opacity 260ms ease,
+    translate 260ms ease;
+}
+
+/* Niewidoczny nie zajmuje szerokości: na wąskim telefonie nie spada pod przycisk pustym wierszem. */
+.wizard-references-limit:not([data-shown]) {
+  flex-basis: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.wizard-references-limit[data-shown] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/*
+ * Otwarty wzorzec: podpis i „Punkt odniesienia · 100%” w jednym wierszu (punkt jak przełącznik:
+ * zaznaczony fioletowo; jeden na zadanie), pod nimi to samo okno, co w kroku „Pliki”.
+ */
+.lobby-create .wizard-reference-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0.25rem 1rem 1rem;
+  border-block-start: 1px solid #ececef;
+  background: none;
+}
+
+.wizard-reference-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  padding-block: 0.75rem 1rem;
+}
+
+.wizard-reference-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  min-width: min(100%, 16rem);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 510;
+}
+
+.wizard-reference-name input {
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 450;
+  outline: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Jak pozostałe pola kreatora. */
+.wizard-reference-name input:hover:not(:focus) {
+  border-color: #a1a1aa;
+}
+
+.wizard-reference-name input:is(:focus, :focus-visible) {
+  border-color: var(--wizard-violet);
+  outline: none;
+  box-shadow: 0 0 0 4px #5a4fe024;
+}
+
+.wizard-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem 0 0.75rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 100vmax;
+  background: #fff;
+  color: #3f3f46;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+/* Obok przełącznika: co znaczy „punkt odniesienia” (tam, gdzie się go wybiera). */
+.wizard-anchor-note {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  min-height: 2.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.wizard-anchor:hover {
+  border-color: #d4d4d8;
+  background: #fafafa;
+}
+
+.wizard-anchor[data-chosen] {
+  border-color: #c7c2f7;
+  background: #f4f3ff;
+  color: var(--wizard-violet);
+  cursor: default;
+}
+
+.wizard-anchor:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.wizard-anchor-dot {
+  display: grid;
+  place-items: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1.5px solid #71717a;
+  border-radius: 50%;
+  transition: border-color 160ms ease;
+}
+
+.wizard-anchor-dot::after {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--wizard-violet);
+  content: '';
+  scale: 0;
+  transition: scale 260ms cubic-bezier(0.3, 0.7, 0.2, 1.4);
+}
+
+.wizard-anchor[data-chosen] .wizard-anchor-dot {
+  border-color: var(--wizard-violet);
+}
+
+.wizard-anchor[data-chosen] .wizard-anchor-dot::after {
+  scale: 1;
+}
+
+.wizard-reference-body > .wizard-tree-notice {
+  margin-block: 0.5rem 0;
+}
+
+/* Bez podpisu i punktu odniesienia (wzorce jednej sesji) linijka o plikach jest pierwsza. */
+.wizard-reference-body > .wizard-import:first-child {
+  margin-block-start: 0.75rem;
+}
+
+/*
+ * Okno wzorca bez własnej ramki: kartą jest już sam otwarty wzorzec, więc drzewo i kod stoją w nim
+ * jak u uczestnika w białej karcie (kod 0,5rem od jej krawędzi). Wysokość z ekranu: cały wzorzec
+ * z podpisem mieści się pod nagłówkiem strony.
+ */
+.wizard-references {
+  --reference-code: clamp(16rem, 100dvh - 29.5rem, 28.5rem);
+}
+
+.wizard-reference-body .wizard-ide {
+  height: calc(var(--reference-code) + 3rem);
+  margin: 0.375rem -0.5rem -0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+@media (max-width: 48rem) {
+  .wizard-references {
+    --reference-code: 19rem;
+  }
+
+  .wizard-reference-body .wizard-ide {
+    height: auto;
+  }
+
+  .wizard-reference-body .wizard-ide .workspace-source {
+    height: calc(var(--reference-code) + 3rem);
+  }
+}
+
+/*
+ * Rozwijanie wzorca: edytor powstaje po ruchu, żeby ruch nie tracił klatek. Do tego czasu jego
+ * miejsce jest tak samo ciemne, potem kod łagodnie się rozjaśnia, bez prześwitu bieli.
+ */
+.wizard-reference-body .workspace-source .workspace-editor {
+  background: #1e1f22;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wizard-reference-body .workspace-source .workspace-editor > * {
+    animation: wizard-code-in 180ms ease-out;
+  }
+}
+
+@keyframes wizard-code-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Czas wyników w kroku 1: miejsce trzymane, póki dane się wczytują, potem słowa łagodnie wchodzą. */
+@media (prefers-reduced-motion: no-preference) {
+  .create-wizard .wizard-estimate:not([data-pending]) {
+    animation: wizard-estimate-in 240ms ease-out;
+  }
+}
+
+@keyframes wizard-estimate-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Krok „Przegląd” (jak strona „sprawdź odpowiedzi”): jedna lista w jednej ramce, wiersz na
+ * część (ikona, nazwa części, co w niej jest, szczegół) i „Zmień” przy każdej, z nazwą części
+ * dla czytników. Część, której czegoś brakuje: czerwony wiersz, co poprawić i „Popraw”, a nad
+ * listą jedno zdanie, ile części czeka. Pod listą spokojnie, co się stanie po utworzeniu.
+ * Odstępy: alert → lista → „Po utworzeniu” po 24.
+ */
+.wizard-review-step {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.create-wizard .wizard-review-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  animation: wizard-reveal-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wizard-review-alert .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-block-start: 0.125rem;
+}
+
+.create-wizard .wizard-review-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  list-style: none;
+}
+
+.wizard-review-list > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 0.75rem 0.875rem 1rem;
+  transition: background-color 200ms ease;
+}
+
+.wizard-review-list > li + li {
+  border-block-start: 1px solid #ececef;
+}
+
+.wizard-review-list > li .wizard-check-icon {
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+
+.wizard-review-list > li[data-state='error'] {
+  background: #fef2f2;
+}
+
+.wizard-review-list > li[data-state='error'] .wizard-check-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.wizard-review-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.wizard-review-label {
+  color: #6b6b75;
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+
+.wizard-review-value {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wizard-review-detail {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.wizard-review-detail.is-error {
+  color: #b91c1c;
+}
+
+/* Nic złego, ale warto spojrzeć (przykład bez zmian): bursztyn zamiast czerwieni. */
+.wizard-review-list > li[data-state='note'] {
+  background: #fffbeb;
+}
+
+.wizard-review-list > li[data-state='note'] .wizard-check-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.wizard-review-detail.is-note {
+  color: #92400e;
+}
+
+.wizard-review-excerpt {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Kod w opisie jak u uczestnika: pismem edytora, na delikatnym tle. */
+.wizard-review-excerpt code {
+  padding: 0.12em 0.32em;
+  border-radius: 0.2rem;
+  background: #f4f4f5;
+  color: #3f3f46;
+  font-family:
+    'JetBrains Mono Variable', 'JetBrains Mono Variable More', 'JetBrains Mono',
+    Consolas, monospace;
+  font-size: 0.875em;
+}
+
+/* Pliki: ile jakiej roli, w kolorach ról z kroku 3. */
+.wizard-review-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block-start: 0.25rem;
+}
+
+.wizard-review-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.25rem;
+  padding: 0 0.5rem 0 0.375rem;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  box-shadow: inset 0 0 0 1px #18181b0f;
+  color: #52525b;
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+
+.wizard-review-role .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.wizard-review-role[data-role='EDITABLE'] {
+  background: #dcfce7;
+  box-shadow: inset 0 0 0 1px #15803d1f;
+  color: #15803d;
+}
+
+.wizard-review-role[data-role='VISIBLE_TEST'] {
+  background: #e0f2fe;
+  box-shadow: inset 0 0 0 1px #0369a11f;
+  color: #0369a1;
+}
+
+.wizard-review-role[data-role='HIDDEN_TEST'] {
+  background: #fef3c7;
+  box-shadow: inset 0 0 0 1px #b453091f;
+  color: #b45309;
+}
+
+/* „Zmień”: cichy, fioletowy; „Popraw” przy problemie wyraźniejszy, czerwony. */
+.wizard-review-edit {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 100vmax;
+  background: none;
+  color: var(--wizard-violet);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    scale 120ms ease;
+}
+
+.wizard-review-edit:hover {
+  background: #f4f3ff;
+}
+
+.wizard-review-edit:active {
+  scale: 0.96;
+}
+
+.wizard-review-edit:focus-visible {
+  outline: 2px solid var(--wizard-violet);
+  outline-offset: 2px;
+}
+
+.wizard-review-edit.is-fix {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #fca5a5;
+  color: #b91c1c;
+}
+
+.wizard-review-edit.is-fix:hover {
+  background: #fee2e2;
+}
+
+/* „Po utworzeniu”: co będzie dalej, cicho, w szarym polu bez obwódki. */
+.create-wizard .wizard-review-next {
+  padding: 1rem 1.125rem;
+  border-radius: 0.75rem;
+  background: #fafafa;
+}
+
+.create-wizard .wizard-review-next h3 {
+  margin: 0 0 0.625rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.create-wizard .wizard-review-next ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wizard-review-next li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.wizard-review-next li > .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-block-start: 0.125rem;
+  color: #71717a;
+}
+
+.wizard-review-next li.wizard-review-estimate {
+  display: block;
+}
+
+.lobby-create .wizard-review-next .create-capacity-hint {
+  margin: 0;
+  padding-inline-start: 1.625rem;
+  color: #52525b;
+  font-size: 0.875rem;
+}
+
+/* Wąsko: wszystko od góry wiersza, „Zmień” w prawym górnym rogu (nie w osobnej linii). */
+@media (max-width: 40rem) {
+  .wizard-review-list > li {
+    align-items: start;
+    gap: 0.75rem;
+    padding-inline-end: 0.5rem;
+  }
+
+  .wizard-review-edit {
+    min-height: 2rem;
+    margin-block-start: -0.25rem;
+    padding: 0 0.625rem;
+  }
+
+  /* Nazwy całe: tu się je sprawdza, a na telefonie nie da się na nie najechać. */
+  .wizard-review-value {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* Na liście zadań do dwóch linii: zwykle różni je dopiero koniec nazwy. */
+  .wizard-task-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+/* Dlaczego nie zapisano: pod podsumowaniem, z odstępem jak między jego częściami. */
+.wizard-unsaved {
+  margin-block-start: 1.5rem;
+}
+
+/* Zadanie zmienione w innym oknie: dwa wyjścia obok siebie, na wąskim ekranie jedno pod drugim. */
+.wizard-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+/* Miejsce kroku „Pliki” w kroku: przezroczyste dla układu (krok wygląda jak wcześniej). */
+.wizard-project-slot {
+  display: contents;
+}
+
+/* Miejsce gotowego edytora wzorca: przezroczyste dla układu. */
+.wizard-reference-slot {
+  display: contents;
+}
+
+/*
+ * Zwinięty wzorzec: jego wnętrze (z edytorem) stoi gotowe na swoim miejscu, bez wysokości i nie
+ * rysowane. W odróżnieniu od „display: none” przeglądarka pamięta jego układ, więc rozwinięcie
+ * i zwinięcie niczego nie buduje od nowa.
+ */
+.lobby-create .wizard-reference-body[data-folded] {
+  display: none;
+}
+
+@supports (content-visibility: hidden) {
+  .lobby-create .wizard-reference-body[data-folded] {
+    display: grid;
+    height: 0;
+    padding-block: 0;
+    border-block: 0;
+    overflow: clip;
+    content-visibility: hidden;
+  }
+
+  /* Tak samo widok treści, którego akurat nie widać (pola albo podgląd uczestnika). */
+  .create-wizard .create-description--flow {
+    position: relative;
+  }
+
+  .create-wizard .create-description--flow > [hidden] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: block;
+    height: 0;
+    overflow: clip;
+    content-visibility: hidden;
+  }
+
+  .create-wizard .create-description--flow > .wizard-content[hidden] {
+    display: grid;
+  }
+}
+
+/* Pierwsze kroki schowane (samo zadanie, jego zmiana): przed pierwszym widocznym nie ma linii. */
+.wizard-steps li[data-first]::before,
+.wizard-steps li[data-first]::after {
+  display: none;
+}
+
+/* Telefon: pole nazwy wzorca na całą szerokość karty, jak pozostałe pola. */
+@media (max-width: 40rem) {
+  .wizard-reference-name {
+    flex: 1 1 100%;
+  }
+}
+
+/*
+ * Dotyk: pozostałe pola kreatora też mają pismo 16 px (powód przy .wizard-content textarea).
+ * Na końcu pliku i z nazwą kreatora, żeby wygrać z ich własnymi rozmiarami.
+ */
+@media (max-width: 40rem), (pointer: coarse) {
+  .create-wizard .wizard-reference-name input,
+  .create-wizard .wizard-ide .wizard-rename input,
+  .create-wizard.lobby-create .wizard-import-role-field select,
+  .create-wizard .wizard-check-action select {
+    font-size: 1rem;
+  }
+}
+
+/* Tryb kontrastowy systemu: wybrana część przełącznika ma ramkę (jej białe tło znika). */
+@media (forced-colors: active) {
+  .wizard-track-option[data-checked] {
+    border: 2px solid Highlight;
+  }
+}
+
+/* Bardzo mało miejsca (powiększone pismo na telefonie): wszystkie sześć kółek nadal się mieści. */
+@media (max-width: 19rem) {
+  .wizard-steps button {
+    padding: 0;
+  }
+
+  .wizard-step-mark {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+/*
+ * Telefon: krok bywa dłuższy niż dwa ekrany (lista zadań, pliki, treść), więc „Wstecz” i „Dalej” stoją zawsze na dole
+ * ekranu, pod kciukiem, a na końcu kroku tam, gdzie zawsze. Bez kreski: treść wjeżdża pod nie w bieli.
+ */
+@media (max-width: 40rem) and (min-height: 38rem) {
+  /* Nie w krótkim kroku: mieści się prawie cały, a przyklejone zasłaniałyby jego pierwsze pole. */
+  .create-wizard .wizard-footer:not([data-short]) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 4;
+    width: auto;
+    margin: 1.5rem -0.75rem -0.75rem;
+    padding: 0.75rem;
+    border-radius: 0 0 1rem 1rem;
+    background: #fff;
+    box-shadow: 0 -0.5rem 0.875rem #fff;
+    /* Biel nie wychodzi bokami na ciemną stronę. */
+    clip-path: inset(-2rem 0 0);
+  }
+
+  /* Szacunek obok „Dalej”, jak na komputerze: w swoim wierszu zabierałby ekranowi drugi rząd. */
+  .create-wizard .wizard-footer:has(> .wizard-estimate) {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
+  .create-wizard .wizard-footer .wizard-estimate {
+    flex-basis: 0;
+    min-height: 0;
+  }
+}
+
+/* Telefon: kod w kreatorze sięga prawie krawędzi panelu, o trzy znaki w linii więcej. */
+@media (max-width: 40rem) {
+  .create-wizard .create-project--flow > .wizard-ide {
+    margin-inline: -0.75rem;
+    padding-inline: 0.375rem;
+  }
+}
+
+/* Telefon: drzewo plików tak długie, jak jest plików, bez paska przewijania w środku kroku. */
+@media (max-width: 48rem) {
+  .create-wizard .wizard-ide .workspace-source-tree {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* 360 px: „Przykładowe zadanie” i „Podgląd uczestnika” z oddechem po bokach, a nie od krawędzi do krawędzi pigułki. */
+@media (max-width: 24.5rem) {
+  .create-wizard .wizard-track--words .wizard-track-option {
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Telefon: „Utwórz zadanie” i „Utwórz lobby” obok „Wstecz” w jednym wierszu. */
+@media (max-width: 40rem) {
+  .create-wizard .wizard-footer {
+    gap: 0.5rem;
+  }
+
+  .create-wizard
+    .wizard-footer
+    > .codelobby-button:is(.wizard-back, .wizard-next) {
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+}
+
+/* Najmniejszy telefon: oba przyciski i liczba wzorców nie rozpychają panelu. */
+@media (max-width: 21rem) {
+  .create-wizard
+    .wizard-footer
+    > .codelobby-button:is(.wizard-back, .wizard-next) {
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .create-wizard .wizard-references-limit {
+    white-space: normal;
+  }
+}

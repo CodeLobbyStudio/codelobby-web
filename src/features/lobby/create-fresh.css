@@ -1,0 +1,203 @@
+/*
+ * Wspólny jasny wygląd części kreatora lobby (create-wizard.css): pola z etykietą nad polem i
+ * fioletowym fokusem, karty treści zadania z kolorem tylko w małym kwadracie, wzorce rankingu jako
+ * białe wiersze, jasne komunikaty.
+ */
+.create-fresh {
+  --fresh-violet: #5a4fe0;
+  --fresh-violet-soft: #5a4fe014;
+  gap: 0;
+}
+
+/* Pola ustawień: etykieta nad polem, jasne pole z ramką i fioletowym fokusem (jak w profilu). */
+.create-fresh .create-setting-field.form-field {
+  gap: 0.5rem;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+
+.create-fresh .create-setting-field.form-field > label {
+  padding: 0;
+  background: none;
+  color: var(--secondary-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.create-fresh .create-setting-note {
+  color: var(--muted);
+}
+
+.create-fresh .create-setting-field.form-field > input,
+.create-fresh .create-setting-field > .form-field-with-action {
+  min-height: 2.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.75rem;
+  background: #fff;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.create-fresh .create-setting-field.form-field > input {
+  padding: 0 0.875rem;
+}
+
+.create-fresh .create-setting-field.form-field > input:hover,
+.create-fresh .create-setting-field > .form-field-with-action:hover {
+  border-color: #a1a1aa;
+}
+
+.create-fresh .create-setting-field.form-field > input:focus,
+.create-fresh .create-setting-field > .form-field-with-action:focus-within {
+  border-color: var(--fresh-violet);
+  background: #fff;
+  box-shadow: 0 0 0 3px #5a4fe029;
+}
+
+.create-fresh .create-setting-field .form-field-with-action input {
+  padding-inline-start: 0.875rem;
+}
+
+/* − i +: szare segmenty przy prawej krawędzi pola, najechany szarzeje mocniej. */
+.create-fresh .create-stepper-buttons {
+  margin-inline-end: 0.375rem;
+}
+
+.create-fresh .create-stepper button {
+  color: #52525b;
+}
+
+.create-fresh .create-stepper button::before {
+  display: none;
+}
+
+.create-fresh .create-stepper button:hover:not(:disabled) {
+  background: #f4f4f5;
+  color: var(--ink);
+}
+
+/* Karty treści zadania: biały nagłówek, kolor w małym kwadracie z ikoną. */
+.create-fresh :is(.create-description-card, .create-reference) {
+  border-color: #e4e4e7;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+
+.create-fresh .create-description-card-header {
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  border-block-end: 1px solid var(--hairline);
+  border-radius: calc(0.875rem - 1px) calc(0.875rem - 1px) 0 0;
+  background: #fff;
+  color: var(--ink);
+}
+
+.create-fresh .create-description-card-header h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.create-fresh .create-description-card-header .icon {
+  box-sizing: content-box;
+  width: 0.875rem;
+  height: 0.875rem;
+  padding: 0.3125rem;
+  border-radius: 0.4375rem;
+  background: var(--create-card-tone, var(--create-paper));
+  color: var(--create-color-ink);
+  opacity: 1;
+}
+
+/*
+ * Wzorce do rankingu: białe wiersze z cienką ramką, kolor tylko w kółku z numerem (róż, fiolet,
+ * zieleń), napisy ciemne; najechany wiersz lekko szarzeje.
+ */
+.create-fresh .create-reference,
+.create-fresh .create-reference:not([data-open]) {
+  border-color: #e4e4e7;
+  border-radius: 0.75rem;
+}
+
+/* Napisy zawsze ciemne (na fiolecie były białe, bo leżały na kolorze). */
+.create-fresh .create-reference[data-tone] {
+  --create-color-ink: var(--ink);
+}
+
+.create-fresh .create-reference-anchor {
+  background: #5a4fe014;
+  color: #5a4fe0;
+}
+
+.create-fresh .create-reference-row {
+  min-height: 2.5rem;
+  background-color: #fff;
+  color: var(--ink);
+}
+
+.create-fresh .create-reference-row::before {
+  background: #f4f4f5;
+}
+
+.create-fresh
+  .create-reference-row:has(
+    > .create-reference-toggle:hover:not(:disabled)
+  )::before {
+  opacity: 1;
+}
+
+.create-fresh .create-reference-row .create-quiet-button,
+.create-fresh .create-reference-chevron {
+  color: var(--muted);
+}
+
+.create-fresh .create-reference .create-example-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--create-card-tone);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.create-fresh .create-reference-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.create-fresh .create-reference .create-reference-unnamed {
+  color: #a1a1aa;
+}
+
+.create-fresh .create-reference-state {
+  background: #f4f4f5;
+  color: #71717a;
+}
+
+.create-fresh .create-reference-state[data-filled] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* Komunikaty w krokach (np. czego brakuje): jasne, jak na białych panelach konta. */
+.create-fresh .alert {
+  border-color: #e4e4e7;
+  border-radius: 0.75rem;
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+
+.create-fresh .alert--error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.create-fresh .alert--error .alert-title {
+  color: #b91c1c;
+}
