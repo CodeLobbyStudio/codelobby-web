@@ -1,0 +1,1509 @@
+/*
+ * Profil w stylu dokumentów, kontaktu i zespołu (części wspólne: showcase.css): na środku osoba
+ * (w miejscu plakietki), tytuł kategorii, jedno zdanie i przełącznik czterech kategorii, a sama
+ * kategoria na białym panelu. Na panelu wszystko jasne: zamiast osobnych reguł podmienione kolory
+ * strony (tekst, szarości, linie, pola, błąd, sukces), więc wiersze, formularz, dane uczelniane
+ * i lista zadań wyglądają tak samo jak dotąd, tylko na bieli. Przyciski zostają pigułkami 32 px.
+ */
+/*
+ * Jedna kolumna na jednej osi: osoba, tytuł, zdanie, przełącznik i panel na środku, panel tak szeroki
+ * jak jego treść (800 px). Odstępy między nimi krótkie, żeby treść była od razu pod przełącznikiem.
+ */
+.profile-showcase {
+  padding-block-end: clamp(2.5rem, 5vw, 4rem);
+}
+
+/*
+ * Góra profilu ma te same odstępy co góra dokumentów (legal.css): od nagłówka strony 40 px, osoba
+ * → tytuł 16 px, tytuł → zdanie 12 px, zdanie → przełącznik 24 px, przełącznik → panel 40 px (na
+ * telefonie odstępy przy nagłówku i panelu mniejsze). Wartości w CSS są o kilka pikseli większe,
+ * bo liczą się od pudełek tekstu, a podane od samych liter.
+ */
+.profile-hero {
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
+  text-align: center;
+}
+
+.profile-hero-text {
+  display: grid;
+  justify-self: stretch;
+  justify-items: center;
+}
+
+/* Tytuły i zdania wszystkich kategorii w jednym miejscu (wysokość z najwyższego); widać otwartą, od góry: stały odstęp pod plakietką/osobą, zapas zostaje nad przełącznikiem. */
+.profile-hero-layer {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.profile-hero-layer[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.profile-hero .showcase-title {
+  max-width: 40rem;
+  text-wrap: balance;
+}
+
+.profile-hero-lead {
+  max-width: 34rem;
+  margin: 0.875rem 0 0;
+  color: #9ca1aa;
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.profile-hero .showcase-switch {
+  margin-block-start: 1.3125rem;
+}
+
+.profile-text-link {
+  color: var(--ink);
+  text-decoration-color: #ffffff4d;
+  text-underline-offset: 0.2em;
+}
+
+.profile-text-link:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/*
+ * Osoba: w profilu jak plakietka (ciemna pigułka z kółkiem, imieniem i rolą), w bocznej nawigacji
+ * edytora zadania jak dotąd (kółko, a obok imię nad rolą).
+ */
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.25rem 0.55rem 0.75rem;
+}
+
+.profile-identity-text {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.profile-identity-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 560;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-identity-detail {
+  overflow: hidden;
+  color: #9ca1aa;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-hero .profile-identity {
+  display: inline-flex;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin: 0 0 1.25rem;
+  padding: 0.3125rem 0.875rem 0.3125rem 0.3125rem;
+  border-radius: 100vmax;
+  background: #18181b;
+  text-align: start;
+}
+
+.profile-hero .profile-identity-avatar {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: 0.6875rem;
+}
+
+.profile-hero .profile-identity-text {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.profile-hero .profile-identity-name {
+  font-size: 0.8125rem;
+}
+
+.account-sidebar nav > .account-sidebar-label:has(.profile-identity) {
+  display: block;
+}
+
+/*
+ * Panel boczny jest w skali szarości (styles.css), co gasiło kolor kółka. W edytorze zadania panel
+ * zostaje bez filtra (jego teksty i tak są szare), a pierścień fokusu ma szary odcień, jaki dawał filtr.
+ */
+.account-sidebar:has(.profile-identity) {
+  filter: none;
+}
+
+/*
+ * O osobę w panelu pyta klasa na <html> (has-sidebar-person, RootMark.tsx), a nie
+ * „.account-sidebar:has(.profile-identity) :focus-visible”: tamta reguła, jedyna w arkuszu bez nazwy
+ * elementu, klasy ani atrybutu po „:has(…)”, kazała przeglądarce (Chromium do wersji 158) po każdej
+ * zmianie w drzewie strony przeliczać style całego dokumentu, i to na każdej stronie.
+ */
+.has-sidebar-person .account-sidebar :focus-visible {
+  outline-color: #aeaeae;
+}
+
+/* Biały panel: 800 px na osi kolumny, kolory strony podmienione na jasne. */
+.showcase-panel.profile-panel {
+  max-width: 50rem;
+  margin-inline: auto;
+  padding: 2.5rem;
+}
+
+.profile-panel {
+  --ink: #09090b;
+  --secondary-ink: #3f3f46;
+  --muted: #71717a;
+  --hairline: #e4e4e7;
+  --hover-surface: #f4f4f5;
+  --surface: #fff;
+  --editor-surface: #fff;
+  --success: #16a34a;
+  --field-border: #d4d4d8;
+  --field-border-hover: #a1a1aa;
+  --field-border-focus: var(--showcase-violet);
+  --field-ring: #5a4fe029;
+  --field-error: #dc2626;
+  --field-error-text: #dc2626;
+  color: var(--ink);
+}
+
+/*
+ * Komunikaty na białym panelu (profil, lobby): jasne, jak w kreatorze i na „Zmień hasło”. Ogólne ze
+ * styles.css są dobrane do ciemnej strony, a przycisk w takim polu był tu nieczytelny.
+ */
+/* Menu wiersza („Więcej” przy zadaniu): jasne jak karta i jak menu kreatora, usuwanie na czerwono. */
+.profile-panel .context-menu {
+  min-width: 11.5rem;
+  padding: 0.3125rem;
+  border-color: #e4e4e7;
+  border-radius: 0.625rem;
+  background: #fff;
+  color: #3f3f46;
+  box-shadow:
+    0 12px 32px -8px #18181b33,
+    0 2px 6px #18181b14;
+}
+
+.profile-panel .context-menu-item .icon {
+  color: #71717a;
+}
+
+.profile-panel .context-menu-item:focus:not(:disabled) {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.profile-panel .context-menu-item.is-danger:focus:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.profile-panel .alert {
+  border-color: #e4e4e7;
+  border-radius: 0.75rem;
+  background: #f4f4f5;
+  color: #3f3f46;
+}
+
+.profile-panel .alert--error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.profile-panel .alert--error .alert-title {
+  color: #b91c1c;
+}
+
+.profile-panel .alert .button--secondary {
+  border-color: #d4d4d8;
+  background: #fff;
+  box-shadow: none;
+}
+
+.profile-panel .alert .button--secondary:hover:not(:disabled) {
+  border-color: #a1a1aa;
+  background: #fafafa;
+}
+
+/* Błąd pod polem: czerwień panelu (ogólny kolor z styles.css jest dobrany do ciemnego tła). */
+.profile-panel .field-error {
+  color: var(--field-error-text);
+}
+
+.profile-panel :focus-visible {
+  outline-color: var(--showcase-violet);
+}
+
+.profile-page {
+  container: profile-page / inline-size;
+}
+
+/*
+ * Każda kategoria to płaskie grupy na jednej lewej krawędzi (bez kart, ich teł, obrysów i cieni):
+ * nagłówek, zdanie pod nim i treść (formularz, wiersze, lista danych). Między grupami linia 1 px
+ * w kolorze separatora, z tym samym odstępem nad i pod nią co linie między wierszami (16 px).
+ */
+.profile-group + .profile-group {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+/* Informacje osobiste: między imieniem i nazwiskiem a danymi uczelnianymi bez linii, sam odstęp. */
+.profile-group:has(> .profile-name-form) + .profile-group {
+  margin-block-start: 0.5rem;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.profile-group > :is(form, .profile-rows, .profile-facts) {
+  margin-block-start: 1.25rem;
+}
+
+.profile-showcase .profile-section-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  filter: none;
+}
+
+.profile-section-note {
+  max-width: 36rem;
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/*
+ * Wiersze ustawień (Konto i bezpieczeństwo, Dane i prywatność): po lewej co to jest i jaki ma
+ * stan, po prawej jedna akcja. Między wierszami cienka linia.
+ */
+.profile-rows {
+  display: grid;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1rem;
+}
+
+.profile-row:first-child {
+  padding-block-start: 0;
+}
+
+.profile-row:last-child {
+  padding-block-end: 0;
+}
+
+.profile-row + .profile-row {
+  border-block-start: 1px solid var(--hairline);
+}
+
+.profile-row-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.profile-row-text > p {
+  margin: 0;
+}
+
+.profile-row-label {
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 560;
+  line-height: 1.4;
+}
+
+.profile-row-text > .profile-row-value {
+  color: var(--secondary-ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.profile-row-text > .profile-row-hint {
+  max-width: 30rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/*
+ * Pusty stan (czeka na wynik akcji) poza układem: nie dokłada odstępu pod opisem, a czytnik ekranu
+ * dalej go zna i przeczyta, gdy coś się w nim pojawi.
+ */
+.profile-row-text > .profile-row-status:empty {
+  position: absolute;
+}
+
+.profile-row-text > .profile-row-status:not(:empty) {
+  margin-block-start: 0.25rem;
+  color: var(--success);
+  font-size: 0.8125rem;
+}
+
+.profile-row-text > .profile-row-problem {
+  margin-block-start: 0.25rem;
+  color: var(--field-error);
+  font-size: 0.8125rem;
+}
+
+.profile-row-action {
+  flex: none;
+}
+
+/* Konto i bezpieczeństwo, Dane i prywatność: nagłówek bloku, pod nim jego wiersze albo zdanie. */
+/* E-mail i hasło: akcje tej samej szerokości, wyrównane do prawej krawędzi. */
+/*
+ * Wiersz z samym opisem (Pobierz dane, Usuń konto, Sesje logowania): opis zawsze tuż pod nagłówkiem,
+ * przycisk na środku pierwszych dwóch linii opisu. Krótszy opis ma go na swoim środku, dłuższy nie
+ * spycha go w dół. Kolumna
+ * przycisku rozciąga się do wysokości wiersza, ale najwyżej do dwóch linii opisu.
+ */
+@media (min-width: 40rem) {
+  .profile-row:has(> .profile-row-text > .profile-row-hint:first-child)
+    > .profile-row-action {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    max-height: calc(0.8125rem * 1.45 * 2);
+  }
+
+  /*
+   * Przycisk zajmuje w wierszu tyle co jedna linia opisu (ujemne marginesy): przy jednej linii
+   * opis stoi tak samo pod nagłówkiem jak dłuższe, a przycisk na jego środku.
+   */
+  .profile-row:has(> .profile-row-text > .profile-row-hint:first-child)
+    > .profile-row-action
+    > .codelobby-button {
+    margin-block: calc((0.8125rem * 1.45 - 2rem) / 2);
+  }
+
+  /* Przycisk wystaje pod taką linię: tyle samo oddechu do kreski pod nim co w innych wierszach. */
+  .profile-row:last-child:has(
+      > .profile-row-text > .profile-row-hint:first-child
+    ) {
+    padding-block-end: 0.4375rem;
+  }
+}
+
+.profile-rows .profile-row-action > .codelobby-button.profile-action {
+  min-width: 8.5rem;
+  justify-content: center;
+}
+
+/*
+ * Przyciski profilu: pigułki 32 px (na telefonie 40 px, pod kciuk), jeden krój (13 px), szerokość z napisu, bez filtra szarości
+ * przycisków (styles.css). Podwójna klasa: styles.css i lobby.css ładują się po tym pliku.
+ */
+.codelobby-button.profile-button,
+.codelobby-button.profile-action {
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border-radius: 100vmax;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  backdrop-filter: none;
+  filter: none;
+}
+
+@media (max-width: 39.9375rem) {
+  .codelobby-button.profile-button,
+  .codelobby-button.profile-action {
+    min-height: 2.5rem;
+  }
+}
+
+/* Akcje w wierszach i przyciski pomocnicze: jasnoszare, cienki obrys. */
+.codelobby-button.button--secondary:is(.profile-button, .profile-action) {
+  border-color: #e4e4e7;
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.codelobby-button.button--secondary:is(
+    .profile-button,
+    .profile-action
+  ):hover:not(:disabled) {
+  border-color: #d4d4d8;
+  background: #e4e4e7;
+  color: #09090b;
+}
+
+/* Usunięcie konta: czerwony wariant (obrys i napis), jedyny czerwony akcent w swojej sekcji. */
+.codelobby-button.button--secondary.profile-action--danger {
+  border-color: #fca5a5;
+  background: #fff;
+  color: #dc2626;
+}
+
+.codelobby-button.button--secondary.profile-action--danger:hover:not(
+    :disabled
+  ) {
+  border-color: #f87171;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Wciśnięcie nie zmienia rozmiaru (bez skalowania ze styles.css). */
+.profile-panel .codelobby-button:active:not(:disabled) {
+  transform: none;
+}
+
+/* Główna akcja (Zapisz zmiany, Utwórz zadanie): fioletowa, jak „Napisz” w kontakcie. */
+.codelobby-button.button--primary.profile-button {
+  border-color: var(--showcase-violet);
+  background: var(--showcase-violet);
+  color: #fff;
+  font-weight: 560;
+}
+
+.codelobby-button.button--primary.profile-button:hover:not(:disabled) {
+  border-color: var(--showcase-violet-hover);
+  background: var(--showcase-violet-hover);
+  color: #fff;
+}
+
+/*
+ * Informacje osobiste: imię i nazwisko obok siebie w zwartej grupie (560 px), przycisk zapisu pod
+ * nimi przy prawej krawędzi tej grupy. Pola niższe niż na ekranach logowania (40 px).
+ */
+.profile-name-form {
+  position: relative;
+  gap: 0;
+  padding-block-end: 1.25rem;
+}
+
+/*
+ * Imię, nazwisko i „Zapisz zmiany” w jednym wierszu. Przycisk zbudowany jak pole (niewidoczna
+ * etykieta nad nim), na środku wysokości pola: stoi z nimi w linii także wtedy, gdy pod którymś
+ * otworzy się błąd. Pod przyciskiem stałe miejsce na stan zapisu.
+ */
+.profile-name-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+}
+
+/* Wysokości etykiety i pola obok (z jego obrysem): przycisk stoi dokładnie na środku pól. */
+.profile-save-spacer {
+  visibility: hidden;
+  font-size: 0.875rem;
+}
+
+.profile-save-box {
+  display: flex;
+  align-items: center;
+  min-height: 2.625rem;
+}
+
+.auth-form.profile-name-form .form-field input {
+  min-height: 2.5rem;
+  padding-block: 0.5rem;
+  color: var(--ink);
+}
+
+/*
+ * Pod przyciskiem (2 px pod polami) tylko błąd zapisu, na czerwono, w odstępie przed następną
+ * grupą: stałe miejsce, które nie odsuwa niczego w dół.
+ */
+.profile-save-status {
+  position: absolute;
+  inset-block-start: calc(100% - 1.125rem);
+  inset-inline-end: 0;
+  display: flex;
+  justify-content: flex-end;
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: end;
+}
+
+.profile-save-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.profile-save-status[data-state='error'] {
+  color: var(--field-error);
+}
+
+.profile-save-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.profile-panel .codelobby-button.profile-save:disabled {
+  border-color: transparent;
+  background: #f4f4f5;
+  box-shadow: none;
+  color: #a1a1aa;
+  opacity: 1;
+  cursor: default;
+}
+
+/*
+ * Przyciski, które same pokazują, jak poszło (Zapisz zmiany, Pobierz dane; ProfileParts,
+ * StateButton): spoczynek, w trakcie kółko z napisem, po wszystkim na chwilę zielony z rysującym
+ * się znaczkiem („Zapisano”, „Pobrano”), potem płynny powrót. Wszystkie napisy leżą w jednym
+ * miejscu (szerokość z najdłuższego), widać tylko bieżący, więc przycisk nie zmienia rozmiaru.
+ */
+.profile-panel .codelobby-button.profile-state-button {
+  display: inline-grid;
+  grid-template-areas: 'face';
+  place-items: center;
+}
+
+.profile-panel .codelobby-button.profile-state-button[aria-busy='true'] {
+  opacity: 1;
+  cursor: progress;
+}
+
+.profile-state-face {
+  display: inline-flex;
+  grid-area: face;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.profile-state-face[aria-hidden='true'] {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.profile-state-face .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  stroke-width: 2.2;
+}
+
+.profile-state-face .icon path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.profile-state-button[data-state='done'] .profile-state-face .icon path {
+  stroke-dashoffset: 0;
+}
+
+.profile-state-face .auth-spinner {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+/*
+ * Kółko kręci się tylko wtedy, gdy je widać: gdy akcja trwa i jeszcze przez chwilę, gdy jego napis
+ * znika (StateButton, data-spinning). W spoczynku stoi: kręcąc się bez przerwy w niewidocznym
+ * napisie, budziło stronę kilka razy na sekundę przez cały czas otwartego profilu.
+ */
+.profile-state-button:not([data-spinning]) .auth-spinner {
+  animation-play-state: paused;
+}
+
+/* Zielony także pod kursorem i gdy nieczynny (Zapisz zmiany bez nowych zmian). */
+.profile-panel
+  .codelobby-button.button--primary.profile-state-button[data-state='done'] {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+  cursor: default;
+}
+
+/*
+ * Dane uczelniane: zwykły tekst, nie pola, w wierszach jak na zakładce konta (cienka linia między
+ * każdymi dwoma, 8 px nad i pod nią: ciaśniej, bo wiersze są jednolinijkowe). Etykiety w jednej kolumnie, wartości w drugiej, równo we
+ * wszystkich wierszach; objaśnienie drobniej pod wartością, tylko gdzie potrzebne.
+ */
+.profile-facts {
+  display: grid;
+  margin: 0;
+}
+
+.profile-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  padding-block: 0.5rem;
+}
+
+.profile-fact:first-child {
+  padding-block-start: 0;
+}
+
+.profile-fact:last-child {
+  padding-block-end: 0;
+}
+
+.profile-fact + .profile-fact {
+  border-block-start: 1px solid var(--hairline);
+}
+
+.profile-fact dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+
+.profile-fact dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-fact-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.profile-fact-hint a {
+  color: var(--showcase-violet, #5a4fe0);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.profile-fact-empty {
+  color: var(--muted);
+}
+
+/* Data założenia konta: drobno, na końcu, bez godziny. */
+.profile-since {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Po operacji (np. zmianie hasła): jedna zielona linia nad wierszami. */
+.profile-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  color: var(--success);
+  font-size: 0.8125rem;
+}
+
+.profile-notice .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/*
+ * Moje zadania: nagłówek jak w innych grupach profilu (nazwa listy i zdanie z lewej), „Utwórz
+ * zadanie” z prawej, na wysokości zdania; pod nim lista. Na telefonie przycisk schodzi pod zdanie.
+ */
+.profile-tasks-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1.5rem;
+  margin-block-end: 0.5rem;
+}
+
+.profile-tasks-head > :is(h2, p) {
+  grid-column: 1;
+  margin: 0;
+}
+
+/*
+ * Przycisk na wysokości zdania („Otwórz zadanie…”), środkiem na jego środku: zajmuje tyle co jedna
+ * linia (ujemne marginesy), więc nagłówek się nie rozpycha.
+ */
+.profile-tasks-head > .codelobby-button {
+  grid-row: 2;
+  grid-column: 2;
+  align-self: center;
+  gap: 0.375rem;
+  margin-block: calc((0.8125rem * 1.5 - 2rem) / 2);
+}
+
+@media (max-width: 39.9375rem) {
+  .profile-tasks-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-tasks-head > .codelobby-button {
+    grid-row: 3;
+    grid-column: 1;
+    justify-self: start;
+    margin-block: 0.75rem 0;
+  }
+}
+
+.profile-tasks-head > .codelobby-button .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+/* Wiersz: tytuł (link) i pod nim drugorzędna linia; „Użyj w lobby” z prawej, osobno. */
+.profile-panel .lobby-task-main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.1875rem;
+  min-width: 0;
+}
+
+.profile-panel .lobby-task-main .lobby-task-link {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.profile-panel .lobby-task-row:hover .lobby-task-link {
+  text-decoration: underline;
+  text-decoration-color: #0000004d;
+  text-underline-offset: 0.2em;
+}
+
+.lobby-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.lobby-task-list .lobby-task-meta .lobby-pick-id {
+  min-width: 0;
+  font-size: inherit;
+}
+
+.lobby-task-difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+}
+
+.profile-panel .lobby-task-row {
+  transition-duration: 110ms;
+}
+
+/* Bez podświetlenia wiersza pod kursorem: tytuł się podkreśla, to wystarczy. */
+.profile-panel .lobby-task-list .lobby-task-row::before {
+  display: none;
+}
+
+.profile-panel .lobby-task-row > .lobby-task-use:hover {
+  border-color: #d4d4d8;
+}
+
+/* Urządzenia: zwykłe wiersze ustawień, a gdy lista jeszcze nie przyszła, nie ma po niej śladu. */
+.profile-devices,
+.profile-device-coming {
+  display: contents;
+}
+
+/* Miejsce pierwszego wiersza, zanim lista przyjdzie: dokładnie tak wysokie jak on. */
+.profile-device-coming > .profile-row {
+  padding-block-end: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-devices > .profile-row {
+    animation: profile-fade 240ms ease-out;
+  }
+}
+
+.profile-devices-more {
+  justify-self: start;
+  margin-block: 0.25rem 1rem;
+}
+
+.profile-devices:focus {
+  outline: none;
+}
+
+/* Szukanie: pole na całą szerokość listy, ciche jak wiersze pod nim. */
+.profile-tasks-search {
+  position: relative;
+  display: block;
+  margin-block: 0.25rem 0.5rem;
+}
+
+.profile-tasks-search .icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.875rem;
+  width: 1rem;
+  height: 1rem;
+  color: #71717a;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.profile-panel .profile-tasks-search input {
+  width: 100%;
+  min-height: 2.625rem;
+  padding: 0 1rem 0 2.5rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #09090b;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.profile-panel .profile-tasks-search input::placeholder {
+  color: #71717a;
+}
+
+.profile-panel .profile-tasks-search input:focus-visible {
+  border-color: var(--showcase-violet);
+  outline: 2px solid var(--showcase-violet);
+  outline-offset: -1px;
+}
+
+.profile-tasks-none {
+  padding-block: 1.5rem;
+}
+
+/* Trzy kropki na końcu wiersza: kopia i usunięcie. */
+.lobby-task-more {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-inline-end: -0.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #71717a;
+  transition:
+    background-color 110ms ease-out,
+    color 110ms ease-out;
+}
+
+.lobby-task-more:is(:hover, [aria-expanded='true']) {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.lobby-task-more:focus-visible {
+  outline: 2px solid var(--showcase-violet);
+  outline-offset: 0;
+}
+
+.lobby-task-more:disabled {
+  opacity: 0.5;
+}
+
+.lobby-task-more[data-failed] {
+  color: #b91c1c;
+}
+
+.lobby-task-more .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Jak inne ciche przyciski profilu; ten, za którym nie ma już strony, jest przygaszony. */
+.profile-panel .lobby-pagination .codelobby-button {
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border-color: #e4e4e7;
+  border-radius: 100vmax;
+  background: #f4f4f5;
+  box-shadow: none;
+  color: #09090b;
+  font-size: 0.8125rem;
+  filter: none;
+}
+
+.profile-panel .lobby-pagination .codelobby-button:disabled {
+  border-color: transparent;
+  color: #a1a1aa;
+  cursor: default;
+}
+
+/*
+ * Bez zadań (jak puste stany Primer): na środku kolumny, jedna ikona bez tła i ramki, krótki
+ * komunikat, jeden przycisk tworzący pierwsze zadanie.
+ */
+.profile-empty {
+  display: grid;
+  justify-items: center;
+  padding-block: 2.5rem 3rem;
+  text-align: center;
+}
+
+.profile-empty > .profile-empty-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block-end: 1rem;
+  color: var(--muted);
+}
+
+/* Podwójna klasa: lobby.css (.lobby-page h2, p) ładuje się później i ma tę samą wagę. */
+.lobby-page .profile-empty h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  filter: none;
+}
+
+.lobby-page .profile-empty p {
+  max-width: 22rem;
+  margin: 0.375rem 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* „Masz niezapisane zmiany”: małe okno nad stroną. */
+/* Białe, jak każdy ekran konta (sheet.css). */
+.profile-dialog {
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 1.5rem 4rem #0009;
+  color: var(--ink);
+}
+
+.profile-dialog::backdrop {
+  background: #0009;
+}
+
+.profile-dialog h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 590;
+}
+
+.profile-dialog p {
+  margin: 0.5rem 0 0;
+  color: var(--secondary-ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.profile-dialog .profile-dialog-problem {
+  color: #b91c1c;
+}
+
+.profile-dialog .codelobby-button.profile-button--danger {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.profile-dialog .codelobby-button.profile-button--danger:hover:not(:disabled) {
+  border-color: #b91c1c;
+  background: #b91c1c;
+}
+
+.profile-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 1.25rem;
+}
+
+/*
+ * Ekrany operacji (OperationScreen; biały panel i jego ruch: sheet.css): ramka ekranów logowania, cały blok
+ * wyśrodkowany w rzeczywistej wysokości okna, nieco powyżej środka (pod blokiem więcej miejsca niż
+ * nad nim, ok. 3 % wysokości). Dłuższy formularz zaczyna się wyżej, krótszy niżej; „Anuluj” nigdy
+ * nie dotyka dolnej krawędzi. Za niski ekran przewija się, a błąd otwierający się pod polem nic nie
+ * ucina (blok rośnie w układzie, bez stałej wysokości). Ekrany logowania wiszą dalej od stałej
+ * wysokości (styles.css).
+ */
+.site-shell--auth > main:has(.operation-screen) {
+  align-items: center;
+  /* Pod logo w rogu; na dole więcej, więc panel stoi odrobinę nad środkiem. */
+  padding-block-start: 4.75rem;
+}
+
+.site-shell--auth .operation-screen .auth-layout {
+  padding-block: 0 clamp(2.25rem, 15vh, 7.5rem);
+}
+
+.auth-panel .profile-operation-lead {
+  margin: 0 0 1.25rem;
+}
+
+.auth-panel .auth-form .logout-actions {
+  margin-block-start: 0.375rem;
+}
+
+.auth-form button.auth-forgot-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.auth-panel .logout-actions > .codelobby-button.profile-danger-button {
+  border-color: #e5484d;
+  background: #e5484d;
+  color: #fff;
+  filter: none;
+}
+
+.auth-panel
+  .logout-actions
+  > .codelobby-button.profile-danger-button:hover:not(:disabled) {
+  border-color: #d93d42;
+  background: #d93d42;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-notice,
+  .profile-row-status:not(:empty),
+  .profile-save-status[data-state='error'] .profile-save-message {
+    animation: profile-fade 140ms ease-out backwards;
+  }
+
+  .codelobby-button.profile-action,
+  .codelobby-button.profile-button,
+  .profile-panel .lobby-task-use {
+    transition:
+      background-color 110ms ease-out,
+      border-color 110ms ease-out,
+      color 110ms ease-out;
+  }
+}
+
+/*
+ * Ruch przycisków ze stanem: wciśnięcie miękko je ugniata (0,97); w zieleń przechodzą szybko
+ * (220 ms) z lekkim sprężystym odbiciem, a z zieleni wracają spokojnie (450 ms), tak samo Zapisz
+ * zmiany do szarości, gdy zmiany cofnięto. Napisy przenikają się z lekkim powiększeniem; znaczek
+ * się rysuje.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .profile-panel .codelobby-button.profile-state-button {
+    transition:
+      background-color 110ms ease-out,
+      border-color 110ms ease-out,
+      color 110ms ease-out,
+      transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .profile-panel .codelobby-button.profile-save:disabled,
+  .profile-panel .codelobby-button.profile-state-button[data-settling] {
+    transition-duration: 450ms, 450ms, 450ms, 180ms;
+    transition-timing-function: ease;
+  }
+
+  .profile-panel .codelobby-button.profile-state-button[data-state='done'] {
+    transition-duration: 220ms, 220ms, 220ms, 180ms;
+    animation: profile-state-pop 420ms ease-out;
+  }
+
+  .profile-panel
+    .codelobby-button.profile-state-button:active:not(:disabled):not(
+      [aria-busy='true']
+    ) {
+    transform: scale(0.97);
+  }
+
+  .profile-state-face {
+    transition:
+      opacity 200ms ease-out,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .profile-save:disabled .profile-state-face,
+  .profile-state-button[data-settling] .profile-state-face {
+    transition-duration: 380ms, 380ms;
+  }
+
+  .profile-state-button[data-state='done'] .profile-state-face {
+    transition-duration: 200ms, 260ms;
+  }
+
+  /* Znaczek wraca do niewidocznego dopiero po zniknięciu napisu. */
+  .profile-state-face .icon path {
+    transition: stroke-dashoffset 0s linear 400ms;
+  }
+
+  .profile-state-button[data-state='done'] .profile-state-face .icon path {
+    transition: stroke-dashoffset 340ms cubic-bezier(0.65, 0, 0.35, 1) 90ms;
+  }
+}
+
+@keyframes profile-state-pop {
+  0% {
+    transform: scale(0.97);
+  }
+
+  45% {
+    transform: scale(1.035);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/*
+ * Wejście na profil: osoba, tytuł ze zdaniem i przełącznik pojawiają się po kolei (co 70 ms),
+ * unosząc się o 12 px i nabierając widoczności (640 ms, łagodnie hamując). Panel się rozwija: od
+ * razu biały (bez szarego przenikania przez ciemne tło), otwiera się z góry w dół, miękko ruszając
+ * i hamując (720 ms); jego treść pojawia się, gdy się otwiera, a stopka na końcu. Tylko przy
+ * wejściu: przy zmianie kategorii te elementy zostają na ekranie (ProfileShowcase).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .profile-hero > .profile-identity,
+  .profile-hero > .profile-hero-text,
+  .profile-hero > .showcase-switch,
+  .profile-hero > .task-wizard-back {
+    animation: profile-rise 640ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
+  }
+
+  .profile-hero > .profile-hero-text {
+    animation-delay: 70ms;
+  }
+
+  .profile-hero > .showcase-switch,
+  .profile-hero > .task-wizard-back {
+    animation-delay: 140ms;
+  }
+
+  .profile-showcase > .profile-panel {
+    animation: profile-unfold 720ms cubic-bezier(0.45, 0, 0.2, 1) 200ms
+      backwards;
+  }
+
+  .profile-showcase > .profile-panel > .profile-panel-body {
+    animation: profile-rise 520ms cubic-bezier(0.25, 1, 0.5, 1) 380ms backwards;
+  }
+
+  html.has-profile-showcase .site-footer {
+    animation: profile-fade 420ms ease-out 640ms backwards;
+  }
+}
+
+@keyframes profile-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes profile-unfold {
+  from {
+    clip-path: inset(0 0 calc(100% - 2.5rem) 0 round 1.25rem);
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  to {
+    /* Do dołu okna, a po przewinięciu w trakcie o tyle dalej (--unfold-scrolled, styles.css). */
+    clip-path: inset(
+      0 0 max(0px, calc(100% - 100vh - var(--unfold-scrolled, 0px))) 0 round
+        1.25rem
+    );
+    translate: 0 0;
+  }
+}
+
+/*
+ * Z innej strony na profil: zmiana strony nie przenika już całego obrazu (stara strona znika od
+ * razu, nowa stoi), bo profil wchodzi sam, kawałek po kawałku; inaczej oba ruchy nakładałyby się.
+ */
+html.page-transition.has-profile-showcase::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html.page-transition.has-profile-showcase::view-transition-new(root) {
+  animation: none;
+}
+
+/*
+ * Z „Moich zadań” do kreatora zadania (nowego albo zmienianego) i z powrotem (useTransitionNavigate,
+ * page-transition-task): osoba i nagłówek stoją, a biały panel staje się panelem drugiej strony
+ * (miejsce i rozmiar, 440 ms, łagodnie ruszając i długo hamując, jak „przemiana kontenera”).
+ * Panel przez cały ruch jest pełną bielą z zaokrągleniem; jego treść się nie rozciąga: stara gaśnie
+ * w pierwszej chwili, nowa pojawia się po niej, lekko się unosząc (bez chwili, w której obie
+ * prześwitują przez siebie). Tak samo tytuł ze zdaniem, a przełącznik kategorii ustępuje miejsca
+ * powrotowi do listy (i odwrotnie). Stopka jedzie razem z dolną krawędzią panelu.
+ */
+.page-transition-task .profile-hero > .profile-identity {
+  view-transition-name: task-identity;
+}
+
+.page-transition-task .profile-hero > .profile-hero-text {
+  view-transition-name: task-hero-text;
+}
+
+.page-transition-task .profile-hero > .showcase-switch {
+  view-transition-name: task-switch;
+}
+
+.page-transition-task .profile-hero > .task-wizard-back {
+  view-transition-name: task-back;
+}
+
+.page-transition-task .profile-showcase > .profile-panel {
+  view-transition-name: task-panel;
+}
+
+.page-transition-task .site-footer {
+  view-transition-name: task-footer;
+}
+
+html.page-transition-task::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html.page-transition-task::view-transition-new(root) {
+  animation: none;
+}
+
+/* Osoba jest na obu stronach ta sama: stoi, bez przenikania. */
+html.page-transition-task::view-transition-old(task-identity) {
+  display: none;
+}
+
+html.page-transition-task::view-transition-new(task-identity) {
+  animation: none;
+}
+
+html.page-transition-task::view-transition-group(task-panel),
+html.page-transition-task::view-transition-group(task-hero-text),
+html.page-transition-task::view-transition-group(task-footer) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Nad stopką: jadąca stopka (półprzezroczyste tło) nie kładzie się szarym pasem na panelu. */
+html.page-transition-task::view-transition-group(task-panel) {
+  z-index: 1;
+  overflow: clip;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+/* Treść w swoim rozmiarze, od góry, na środku panelu (bez rozciągania do jego szerokości). */
+html.page-transition-task::view-transition-old(task-panel),
+html.page-transition-task::view-transition-new(task-panel) {
+  inset-inline: 0;
+  inline-size: auto;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+html.page-transition-task::view-transition-old(task-panel),
+html.page-transition-task::view-transition-old(task-hero-text),
+html.page-transition-task::view-transition-old(task-switch),
+html.page-transition-task::view-transition-old(task-back) {
+  animation: profile-morph-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html.page-transition-task::view-transition-new(task-panel),
+html.page-transition-task::view-transition-new(task-hero-text),
+html.page-transition-task::view-transition-new(task-switch),
+html.page-transition-task::view-transition-new(task-back) {
+  animation: profile-morph-in 340ms cubic-bezier(0.2, 0, 0, 1) 130ms both;
+}
+
+@keyframes profile-morph-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes profile-morph-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+/* Ograniczony ruch: wskaźnik zakładki i kolory od razu na miejscu (te same stany i fokus). */
+@media (prefers-reduced-motion: reduce) {
+  .profile-hero .showcase-switch-thumb[data-placed],
+  .profile-hero .showcase-switch a {
+    transition: none;
+  }
+}
+
+@keyframes profile-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Wąska kolumna treści: pola jedno pod drugim, etykiety danych nad wartościami, akcje pod opisami. */
+/* Poniżej 640 px: pola jedno pod drugim, akcje pod swoimi opisami (wszystkie wiersze tak samo). */
+@media (max-width: 39.9375rem) {
+  .profile-name-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Telefon: przycisk pod polami, z lewej, jak wszystkie przyciski profilu (bez miejsca na etykietę). */
+  .profile-save-field {
+    justify-self: start;
+  }
+
+  .profile-save-status {
+    inset-inline: 0 auto;
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .profile-save-spacer {
+    display: none;
+  }
+
+  .profile-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  /* Zadanie: tytuł na całą szerokość, a pod nim jego dane i „Użyj w lobby” w jednym rzędzie. */
+  .profile-panel .lobby-task-meta {
+    min-height: 2.5rem;
+    /* Miejsce kropek zostaje w rzędzie tytułu, więc dane sięgają pod nie aż do przycisku. */
+    margin-inline-end: -1.75rem;
+    padding-inline-end: 8.5rem;
+  }
+
+  /* Trzy kropki stoją przy tytule: na środku wiersza leżały na „Użyj w lobby”. */
+  .profile-panel .lobby-task-row > .lobby-task-more {
+    align-self: flex-start;
+    height: 2rem;
+    margin-block-start: -0.375rem;
+  }
+
+  .profile-panel .lobby-task-row > .lobby-task-use {
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-end: 0;
+    min-height: 2.25rem;
+  }
+}
+
+@container profile-page (max-width: 30rem) {
+  .profile-fact {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.125rem;
+  }
+}
+
+/* Tablet w pionie: bez ikon wszystkie cztery nazwy mieszczą się w rzędzie (z ikonami ostatnia była ucięta). */
+@media (min-width: 44.001rem) and (max-width: 51rem) {
+  .profile-hero .showcase-switch a {
+    padding-inline: 0.75rem;
+  }
+
+  .profile-hero .showcase-switch a .icon {
+    display: none;
+  }
+}
+
+/*
+ * Telefon: cztery zakładki w jednym rzędzie, pod krótkimi nazwami (ProfileShowcase.tsx: short), z tą samą przesuwaną
+ * pigułką co na komputerze i w sekcji lobby. Pełna nazwa jest tytułem strony tuż nad nimi.
+ */
+@media (max-width: 44rem) {
+  .profile-hero .showcase-switch a .icon {
+    display: none;
+  }
+
+  .profile-hero .showcase-switch {
+    display: flex;
+    width: 100%;
+  }
+
+  .profile-hero .showcase-switch a {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+}
+
+/* Telefon: panel ciaśniej. */
+@media (max-width: 40rem) {
+  .showcase-panel.profile-panel {
+    padding: 1.25rem;
+  }
+}
+
+/* Telefon: w pigułce osoby tylko imię (rola i tak jest w danych uczelnianych). */
+@media (max-width: 30rem) {
+  .profile-hero .profile-identity-detail {
+    display: none;
+  }
+}
+
+/* Bardzo mało miejsca (powiększone pismo na telefonie): zakładki bez ikon. */
+@media (max-width: 19rem) {
+  .profile-hero .showcase-switch a {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-hero .showcase-switch a .icon {
+    display: none;
+  }
+}
+
+/* Telefon: najdłuższy tytuł („Konto i bezpieczeństwo”) w jednym wierszu na każdej szerokości, więc nad przełącznikiem nie ma zapasu na drugi. */
+@media (max-width: 30rem) {
+  .showcase .profile-hero .showcase-title {
+    font-size: min(2.125rem, 7.9vw);
+    white-space: nowrap;
+  }
+}
