@@ -1,0 +1,92 @@
+/*
+ * Ramka w ruchu (flowMotion): gdy lista w środku rośnie albo maleje, ramka
+ * (karta, sekcja) jest przycinana od dołu, a jej dolną linię z zaokrąglonymi
+ * rogami rysuje ::after, przesuwane razem z krawędzią. Grubość, kolor i
+ * zaokrąglenie linii ustawia skrypt z ramki.
+ */
+.flow-frame {
+  position: relative;
+  overflow: visible;
+}
+/* Dłuższa niż jej pudełko: dorysowany dół leży pod tym, co w ramce, ale na jej tle. */
+.flow-longer {
+  isolation: isolate;
+}
+/*
+ * Te wartości czyta tylko ::after i ::before ramki (biorą je od niej wprost, przez „inherit”). Nie są
+ * dziedziczone, więc ustawienie ich na dużej ramce (karta, sekcja, cały panel) i zdjęcie po ruchu
+ * nie każe przeglądarce liczyć od nowa stylu wszystkiego, co w ramce jest.
+ */
+@property --flow-border {
+  syntax: '*';
+  inherits: false;
+}
+@property --flow-color {
+  syntax: '*';
+  inherits: false;
+}
+@property --flow-radius {
+  syntax: '*';
+  inherits: false;
+}
+@property --flow-around {
+  syntax: '*';
+  inherits: false;
+}
+@property --flow-cover {
+  syntax: '*';
+  inherits: false;
+}
+@property --flow-side {
+  syntax: '*';
+  inherits: false;
+}
+.flow-frame::after {
+  --flow-border: inherit;
+  --flow-color: inherit;
+  --flow-radius: inherit;
+  position: absolute;
+  inset-inline: calc(-1 * var(--flow-border));
+  bottom: calc(-1 * var(--flow-border));
+  height: calc(var(--flow-radius) + var(--flow-border));
+  border: var(--flow-border) solid var(--flow-color);
+  border-top: 0;
+  border-radius: 0 0 var(--flow-radius) var(--flow-radius);
+  content: '';
+  pointer-events: none;
+}
+
+/*
+ * Zasłona pod ruszającą się krawędzią: kolor tła, na którym leży ramka, od krawędzi w dół (cień
+ * o dużym rozlaniu, przycięty raz na stałe), z wyciętymi zaokrąglonymi rogami. Rusza ją samo
+ * przesunięcie, więc rysuje ją karta graficzna, razem z tym, co jedzie pod nią.
+ */
+.flow-cover::after {
+  --flow-around: inherit;
+  --flow-cover: inherit;
+  --flow-side: inherit;
+  box-sizing: border-box;
+  height: max(1px, calc(var(--flow-radius) + var(--flow-border)));
+  box-shadow: 0 0 0 calc(var(--flow-cover) + 3rem) var(--flow-around);
+  /* Od góry o 1 px mniej: na granicy cienia zostawałaby jasna kreska. */
+  clip-path: inset(
+    1px calc(-1 * var(--flow-side)) calc(-1 * var(--flow-cover))
+      calc(-1 * var(--flow-side))
+  );
+}
+/*
+ * Ramka już krótsza, a jej dół dopiero wraca z poprzedniego miejsca: pod nią stoi jej dalszy ciąg
+ * (nie rusza się), po którym jedzie zasłona.
+ */
+.flow-longer::before {
+  --flow-radius: inherit;
+  --flow-cover: inherit;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--flow-cover));
+  z-index: -1;
+  height: calc(var(--flow-radius) + var(--flow-cover));
+  background: inherit;
+  content: '';
+  pointer-events: none;
+}
