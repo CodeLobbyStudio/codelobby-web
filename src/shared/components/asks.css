@@ -1,0 +1,100 @@
+/*
+ * Okienka z pytaniem (ConfirmDialog, pytania edytora): ten sam ruch co „Wylogować się?”, tylko na miejscu, nad stroną,
+ * na której się stoi. Strona przygasa, a biały panel rozwija się z góry w dół, z nim jego treść; po odpowiedzi zwija się
+ * z powrotem, a strona się rozjaśnia (closeGently.ts). Na końcu rozwijania wycięcie sięga za krawędź, więc cień
+ * wychodzi spod panelu, a nie wyskakuje.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .asks[open] {
+    animation: asks-unfold 360ms cubic-bezier(0.45, 0, 0.2, 1) backwards;
+  }
+
+  .asks[open]::backdrop {
+    animation: asks-dusk 280ms ease-out backwards;
+  }
+
+  .asks[open] > * {
+    animation: asks-rise 340ms cubic-bezier(0.25, 1, 0.5, 1) 90ms backwards;
+  }
+
+  .asks[open] > :nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .asks[open] > :nth-child(n + 3) {
+    animation-delay: 150ms;
+  }
+
+  .asks[data-leaves] {
+    pointer-events: none;
+    animation: asks-fold 220ms cubic-bezier(0.4, 0, 0.8, 0.5) forwards;
+  }
+
+  .asks[data-leaves]::backdrop {
+    animation: asks-dawn 240ms ease-in-out forwards;
+  }
+
+  .asks[data-leaves] > :nth-child(n) {
+    animation: asks-out 130ms ease-in forwards;
+  }
+}
+
+@keyframes asks-unfold {
+  from {
+    clip-path: inset(0 0 calc(100% - 2.5rem) 0 round 1.25rem);
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  80% {
+    clip-path: inset(0 0 0 0 round 1.25rem);
+  }
+
+  to {
+    clip-path: inset(-6rem -6rem -6rem -6rem round 1.25rem);
+  }
+}
+
+@keyframes asks-fold {
+  from {
+    clip-path: inset(0 0 0 0 round 1.25rem);
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(0 0 calc(100% - 2.5rem) 0 round 1.25rem);
+    opacity: 0;
+  }
+}
+
+@keyframes asks-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes asks-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes asks-dusk {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes asks-dawn {
+  to {
+    opacity: 0;
+  }
+}

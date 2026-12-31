@@ -8,6 +8,7 @@ import { LoadingIndicator } from '../src/shared/components/LoadingIndicator';
 import { EmptyState } from '../src/shared/components/EmptyState';
 import { ErrorState } from '../src/shared/components/ErrorState';
 import { ErrorBoundary } from '../src/app/ErrorBoundary';
+import { reloadOnce, reloadPage } from '../src/app/reloadPage';
 
 describe('shared components', () => {
   it('does not submit a form unless explicitly requested', async () => {
@@ -91,6 +92,23 @@ describe('shared components', () => {
     expect(input).toHaveValue('test@example.com');
   });
 
+  it('says an error aloud only when it comes while one is in the field', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<FormField label="E-mail" />);
+    const field = screen.getByLabelText('E-mail');
+    await user.click(field);
+    // There before the words, as a screen reader needs it.
+    expect(screen.getByRole('alert')).toHaveTextContent('');
+    rerender(<FormField label="E-mail" error="Wpisz adres." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Wpisz adres.');
+    // Come to with the error already there: it is read with the field, not twice.
+    await user.tab();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.click(field);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(field).toHaveAccessibleDescription('Wpisz adres.');
+  });
+
   it('assigns independent IDs to repeated fields', () => {
     render(
       <>
@@ -165,7 +183,72 @@ describe('shared components', () => {
   });
 });
 
+vi.mock('../src/app/reloadPage', async (original) => {
+  const real = await original<typeof import('../src/app/reloadPage')>();
+  return { ...real, reloadOnce: vi.fn(() => false), reloadPage: vi.fn() };
+});
+
 describe('render error recovery', () => {
+  it('loads the page anew by itself, without a word, when a new version has taken its code away', () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    vi.mocked(reloadOnce).mockReturnValueOnce(true);
+    function Content(): never {
+      throw new TypeError(
+        'Failed to fetch dynamically imported module: /assets/a.js',
+      );
+    }
+    try {
+      render(
+        <ErrorBoundary>
+          <Content />
+        </ErrorBoundary>,
+      );
+      expect(reloadOnce).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText('Coś poszło nie tak')).toBeNull();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it('asks before another time, and always has a way out', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    let shouldThrow = true;
+    function Content() {
+      if (shouldThrow)
+        throw new TypeError(
+          'Failed to fetch dynamically imported module: /assets/a.js',
+        );
+      return <p>Widok działa.</p>;
+    }
+    try {
+      render(
+        <ErrorBoundary>
+          <Content />
+        </ErrorBoundary>,
+      );
+      expect(
+        screen.getByRole('link', { name: 'Strona główna' }),
+      ).toHaveAttribute('href', '/');
+      shouldThrow = false;
+      await userEvent
+        .setup()
+        .click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
+      // The page is asked for anew, not only drawn again: that would show the content here, but in a
+      // browser it would fail for good.
+      expect(reloadPage).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByRole('heading', { name: 'Coś poszło nie tak' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Widok działa.')).toBeNull();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
   it('hides technical errors and can recover after a transient failure', async () => {
     const consoleError = vi
       .spyOn(console, 'error')
