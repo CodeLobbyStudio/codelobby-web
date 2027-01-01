@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Jędrzej Stefanowski. All rights reserved.
+ * Part of the Java engine of the CodeLobby editor. See LICENSE in the repository root.
+ */
 import { onceNeeded } from '../../../shared/onceNeeded';
 import { jdkNames, jdkSource } from './jdkData';
 import { tokenize, type Token } from './lexer';

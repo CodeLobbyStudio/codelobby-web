@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Jędrzej Stefanowski. All rights reserved.
+ * Part of the Java engine of the CodeLobby editor. See LICENSE in the repository root.
+ */
 /**
  * A forgiving Java tokenizer for the editor's own analysis (completion, highlighting).
  * Every ">" is its own token, so nested generics like Map<K, List<V>> never turn into a

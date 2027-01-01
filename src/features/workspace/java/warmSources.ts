@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Jędrzej Stefanowski. All rights reserved.
+ * Part of the Java engine of the CodeLobby editor. See LICENSE in the repository root.
+ */
 /**
  * Small pieces of what is written in tasks, read by the engine once ahead: the classes they use (texts, numbers,
  * collections) are taken out of the JDK's model then, not in the middle of an editor's opening. Shown to nobody.

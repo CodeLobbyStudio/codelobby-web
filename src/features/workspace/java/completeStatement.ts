@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Jędrzej Stefanowski. All rights reserved.
+ * Part of the Java engine of the CodeLobby editor. See LICENSE in the repository root.
+ */
 /** What Ctrl+Shift+Enter makes of a line: closed brackets, then ";" or a block, or only a new line. */
 export type CompletedLine = {
   /** The line with its brackets closed. */

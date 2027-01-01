@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Jędrzej Stefanowski. All rights reserved.
+ * Part of the Java engine of the CodeLobby editor. See LICENSE in the repository root.
+ */
 import { isPrimitive, simpleName, type JType } from './types';
 
 /** Variable names IntelliJ proposes for a type: int → i, List<String> → strings, list. */
